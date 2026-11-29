@@ -1,0 +1,68 @@
+{
+  "exp": "e1b",
+  "run_id": "screen",
+  "git": {
+    "commit": "72745df1c0b3967f0bbf9f50dbacd503b0af705a",
+    "branch": "main",
+    "dirty": true
+  },
+  "config": {
+    "status": "E1b DRAFT phases 1-2; screen, not a deciding run",
+    "radii_um": [
+      0.25,
+      3.0,
+      3.5,
+      4.0
+    ],
+    "dnu_sweep_cm1": [
+      0.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0,
+      40.0
+    ],
+    "scatter_models": [
+      "ada_sphere",
+      "mie_sphere",
+      "ada_lognormal"
+    ],
+    "phase2_dnu": [
+      0.0,
+      40.0
+    ],
+    "tissue_snr": 295.0,
+    "lognormal_cv": 0.3,
+    "dnu_plausible_bound_cm1": 10.0,
+    "n_cells": 256
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 1458.8,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "reachable": false
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1b_screen.py"
+  ]
+}

@@ -619,17 +619,34 @@ Tissue is 295. E1's model gives 1.0–4.4.
 Rather than assert one chemistry prior and screen it, sweep the freedom and
 **measure how much is required** before the confusion appears at tissue SNR.
 
-The β hypothesis may move its Amide I components:
+**Two freedom knobs, swept together.**
+
+*Δν — is this still β-sheet?* The β hypothesis may move its Amide I
+components:
 - centres by up to ±Δν cm⁻¹;
-- widths by a factor within [1/(1+Δw), 1+Δw], with Δw = Δν/50 so one knob
-  controls both.
+- widths by a factor within [1/(1+Δw), 1+Δw], with Δw = Δν/50;
+- the minor/major amplitude ratio by a factor within [1/(1+Δr), 1+Δr], with
+  Δr = Δν/20.
 
-Sweep **Δν ∈ {0, 2, 5, 10, 20, 40} cm⁻¹**, at a_true ∈ {0.25, 3, 3.5, 4} µm,
-in both conditions. Δν = 0 must reproduce E1's numbers, and is the control.
+  *Amended 2026-11-29, before approval, after a smoke run.* The ratio was
+  originally fixed at 0.18. With it fixed, the β hypothesis is forced to keep
+  two sub-bands in fixed proportion and cannot approach a single α-like band
+  however far its centres move, so Δν was not testing what it claimed to. The
+  ratio does vary physically with sheet type (parallel vs antiparallel), so
+  freeing it is the fairer test.
 
-**Headline output:** Δν* , the chemistry freedom at which critical SNR reaches
-295, per radius and condition. Report it even if it lies outside the swept
-range, by extrapolation, and say so.
+*Δc — tissue composition varies.* The 11 non-Amide-I bands may change
+amplitude by up to ±Δc (fractional), independently. In E1 they were frozen,
+and in the raw condition those bands are most of what pins the model down.
+Real tissue varies far more than this between pixels.
+
+Sweep **Δν ∈ {0, 2, 5, 10, 20, 40} cm⁻¹ × Δc ∈ {0, 0.1, 0.3, 0.6}**, at
+a_true ∈ {0.25, 3, 3.5, 4} µm, in both conditions. (Δν, Δc) = (0, 0) must
+reproduce E1's numbers, and is the control.
+
+**Headline output:** the (Δν, Δc) at which critical SNR reaches 295, per
+radius and condition. Report Δν* at each Δc, by extrapolation if it lies
+outside the swept range, and say which it is.
 
 ### Phase 2 — does a richer scatter model change it?
 
@@ -653,15 +670,16 @@ Run E1's grid, unchanged in structure, on any model whose critical SNR reaches
 
 **The confusion is reachable if:**
 - some screened model reaches critical SNR ≥ 100 at a ∈ {3, 3.5, 4} µm,
-  **and** the Δν it needs is ≤ 10 cm⁻¹.
+  **and** it needs Δν ≤ 10 cm⁻¹ **and** Δc ≤ 0.3.
 
   10 cm⁻¹ is the bound of physical plausibility for Amide I sub-band centres
-  in the literature. Beyond it the "β" hypothesis is no longer β-sheet, and a
-  confusion found there is a statement about an over-wide prior, not about
-  tissue.
+  in the literature; beyond it the "β" hypothesis is no longer β-sheet. Δc of
+  0.3 is a 30 % swing in every other band, which is generous for a single
+  tissue type but not absurd. A confusion found outside either bound is a
+  statement about an over-wide prior, not about tissue.
 
 **The confusion is not reachable under this family if:**
-- no model reaches critical SNR ≥ 100 at those radii with Δν ≤ 10 cm⁻¹.
+- no model reaches critical SNR ≥ 100 at those radii within both bounds.
 
   Then H1's premise does not hold at realistic SNR under any model tried here,
   and **H2 and E3 must be redesigned before E2 runs** — a posterior sampler
