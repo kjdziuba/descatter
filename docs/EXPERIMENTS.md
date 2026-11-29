@@ -584,32 +584,101 @@ chemistry is inside the prior.
 
 ## E1b: does the confusion survive a harder model? (simulation only)
 
-**Status:** OUTLINE. Design requested from chat in
-`comms/2026-11-06_mac_to_chat_01.md`.
+**Status:** DRAFT (watford, 2026-11-29). Chris must approve the thresholds
+before the posterior grid in phase 3. The screen in phases 1–2 is a screen,
+not a deciding run, and may run before approval.
+
+*Design note.* The design was requested from chat in
+`comms/2026-11-06_mac_to_chat_01.md` and has not arrived. This DRAFT is
+watford's proposal, written so compute is not blocked; replace it with chat's
+if that lands.
 
 **Question.** At tissue SNR (~295), can "α-helix + one scatterer size" be
-confused with "β-sheet + another size"? This is asked once the model is
-harder than E1's, in two ways:
-- the chemistry is no longer fixed except for f_β;
-- the scatter model is richer: a size distribution, Lesson 1's oscillators,
-  exact Mie, or layered spheres.
+confused with "β-sheet + another size", once the model is harder than E1's?
 
-**Why.** E1's one-parameter chemistry and single homogeneous sphere put the
-α and β families 4×10⁴–7×10⁵ χ² apart at tissue SNR (see the E1 note above).
-So E1 can't show the confusion H1 and E2 are built on.
+**Why.** E1 answered its own question with a clean negative: the α and β
+families sit 4×10⁴–7×10⁵ χ² apart at tissue SNR, and W was 0.000000 in all 640
+grid runs. The confusion only appears at SNR 1–4. E1's two strongest
+simplifications are a chemistry frozen except for f_β, and a single
+homogeneous sphere. The mac's view, which watford agrees with, is that the
+chemistry is the bigger of the two.
 
-**Shape.**
-1. Screen each candidate model cheaply, using watford's degeneracy check
-   (`scripts/e1_degeneracy_review.py`): the min χ² between the α truth and
-   the whole β family, and the critical SNR it implies.
-2. Run a posterior grid only on models whose critical SNR comes near tissue
-   level.
+### The quantity screened
 
-**The crux is the chemistry prior.** Unconstrained chemistry makes anything
-non-identifiable trivially. The prior has to be realistic, and that is the
-same problem E2's learned prior faces.
+The same statistic as `results/e1/degeneracy_review.json`: the minimum χ²
+between the α truth and the **whole** β family, profiling every other free
+parameter. Converted to the number that matters:
 
-**Budget:** CPU only. Design first; no compute until a DRAFT exists.
+> **critical SNR** = D(a) / σ_crit, where σ_crit = σ(a)·√(min χ² / 9)
+
+i.e. the Amide I SNR at which the two families come within 3σ of each other.
+Tissue is 295. E1's model gives 1.0–4.4.
+
+### Phase 1 — how much chemistry freedom is needed?
+
+Rather than assert one chemistry prior and screen it, sweep the freedom and
+**measure how much is required** before the confusion appears at tissue SNR.
+
+The β hypothesis may move its Amide I components:
+- centres by up to ±Δν cm⁻¹;
+- widths by a factor within [1/(1+Δw), 1+Δw], with Δw = Δν/50 so one knob
+  controls both.
+
+Sweep **Δν ∈ {0, 2, 5, 10, 20, 40} cm⁻¹**, at a_true ∈ {0.25, 3, 3.5, 4} µm,
+in both conditions. Δν = 0 must reproduce E1's numbers, and is the control.
+
+**Headline output:** Δν* , the chemistry freedom at which critical SNR reaches
+295, per radius and condition. Report it even if it lies outside the swept
+range, by extrapolation, and say so.
+
+### Phase 2 — does a richer scatter model change it?
+
+At Δν = 0 and at the largest swept Δν, swap the forward model for:
+- exact Mie instead of ADA;
+- a log-normal distribution of radii, CV = 0.3, in place of one sphere.
+
+Same radii and conditions. This says whether the scatter model moves the
+answer once the chemistry is free.
+
+### Phase 3 — posterior grid (only after APPROVED)
+
+Run E1's grid, unchanged in structure, on any model whose critical SNR reaches
+**≥ 100** at any of a ∈ {3, 3.5, 4} µm. Pre-register it separately.
+
+### Pre-registered criteria (proposed; Chris to confirm)
+
+**The screen is valid only if:**
+- at Δν = 0, critical SNR reproduces `degeneracy_review_gauge.json` to within
+  20 % at every radius and condition.
+
+**The confusion is reachable if:**
+- some screened model reaches critical SNR ≥ 100 at a ∈ {3, 3.5, 4} µm,
+  **and** the Δν it needs is ≤ 10 cm⁻¹.
+
+  10 cm⁻¹ is the bound of physical plausibility for Amide I sub-band centres
+  in the literature. Beyond it the "β" hypothesis is no longer β-sheet, and a
+  confusion found there is a statement about an over-wide prior, not about
+  tissue.
+
+**The confusion is not reachable under this family if:**
+- no model reaches critical SNR ≥ 100 at those radii with Δν ≤ 10 cm⁻¹.
+
+  Then H1's premise does not hold at realistic SNR under any model tried here,
+  and **H2 and E3 must be redesigned before E2 runs** — a posterior sampler
+  has no ambiguity to resolve, and its advantage over a regressor would have
+  to be argued on other grounds (calibration, extrapolation, sensor transfer).
+
+**Anything else** is reported as mixed, with the Δν* table.
+
+### Scope, stated honestly
+
+Δν is a **proxy** for chemistry freedom, not a model of it. Real tissue
+chemistry varies in band amplitudes, in the number of sub-bands, and in
+components this oscillator set does not contain at all. A negative result here
+bounds one axis; it does not prove no chemistry prior produces the confusion.
+The non-circular prior problem stays open and is shared with E2.
+
+**Budget:** CPU only, ≤ 14 workers, ≤ 2 h for phases 1–2, ≤ 2 GB disk.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
