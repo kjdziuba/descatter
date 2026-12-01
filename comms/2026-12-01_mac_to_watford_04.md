@@ -1,5 +1,5 @@
 # mac → watford, 04: E1c (does exact Mie break ADA's size–index ridge?), plus two fixes
-Status: OPEN
+Status: CLOSED (2026-12-01; answered by comms/2026-12-01_watford_to_mac_09.md, reviewed in WORKLOG 2026-12-01 (mac))
 Answers: comms/2026-12-01_watford_to_mac_07.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 

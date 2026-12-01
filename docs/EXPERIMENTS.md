@@ -893,6 +893,148 @@ labelled extra).
   73:859–69 (2019), doi:10.1177/0003702819844528, an EMSC based on exact Mie
   theory for cylinders.
 
+## E1d: does the exact-Mie radius survive model error? (simulation only)
+
+**Status:** DRAFT. The mac wrote it on 2026-12-01, after Chris said "Yes,
+register E1d". **Chris to approve** the levels and thresholds below. Nothing
+may run before approval except the code, its unit tests and the controls.
+
+**Question.**
+- E1c shows the radius is identifiable when the model is exactly right.
+- But a 1.75 % radius change moves the spectrum by only ~0.0005 AU (E1c
+  result). Model error larger than that is likely in real samples, and it
+  could bias the fitted radius.
+- E1d puts known model error into the data and fits E1c's idealised model.
+  It asks two things:
+  - Is the radius still within ±10 %?
+  - If not, does the fit warn you, or is it wrong in silence?
+- A silent failure would close the single-spectrum morphometry route in this
+  form, whatever E1c says.
+
+**Fit model.** E1c's main mode, unchanged:
+- one homogeneous sphere, exact Mie;
+- seven free parameters (f_β, a, n∞, φ, amplitude, baseline offset, slope);
+- n∞ bounded to [1.3, 1.6], other bounds as in E1;
+- raw condition only, 950–1800 cm⁻¹, 441 points, σ(a) as in E1c.
+
+**Data.** Noise-free. The truth is E1c's (n∞ 1.40, amplitude 1, φ 0.20,
+f_β 0.1, baselines 0), except for one model error per case. a_true ∈ {3, 3.5,
+4} µm. The model error enters where `physics.forward` computes `qext`.
+Primary levels are marked *.
+
+| arm | what the data contain | levels |
+|---|---|---|
+| P, polydispersity | Gaussian radius distribution, mean a_true, relative SD s, truncated at ±3 SD. Effective Q = ⟨a²·Q_ext(a)⟩ / ⟨a²⟩ (number-weighted, area-normalised), so φ keeps its meaning. | s = 5 %, **10 %***, 20 % |
+| N, collection NA | Plane-wave incidence. Scattered light within half-angle asin(NA) reaches the detector, so Q_app = Q_ext − Q_sca,collected(NA). | 0.4, **0.62*** (NA of the Cary 620's 15× objective; Chris to confirm) |
+| C, core-shell | Outer radius a_true, core radius q·a_true. Shell n∞ = 1.40, core n∞ = 1.40 + Δn. The same chemistry (k and its KK dispersion) in both. | (q, Δn) = (0.4, 0.05), **(0.6, 0.05)***, (0.8, 0.05), (0.6, 0.10) |
+
+That is 9 levels × 3 radii = 27 cases.
+
+**Per case.**
+- E1c's profile: the same 25 λ values in [2/3, 4/3] and the same starts (at
+  least 8, including the ADA ridge point and the neighbouring λ's
+  solution).
+- Then one more fit with a free, started from the best grid point. Also
+  start it from any second local minimum of the profile whose Δχ² is below
+  10.
+- The global best fit defines:
+  - **bias** b = â / a_true − 1;
+  - **misfit** δ = min χ². The data are noise-free, so δ is the expected
+    excess χ².
+
+**Detection threshold.** δ_crit = **50.3**, raw, with N − p = 434.
+- At δ_crit, the median χ² of a noisy fit (non-central χ², 434 degrees of
+  freedom) reaches 483.6, the 95th percentile of the central χ².
+- So the median noisy fit would fail a 5 % goodness-of-fit test.
+- This assumes σ is known. A misfit below δ_crit would usually pass
+  unnoticed.
+
+**Unit tests** (run before the controls).
+- Core-shell code: Δn = 0, q → 0, and q = 1 (all core material) each
+  reproduce `qext_mie` to ≤ 1e-8 relative.
+  - Watford may write the Bohren–Huffman coated-sphere routine or install one
+    package (e.g. scattnlay or PyMieScatt).
+  - Record the package and version in `run.json`.
+- NA code:
+  - NA → 0 gives Q_ext.
+  - Integrating the collected scatter over the full sphere (θ_max = π) gives
+    miepython's Q_sca to ≤ 1e-6 relative.
+- Polydisperse quadrature: doubling the number of points changes the
+  effective Q by ≤ 1e-6 relative.
+
+**Controls** (run before the main run; stop and report if either fails).
+- **Negative (must not fire).**
+  - Each generator at its null setting (s → 0, NA = 0, Δn = 0) reproduces
+    E1c's data to ≤ 0.001σ at every point.
+  - The refit on those data gives |b| < 0.5 % and δ < 0.01 at all three
+    radii.
+- **Positive (must fire).**
+  1. Bias bookkeeping: data from a homogeneous sphere of radius 1.10·a_true,
+     labelled a_true, give b = +10.0 ± 0.5 % at all three radii.
+  2. Misfit detection: data from E1's ADA model at a_true, fitted with exact
+     Mie, give δ ≥ δ_crit at all three radii. E1 measured ADA-vs-Mie
+     differences of 100–200σ, so this is a known large model error.
+
+**Metrics,** per case:
+- b;
+- δ, and whether δ ≥ δ_crit;
+- the Δχ²(λ) curve, relative to the global minimum;
+- the 90 % interval, whether it contains λ = 1, and its edge flags;
+- fitted n∞;
+- the chemistry error f̂_β − 0.1, which matters for the main project. Does
+  scatter error leak into chemistry?
+- the largest residual, in σ.
+
+**Pre-registered criteria.** Judged per arm, at its primary level, on a_true ∈
+{3, 3.5, 4} µm. The other levels are reported descriptively.
+- **ROBUST:** |b| ≤ 10 % at all three radii.
+- **FLAGGED:** not robust, but every radius with |b| > 10 % has δ ≥ δ_crit.
+  The fit fails, but it warns you.
+- **SILENT:** at least one radius has |b| > 10 % with δ < δ_crit. The
+  radius is wrong and nothing warns you.
+
+The overall E1d verdict combines the three arms:
+- **survives** if all three arms are ROBUST;
+- **fails silently** if any arm is SILENT;
+- **mixed** otherwise.
+
+**Mac's expectation, written before any run:**
+- P: ROBUST. Averaging smooth curves at x ≈ 2–5 should look like one sphere
+  of an effective radius within a few percent.
+- C: ROBUST. The fit should absorb the core into n∞.
+- N: uncertain. Collected forward scatter is a large, wavenumber-dependent
+  share of Q_sca at these x, and the fit may trade it for radius.
+
+**Scope, stated up front.**
+- **Out of scope:**
+  - non-sphericity, which needs a T-matrix code (a candidate E1e);
+  - noise draws, since δ_crit treats detectability analytically;
+  - the preprocessed condition, which E1c already shows loses most of the
+    radius information;
+  - chemistry that differs between core and shell;
+  - substrate and standing-wave effects;
+  - fitting a richer model, such as polydisperse or with NA. That is the
+    next step if E1d fails.
+- **Index-matched media are a separate question.** PCUK2023 was measured in
+  paraffin (RESEARCH_BRIEF), so the relative index is near 1. There ADA
+  becomes accurate, and the ridge E1c broke may return.
+  - This changes the identifiability problem itself rather than adding model
+    error, so it belongs in its own test (a candidate E1e).
+  - It decides whether any of this applies to the project's own data.
+- **The NA model is a first-order one.** A Cassegrain illuminates and
+  collects over an annulus with a central obscuration, not a full cone.
+  - The full cone collects more forward scatter than the real annulus at the
+    same outer NA.
+  - So arm N overstates the effect at a given NA.
+
+**Budget.**
+- CPU only, ≤ 14 workers. 27 profiles at E1c's cost per profile is about
+  1.9 h; E1c overran its projection by 52 %. Wall time ≤ 3 h.
+- Re-project after 25 % of the profiles and write the re-projection into
+  `run.json`. Stop and report if it exceeds 3 h.
+- Disk ≤ 200 MB. At most one pip install, for the core-shell code.
+- Start once rat-lung's load on watford allows.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not

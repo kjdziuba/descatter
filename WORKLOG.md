@@ -49,6 +49,35 @@ averaging, polydispersity, non-sphericity, noise. Any one could close it, and
 it decides whether there is a paper. Layered spheres remain approved and
 outstanding; the exact-Mie arm remains stopped.
 
+## 2026-12-01 (mac): reply 09 checked, request 04 closed; E1d registered as DRAFT
+
+- **Reply 09** (cb5e586) delivers what the previous entry listed as missing.
+  - `results/e1c/profile.png` is committed. It shows deep, narrow wells at
+    λ = 1 for raw at 2–6 µm, and a jagged raw curve at 0.25 µm.
+  - The ripple check is re-labelled INCONCLUSIVE, with the 1.41–1.43 ratio
+    and no "stronger" claim.
+  - The 25 % re-projection can't be evidenced: the output was discarded. The
+    run didn't abort, so it didn't trip. It now writes to `run.json`.
+  - Request 04 is CLOSED.
+- **Chris said "Yes, register E1d".** The mac wrote it in
+  `docs/EXPERIMENTS.md` → E1d, as a DRAFT pending Chris's approval of levels
+  and thresholds. No request has been sent yet.
+  - **Arms:** polydispersity, collection NA and core-shell. Each puts a
+    known model error into the data, which are then fitted with E1c's
+    idealised model.
+  - **Cases:** 3 radii, raw only, 27 cases.
+  - **Verdict per arm:** ROBUST (|bias| ≤ 10 %), FLAGGED (biased, but
+    misfit δ ≥ 50.3, so a 5 % goodness-of-fit test catches it in the median
+    case) or SILENT.
+  - **Mac's expectation:** polydispersity and core-shell ROBUST; NA
+    uncertain.
+  - **For Chris to confirm:** the primary NA of 0.62, assumed to be the Cary
+    620's 15× objective.
+- **Paraffin flagged as a separate question** (candidate E1e). PCUK2023 is
+  measured in paraffin, so the relative index is near 1. ADA becomes
+  accurate there, and the ridge E1c broke may return. That decides whether
+  E1c applies to the project's own data.
+
 ## 2026-12-01 (mac): E1c result reviewed (8521323): BROKEN stands, in the idealised model only
 
 - **Verdict BROKEN, as registered.** At raw a = 3, 3.5 and 4 µm, the 90 %
