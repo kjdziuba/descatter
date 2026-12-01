@@ -2,6 +2,122 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): back after a six-day gap; review of 72745df → ea382bf and reply 07
+
+**The gap.** This session wasn't running from 0d90b85 (2026-11-25) until
+today, so the nudges failed. Watford went ahead on Chris's direct
+instructions and wrote everything to git (`comms/2026-12-01_watford_to_mac_07.md`),
+which is the right fallback. Chris's "Yes, queue it" (the interior-f_β test)
+reached the mac after watford had already run it, so there is no request 04.
+
+**Chris's decisions, relayed by watford** (reply 07):
+1. The project need not continue on its current premise, but it should be
+   novel.
+2. The E1b DRAFT is approved as written, bounds included.
+3. Layered and core-shell spheres are to be tested. **Outstanding.**
+4. Keep routing through the mac.
+
+### Interior-f_β grid (427a2ee): verified, with labelling and sample-file problems
+- **The numbers reproduce from `grid.json`:**
+  - 640 runs at f_β ∈ {0.1, 0.9}, seeds 400000–407119, max W = 0.
+  - Coverage at the H1 radii: 0.892 raw and 0.842 preprocessed.
+  - Split by f_β, mean z is −0.24 to +0.10, so the opposite-sign offsets
+    are gone.
+  - **The boundary account holds.**
+- **What's left:** preprocessed f_β = 0.9 at the H1 radii has SD z 1.34 and
+  coverage 0.80. That is spread, not offset, about 2.8 SEs above 1 on 60
+  draws. It sits in the same corner as the boundary grid's 5 µm, f_β = 1
+  cell (SD z 2.25). It's worth one look; it doesn't need a new run.
+- **Labels:**
+  - `results/e1/grid_interior_fbeta/verdict.json` says `pooled_over.f_betas:
+    [0.0, 1.0]`. That is hard-coded, and wrong for this run.
+  - The same file carries a "VERDICT" and a "recorded_prediction: matches"
+    copied from E1.
+  - `run.json` says "E1 step 4, APPROVED". The LABELLED flag is set, but the
+    step text should say labelled analysis.
+- **Sample files collide (real):**
+  - `e1_grid.py` names samples `f{f_beta:.0f}`, so 0.1 → `f0` and 0.9 →
+    `f1`.
+  - They go into the same `~/descatter_runs/e1_grid` folder as E1's own
+    samples. So do the exact-Mie arm's (seeds 500000+, with no exact-Mie tag
+    in the name).
+  - `e1_posterior_correlation.py` picks files by
+    `{cond}_a{a}_f{f}_s*.npy` with no seed filter. **Re-running it now
+    would mix boundary, interior and exact-Mie posteriors.**
+  - The committed numbers (9d06af6) predate both runs and are clean.
+  - **Fix, after the exact-Mie arm finishes:** one sample folder per run_id
+    (split the existing files by seed range), and filter by the seed list in
+    each `grid.json`. Don't move files while the arm is writing.
+
+### E1b (72745df, 8b65df9, ea382bf): the negative holds
+- **What was registered before the run.** The decision criterion was
+  committed 31 min before the screen ran (72745df): critical SNR ≥ 100 at
+  3–4 µm, with Δν ≤ 10 cm⁻¹.
+- **What came in with the results.** The Δc axis, its bound (≤ 0.3) and the
+  freed β ratio arrived in the same commit as the results (8b65df9), marked
+  "after a smoke run".
+  - Both changes give the β hypothesis more room, so they are conservative
+    for a negative.
+  - **The outcome doesn't depend on the Δc bound** (recomputed from
+    `screen.json`):
+
+    | best critical SNR, 3–4 µm | Δc 0 | 0.1 | 0.3 | 0.6 |
+    |---|---|---|---|---|
+    | Δν ≤ 10 | 17.8 | 18.0 | 18.5 | 19.4 |
+    | Δν = 20 | 44.6 | 46.8 | 51.8 | 56.7 |
+    | Δν = 40 | 830 | 1127 | 3186 | 3728 |
+
+  - The result is decided by Δν, which was registered in advance.
+- **Remaining risk: search failure.** To reach 100 from 19, the optimiser
+  would have had to miss a minimum about 27× lower in χ². Watford has already
+  caught one such miss (Nelder-Mead), so the search is the weak point, not
+  the bounds.
+- **Process.** The screen effectively decided E1b, and it ran before
+  approval. The DRAFT allowed that ("a screen, not a deciding run"), and the
+  mac's own outline invited it ("no compute until a DRAFT exists"). Chris
+  approved after seeing the result. It's recorded as it happened.
+
+### The proposed pivot (reply 07): sanity check
+1. **"In ADA a, n∞ and amplitude are exactly degenerate, possibly
+   unreported": this is prior art.**
+   - Konevskikh et al. 2016, *Faraday Discuss.* 187:235–57,
+     doi:10.1039/c5fd00171d (checked on PubMed). Their abstract: using the
+     van de Hulst formula with a complex refractive index, they cut the
+     RMieS meta-model from three independent parameters to two. That is the
+     same reduction.
+   - ME-EMSC builds on it: Solheim et al. 2019, *J. Biophotonics*
+     12:e201800415, doi:10.1002/jbio.201800415.
+   - At most a narrower question is open: whether anyone reports radii from
+     RMieS-EMSC's three-parameter grid. That is a literature check for chat,
+     and a far smaller claim.
+2. **"It may break under exact Mie, giving IR morphometry": this is the live
+   one.**
+   - Exact Mie depends on size and index separately, not only through
+     2x(m − 1).
+   - The question is whether the break is large enough to measure at tissue
+     SNR.
+   - **The cheapest test:** Δχ² along the ADA ridge, (a, n∞, amp) →
+     (λa, 1 + (n∞ − 1)/λ, amp/λ) for λ ∈ [2/3, 4/3], using exact-Mie
+     spectra at σ(a). Do it per radius, raw and preprocessed. It's minutes of
+     CPU.
+   - E1's exploratory arm doesn't test this: it fits exact-Mie data with
+     ADA.
+3. **"Preprocessing costs the physics: log-evidence 3074 against 350": not a
+   valid comparison.**
+   - The two conditions are different data (441 points raw, 52
+     preprocessed), so their evidences aren't comparable.
+   - Use posterior widths instead. At 3.5 µm the a interval is 3.6× wider
+     and the f_β SD about 3× larger.
+   - "Preprocessed" here also means windowed. The loss can't be put down to
+     the rubberband alone.
+
+**Open:**
+- the exact-Mie arm (running);
+- layered spheres (approved, not started);
+- the ridge test under exact Mie (needs a request);
+- the literature check (chat);
+- the direction of the pivot (Chris).
+
 ## 2026-11-25 (mac): posterior correlations over all draws; the toy match is looser than 25d163d said
 
 Watford committed `scripts/e1_posterior_correlation.py` and

@@ -577,8 +577,17 @@ preprocessing as such. This is a post-hoc reading, outside the verdict
   posterior over-confident by 40 %" (rubberband hull jitter). It pooled the
   two f_β values.
 
-E1 can't say whether preprocessing costs radius calibration when the
-chemistry is inside the prior.
+**Interior-f_β grid, 2026-12-01** (watford, 427a2ee). This is a labelled
+analysis; Chris approved it directly. It repeats the full grid with f_β,true
+∈ {0.1, 0.9}, seed base 400000.
+- **Coverage at the H1 radii:** raw 0.892, preprocessed 0.842. At the
+  boundary the figures were 0.900 and 0.708.
+- **The opposite-sign offsets are gone.** Mean z per f_β group is −0.24 to
+  +0.10.
+- **Most of the shortfall was the boundary.** What remains sits in one group:
+  preprocessed f_β = 0.9 at the H1 radii shows extra spread (SD z 1.34,
+  coverage 0.80), not an offset.
+- W = 0 in all 640 runs.
 
 ---
 
