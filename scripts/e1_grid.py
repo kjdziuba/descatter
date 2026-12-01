@@ -65,7 +65,7 @@ def _worker(job: dict) -> dict:
                      phi=ph.SIGMA_PHI, amplitude=1.0)
     out = inf.simulate_and_infer(
         theta, sigma=job["sigma"], condition=job["condition"], seed=job["seed"],
-        nlive=NLIVE,
+        nlive=NLIVE, exact_mie=job.get("exact_mie", False),
     )
     samples = out.pop("_samples", None)
     if samples is not None:
@@ -82,7 +82,7 @@ def _worker(job: dict) -> dict:
 def _cells(runs: list[dict]) -> list[dict]:
     rows = []
     for cond in CONDITIONS:
-        for a in GRID_RADII:
+        for a in sorted({r["a_um"] for r in runs}):
             sel = [r for r in runs if r["condition"] == cond and r["a_um"] == a]
             w = np.array([r["wrong_mode_mass_W"] for r in sel], dtype=float)
             rows.append({
@@ -152,8 +152,23 @@ def _verdict(runs: list[dict]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--draws", type=int, default=N_DRAWS)
+    ap.add_argument("--f-betas", type=float, nargs="+", default=None,
+                    help="override f_beta,true. Labelled analysis, not the "
+                         "pre-registered grid, which uses 0 and 1.")
+    ap.add_argument("--exact-mie-data", action="store_true",
+                    help="generate data with exact Mie, infer with ADA "
+                         "(E1's exploratory arm)")
+    ap.add_argument("--radii", type=float, nargs="+", default=None)
+    ap.add_argument("--run-id", default="grid")
+    ap.add_argument("--seed-base", type=int, default=None)
     args = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    f_betas = args.f_betas if args.f_betas is not None else GRID_F_BETAS
+    radii = args.radii if args.radii is not None else GRID_RADII
+    seed_base = args.seed_base if args.seed_base is not None else SEED_BASE
+    labelled = (args.f_betas is not None or args.exact_mie_data
+                or args.radii is not None)
+    OUT_DIR = OUT if args.run_id == "grid" else OUT.parent / args.run_id
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     xc = json.loads((REPO_ROOT / "results/e1/crosscheck/crosscheck.json").read_text())
     if not xc.get("grid_may_run"):
@@ -165,18 +180,21 @@ def main() -> None:
     from descatter import infer_e1 as inf
     from descatter import physics as ph
 
-    sigma_by_a = {a: ph.sigma_for_radius(a) for a in GRID_RADII}
+    sigma_by_a = {a: ph.sigma_for_radius(a) for a in radii}
     jobs = [
         {"a_um": a, "f_beta": f, "condition": cond, "sigma": sigma_by_a[a],
-         "seed": grid_seed(a, f, s)}
-        for cond in CONDITIONS for a in GRID_RADII for f in GRID_F_BETAS
-        for s in range(args.draws)
+         "exact_mie": args.exact_mie_data,
+         "seed": seed_base + 1000 * ri + 100 * fi + s}
+        for cond in CONDITIONS for ri, a in enumerate(radii)
+        for fi, f in enumerate(f_betas) for s in range(args.draws)
     ]
     config = {
         "step": "E1 step 4, APPROVED 2026-11-24",
-        "radii_um": GRID_RADII, "f_betas": GRID_F_BETAS, "draws": args.draws,
+        "radii_um": radii, "f_betas": f_betas, "draws": args.draws,
+        "LABELLED_ANALYSIS_NOT_THE_PRE_REGISTERED_GRID": labelled,
+        "exact_mie_data": args.exact_mie_data,
         "conditions": list(CONDITIONS), "n_runs": len(jobs),
-        "seed_base": SEED_BASE, "seed_scheme": "SEED_BASE + 1000*radius_idx + 100*f_idx + draw",
+        "seed_base": seed_base, "seed_scheme": "SEED_BASE + 1000*radius_idx + 100*f_idx + draw",
         "sigma_by_a_um": {str(k): v for k, v in sigma_by_a.items()},
         "sigma_rule": "sigma(a) = D(a)/295 (results/e1/sigma_table.json)",
         "nlive": NLIVE, "sample": SAMPLE, "bound": BOUND, "n_workers": N_WORKERS,
@@ -188,7 +206,7 @@ def main() -> None:
     print(f"E1 GRID: {len(jobs)} runs on {N_WORKERS} workers, seed base {SEED_BASE}",
           flush=True)
 
-    with Run("e1", "grid", config=config, seeds={"base": SEED_BASE}) as run:
+    with Run("e1", args.run_id, config=config, seeds={"base": seed_base}) as run:
         run.add_data_file(REPO_ROOT / "results/e1/sigma_table.json")
         run.add_data_file(REPO_ROOT / "results/e1/crosscheck/crosscheck.json")
 
@@ -220,16 +238,16 @@ def main() -> None:
         verdict["wall_s_total"] = round(wall, 1)
         verdict["per_radius"] = cells
 
-        (OUT / "grid.json").write_text(json.dumps(
+        (OUT_DIR / "grid.json").write_text(json.dumps(
             {"config": config, "wall_s_total": round(wall, 1),
              "runs": [{k: v for k, v in r.items() if not k.startswith("_")} for r in runs]},
             indent=2) + "\n")
-        (OUT / "verdict.json").write_text(json.dumps(verdict, indent=2) + "\n")
-        with open(OUT / "per_radius.csv", "w", newline="") as fh:
+        (OUT_DIR / "verdict.json").write_text(json.dumps(verdict, indent=2) + "\n")
+        with open(OUT_DIR / "per_radius.csv", "w", newline="") as fh:
             wcsv = csv.DictWriter(fh, fieldnames=list(cells[0]))
             wcsv.writeheader()
             wcsv.writerows(cells)
-        _figure(cells, verdict)
+        _figure(cells, verdict, OUT_DIR)
         run.notes["verdict"] = verdict["VERDICT"]
 
     print("\n" + "=" * 86)
@@ -253,7 +271,7 @@ def main() -> None:
     print(f"total wall {wall/3600:.2f} h over {len(runs)} runs")
 
 
-def _figure(cells: list[dict], verdict: dict) -> None:
+def _figure(cells: list[dict], verdict: dict, out_dir=OUT) -> None:
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), constrained_layout=True)
     for cond, mk in (("raw", "o-"), ("preprocessed", "s--")):
         sel = [c for c in cells if c["condition"] == cond]
@@ -276,7 +294,7 @@ def _figure(cells: list[dict], verdict: dict) -> None:
     for k in range(3):
         ax[k].set_xlabel("a$_{true}$ / µm"); ax[k].legend(fontsize=8); ax[k].grid(alpha=0.3)
     fig.suptitle("E1 grid (green bands: the H1 radii pooled for the verdict)", fontsize=11)
-    fig.savefig(OUT / "grid.png", dpi=120)
+    fig.savefig(out_dir / "grid.png", dpi=120)
     plt.close(fig)
 
 
