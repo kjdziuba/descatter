@@ -1,4 +1,5 @@
 {
+  "labelled_analysis": true,
   "pooled_over": {
     "radii_um": [
       3.0,
@@ -6,8 +7,8 @@
       4.0
     ],
     "f_betas": [
-      0.0,
-      1.0
+      0.1,
+      0.9
     ],
     "draws_each": 20,
     "per_condition": 120
@@ -40,12 +41,6 @@
     "rule": "raw W > 0.2 in >= 50 % of the pooled draws",
     "value": 0.0,
     "holds": false
-  },
-  "VERDICT": "mixed",
-  "recorded_prediction": {
-    "source": "docs/EXPERIMENTS.md, E1 note 2026-11-06 (results/e1/degeneracy_review.json, 138265b)",
-    "predicted": "W ~ 0 everywhere; raw H1 passes, preprocessed H1 fails, so the overall verdict is mixed",
-    "matches": true
   },
   "wall_s_total": 15037.8,
   "per_radius": [
@@ -273,5 +268,6 @@
       "logz_median": 328.9623624032504,
       "wall_s_median": 225.81
     }
-  ]
+  ],
+  "regenerated": "2026-12-01, from the committed grid.json, no inference re-run. Fixes pooled_over.f_betas (was hard-coded [0.0, 1.0]; the run used 0.1/0.9) and drops the copied VERDICT and recorded_prediction, which belong to the registered grid."
 }

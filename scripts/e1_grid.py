@@ -48,7 +48,10 @@ from scripts.e1_grid_config import (
 )
 
 OUT = REPO_ROOT / "results" / "e1" / "grid"
-SAMPLES_DIR = Path.home() / "descatter_runs" / "e1_grid"
+#: one folder per run_id. A shared folder let three runs mix, and
+#: f"{f_beta:.0f}" wrote 0.1 as "f0" and 0.9 as "f1", colliding with the
+#: registered grid's 0.0 and 1.0 labels (mac review, 2026-12-01).
+SAMPLES_ROOT = Path.home() / "descatter_runs"
 BUDGET_H = 6.0
 
 
@@ -69,9 +72,10 @@ def _worker(job: dict) -> dict:
     )
     samples = out.pop("_samples", None)
     if samples is not None:
-        SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
-        _np.save(SAMPLES_DIR / f"{job['condition']}_a{job['a_um']}_f{job['f_beta']:.0f}"
-                               f"_s{job['seed']}.npy", samples.astype(_np.float32))
+        d = SAMPLES_ROOT / job["run_id"]
+        d.mkdir(parents=True, exist_ok=True)
+        _np.save(d / f"{job['condition']}_a{job['a_um']}_f{job['f_beta']:.2f}"
+                     f"_s{job['seed']}.npy", samples.astype(_np.float32))
     lo, hi = out["a_q05_q95_um"]
     out["a_interval_contains_truth"] = bool(lo <= job["a_um"] <= hi)
     out["a_interval_width_um"] = hi - lo
@@ -101,8 +105,15 @@ def _cells(runs: list[dict]) -> list[dict]:
     return rows
 
 
-def _verdict(runs: list[dict]) -> dict:
-    """The pre-registered rules, applied exactly as written."""
+def _verdict(runs: list[dict], f_betas=None, labelled: bool = False) -> dict:
+    """The pre-registered rules, applied exactly as written.
+
+    For a LABELLED variant the rule values are still reported, but the overall
+    VERDICT and the comparison against the recorded prediction are omitted:
+    those belong to the registered grid, and copying them into a variant's
+    output invites it being read as the registered result.
+    """
+    f_betas = GRID_F_BETAS if f_betas is None else f_betas
     pooled = {}
     for cond in CONDITIONS:
         sel = [r for r in runs if r["condition"] == cond and r["a_um"] in H1_RADII]
@@ -127,8 +138,9 @@ def _verdict(runs: list[dict]) -> dict:
     else:
         verdict = "mixed"
 
-    return {
-        "pooled_over": {"radii_um": H1_RADII, "f_betas": GRID_F_BETAS,
+    out = {
+        "labelled_analysis": labelled,
+        "pooled_over": {"radii_um": H1_RADII, "f_betas": list(f_betas),
                         "draws_each": N_DRAWS, "per_condition": 120},
         "pooled": pooled,
         "h1_raw_clause": {"rule": "raw: W < 0.05 in >= 90 % of the pooled draws",
@@ -138,15 +150,17 @@ def _verdict(runs: list[dict]) -> dict:
                                    "value": pp["frac_W_above_0.2"], "holds": bool(h1_pp)},
         "not_viable_rule": {"rule": "raw W > 0.2 in >= 50 % of the pooled draws",
                             "value": raw["frac_W_above_0.2"], "holds": bool(not_viable)},
-        "VERDICT": verdict,
-        "recorded_prediction": {
+    }
+    if not labelled:
+        out["VERDICT"] = verdict
+        out["recorded_prediction"] = {
             "source": "docs/EXPERIMENTS.md, E1 note 2026-11-06 "
                       "(results/e1/degeneracy_review.json, 138265b)",
             "predicted": "W ~ 0 everywhere; raw H1 passes, preprocessed H1 fails, "
                          "so the overall verdict is mixed",
             "matches": bool(verdict == "mixed" and h1_raw and not h1_pp),
-        },
-    }
+        }
+    return out
 
 
 def main() -> None:
@@ -183,13 +197,14 @@ def main() -> None:
     sigma_by_a = {a: ph.sigma_for_radius(a) for a in radii}
     jobs = [
         {"a_um": a, "f_beta": f, "condition": cond, "sigma": sigma_by_a[a],
-         "exact_mie": args.exact_mie_data,
+         "exact_mie": args.exact_mie_data, "run_id": args.run_id,
          "seed": seed_base + 1000 * ri + 100 * fi + s}
         for cond in CONDITIONS for ri, a in enumerate(radii)
         for fi, f in enumerate(f_betas) for s in range(args.draws)
     ]
     config = {
-        "step": "E1 step 4, APPROVED 2026-11-24",
+        "step": ("E1 step 4, APPROVED 2026-11-24" if not labelled else
+                 "LABELLED VARIANT of E1 step 4 -- not the registered grid"),
         "radii_um": radii, "f_betas": f_betas, "draws": args.draws,
         "LABELLED_ANALYSIS_NOT_THE_PRE_REGISTERED_GRID": labelled,
         "exact_mie_data": args.exact_mie_data,
@@ -200,7 +215,7 @@ def main() -> None:
         "nlive": NLIVE, "sample": SAMPLE, "bound": BOUND, "n_workers": N_WORKERS,
         "gauge": True, "n_inf_fixed": inf.N_INF_GAUGE,
         "prior_bounds": {k: list(v) for k, v in inf.PRIOR_BOUNDS.items()},
-        "samples_dir": str(SAMPLES_DIR),
+        "samples_dir": str(SAMPLES_ROOT / args.run_id),
         "crosscheck": "results/e1/crosscheck/crosscheck.json, ALL_PASS",
     }
     print(f"E1 GRID: {len(jobs)} runs on {N_WORKERS} workers, seed base {seed_base}",
@@ -234,7 +249,7 @@ def main() -> None:
         wall = time.perf_counter() - t0
 
         cells = _cells(runs)
-        verdict = _verdict(runs)
+        verdict = _verdict(runs, f_betas, labelled)
         verdict["wall_s_total"] = round(wall, 1)
         verdict["per_radius"] = cells
 
@@ -266,8 +281,12 @@ def main() -> None:
     print(f"\n  H1 raw clause          : {verdict['h1_raw_clause']['holds']}")
     print(f"  H1 preprocessed clause : {verdict['h1_preprocessed_clause']['holds']}")
     print(f"  not-viable rule        : {verdict['not_viable_rule']['holds']}")
-    print(f"\nVERDICT: {verdict['VERDICT'].upper()}")
-    print(f"matches the recorded prediction: {verdict['recorded_prediction']['matches']}")
+    if "VERDICT" in verdict:
+        print(f"\nVERDICT: {verdict['VERDICT'].upper()}")
+        print(f"matches the recorded prediction: "
+              f"{verdict['recorded_prediction']['matches']}")
+    else:
+        print("\n(labelled variant: rule values above; no VERDICT, by design)")
     print(f"total wall {wall/3600:.2f} h over {len(runs)} runs")
 
 

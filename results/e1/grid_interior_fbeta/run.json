@@ -7,7 +7,7 @@
     "dirty": true
   },
   "config": {
-    "step": "E1 step 4, APPROVED 2026-11-24",
+    "step": "LABELLED VARIANT of E1 step 4 -- not the registered grid",
     "radii_um": [
       0.25,
       1.0,
@@ -119,7 +119,8 @@
   "peak_vram_mib": null,
   "status": "ok",
   "notes": {
-    "verdict": "mixed"
+    "verdict": "mixed",
+    "regenerated_2026_12_01": "step text corrected from 'E1 step 4, APPROVED 2026-11-24'; verdict.json regenerated. No inference re-run."
   },
   "argv": [
     "/home/u37314kd/Projects/descatter/scripts/e1_grid.py",

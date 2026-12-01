@@ -32,7 +32,9 @@ from descatter import infer_e1 as inf
 from descatter.provenance import REPO_ROOT, Run
 from scripts.e1_grid_config import CONDITIONS, GRID_RADII, H1_RADII
 
-SAMPLES_DIR = Path.home() / "descatter_runs" / "e1_grid"
+#: the run this reports on. Previously a shared folder, globbed without a
+#: seed filter, so it would silently mix three runs (mac review 2026-12-01).
+SAMPLES_DIR = Path.home() / "descatter_runs" / "grid"
 OUT = REPO_ROOT / "results" / "e1" / "grid"
 #: the subset the correction originally quoted, kept so the two can be compared
 ORIGINAL_SUBSET_PER_CELL = 5
@@ -41,13 +43,22 @@ I_F = inf.PARAM_NAMES.index("f_beta")
 I_A = inf.PARAM_NAMES.index("a_um")
 
 
-def _corrs(cond: str, radii: list[float], limit: int | None) -> list[float]:
+def _corrs(cond: str, radii: list[float], limit: int | None,
+           runs: list[dict] | None = None) -> list[float]:
+    """Correlations for one condition, read ONLY from the seeds the given
+    grid.json actually recorded. Globbing the folder is not safe: several runs
+    may share a sample directory, and seeds are the only unambiguous key."""
     vals = []
     for a in radii:
-        for f in (0, 1):
-            files = sorted(SAMPLES_DIR.glob(f"{cond}_a{a}_f{f}_s*.npy"))
-            for p in files[:limit] if limit else files:
-                s = np.load(p)
+        for f in (0.0, 1.0):
+            seeds = [r["seed"] for r in runs
+                     if r["condition"] == cond and r["a_um"] == a and r["f_beta"] == f]
+            seeds.sort()
+            for sd in (seeds[:limit] if limit else seeds):
+                hits = sorted(SAMPLES_DIR.glob(f"{cond}_a{a}_f*_s{sd}.npy"))
+                if not hits:
+                    continue
+                s = np.load(hits[0])
                 c = np.corrcoef(s[:, I_F], s[:, I_A])[0, 1]
                 if np.isfinite(c):
                     vals.append(float(c))
@@ -70,9 +81,9 @@ def main() -> None:
 
         corr = {}
         for cond in CONDITIONS:
-            full_h1 = _corrs(cond, H1_RADII, None)
-            sub_h1 = _corrs(cond, H1_RADII, ORIGINAL_SUBSET_PER_CELL)
-            full_all = _corrs(cond, GRID_RADII, None)
+            full_h1 = _corrs(cond, H1_RADII, None, runs)
+            sub_h1 = _corrs(cond, H1_RADII, ORIGINAL_SUBSET_PER_CELL, runs)
+            full_all = _corrs(cond, GRID_RADII, None, runs)
             corr[cond] = {
                 "median_corr_H1_radii_all_draws": float(np.median(full_h1)),
                 "n_posteriors_H1_all_draws": len(full_h1),

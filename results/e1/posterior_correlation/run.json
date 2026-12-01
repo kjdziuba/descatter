@@ -2,14 +2,14 @@
   "exp": "e1",
   "run_id": "posterior_correlation",
   "git": {
-    "commit": "25d163dccc673407214c4cbdea93205f94acb510",
+    "commit": "78b008ec0d77e2640907ecccba27b9db86ce9bb1",
     "branch": "main",
     "dirty": true
   },
   "config": {
     "purpose": "reproduce the numbers quoted in the 2026-11-25 correction (707bf06), requested by the mac in 25d163d",
     "reads": [
-      "/home/u37314kd/descatter_runs/e1_grid",
+      "/home/u37314kd/descatter_runs/grid",
       "results/e1/grid/grid.json"
     ],
     "runs_inference": false,
@@ -46,7 +46,7 @@
     "OPENBLAS_NUM_THREADS": "16",
     "MKL_NUM_THREADS": "16"
   },
-  "wall_time_s": 0.581,
+  "wall_time_s": 1.26,
   "peak_vram_mib": null,
   "status": "ok",
   "notes": {

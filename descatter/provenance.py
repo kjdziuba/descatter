@@ -22,10 +22,15 @@ def git_state() -> dict[str, Any]:
         ).stdout.strip()
 
     try:
+        porcelain = run("status", "--porcelain")
         return {
             "commit": run("rev-parse", "HEAD"),
             "branch": run("rev-parse", "--abbrev-ref", "HEAD"),
-            "dirty": bool(run("status", "--porcelain")),
+            "dirty": bool(porcelain),
+            # the file list, not just the flag: a dirty tree tells you nothing
+            # about WHICH files differed from the commit a result claims
+            # (request 04, 2026-12-01)
+            "dirty_files": porcelain.splitlines(),
         }
     except Exception as exc:  # pragma: no cover - only if git is unavailable
         return {"commit": None, "branch": None, "dirty": None, "error": repr(exc)}
