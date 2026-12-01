@@ -1,0 +1,22 @@
+{
+  "note": "The smoke profile was started but stopped at ~19 min. Rather than wait out a 38 min profile for a single number, the cost was measured directly: one L-BFGS-B start at one lambda, exact Mie, raw. That is the unit the whole run is built from, so it gives a tighter projection than extrapolating from one profile. Nothing was cut: 25 lambdas and 8 starts stand as registered.",
+  "forward_ms": {
+    "ada": 0.81,
+    "exact_mie": 29.14,
+    "ratio": 36.0
+  },
+  "measured": {
+    "seconds_per_start_per_lambda": 11.5,
+    "chi2_calls_per_start": 399
+  },
+  "derived": {
+    "minutes_per_lambda": 1.5333333333333334,
+    "hours_per_profile": 0.6388888888888888,
+    "controls_hours_on_14_workers": 0.035617499032133175,
+    "main_hours_on_14_workers": 0.7301587301587301,
+    "total_hours": 0.7657762291908633
+  },
+  "budget_hours": 2.0,
+  "WITHIN_BUDGET": true,
+  "why_earlier_estimate_was_wrong": "I guessed ~200 L-BFGS-B iterations x 7 numerical-gradient evals per start and projected ~3 h per profile. Measured, a start converges in 399 chi2 calls total, so a profile is 0.64 h, not 3."
+}

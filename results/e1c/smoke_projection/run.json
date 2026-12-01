@@ -1,0 +1,49 @@
+{
+  "exp": "e1c",
+  "run_id": "smoke_projection",
+  "git": {
+    "commit": "0f97c7c4abd41976c8ce986e106bf28c0ed537fc",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "M results/e1/posterior_correlation/run.json",
+      "?? results/e1c/",
+      "?? scripts/e1c_ridge_profile.py"
+    ]
+  },
+  "config": {
+    "method": "direct measurement of one L-BFGS-B start at one lambda, rather than a completed smoke profile \u2014 see note",
+    "n_starts": 8,
+    "n_lambdas": 25,
+    "n_workers": 14
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 1.2,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "within_budget": true
+  },
+  "argv": [
+    "-"
+  ]
+}

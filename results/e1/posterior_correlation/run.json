@@ -2,9 +2,12 @@
   "exp": "e1",
   "run_id": "posterior_correlation",
   "git": {
-    "commit": "78b008ec0d77e2640907ecccba27b9db86ce9bb1",
+    "commit": "16b92926b4d07ff543e3d710ffa1c39026827a2e",
     "branch": "main",
-    "dirty": true
+    "dirty": true,
+    "dirty_files": [
+      "M scripts/e1_posterior_correlation.py"
+    ]
   },
   "config": {
     "purpose": "reproduce the numbers quoted in the 2026-11-25 correction (707bf06), requested by the mac in 25d163d",
@@ -43,10 +46,10 @@
   },
   "env": {
     "OMP_NUM_THREADS": "16",
-    "OPENBLAS_NUM_THREADS": "16",
-    "MKL_NUM_THREADS": "16"
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
   },
-  "wall_time_s": 1.26,
+  "wall_time_s": 1.095,
   "peak_vram_mib": null,
   "status": "ok",
   "notes": {
