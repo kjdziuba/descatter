@@ -57,7 +57,14 @@ def _corrs(cond: str, radii: list[float], limit: int | None,
             for sd in (seeds[:limit] if limit else seeds):
                 hits = sorted(SAMPLES_DIR.glob(f"{cond}_a{a}_f*_s{sd}.npy"))
                 if not hits:
-                    continue
+                    # Fail loudly. grid.json says this run exists, so a missing
+                    # sample file means the folder and the record disagree, and
+                    # silently returning a short list would hide that behind an
+                    # n count nobody checks (mac review, 2026-12-01).
+                    raise FileNotFoundError(
+                        f"grid.json records {cond} a={a} f={f} seed={sd}, but no "
+                        f"sample file matches in {SAMPLES_DIR}. The record and the "
+                        f"folder disagree; refusing to report a partial result.")
                 s = np.load(hits[0])
                 c = np.corrcoef(s[:, I_F], s[:, I_A])[0, 1]
                 if np.isfinite(c):
