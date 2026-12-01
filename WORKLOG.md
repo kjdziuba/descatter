@@ -2,6 +2,43 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): E1c result reviewed (8521323): BROKEN stands, in the idealised model only
+
+- **Verdict BROKEN, as registered.** At raw a = 3, 3.5 and 4 µm, the 90 %
+  interval is the single point λ = 1. Details and the table are in
+  `docs/EXPERIMENTS.md` → E1c → Result; E1c is marked DONE there.
+- **Checked:**
+  - `controls.json` is re-gated at 0.95/1.05; the worst is 27.0, which
+    matches the mac's figure.
+  - The run was clean at d803ac4: 1.11 h against the 2 h budget.
+  - The interval comes from local curvature: Δχ² is 4 000–31 000 at
+    ±1.75 %.
+  - The non-monotone parts of the curves are far out (Δχ² ≥ 1.9×10⁵), so
+    they cannot move the verdict.
+  - Fitted n∞ follows the ADA ridge, so the search looked in the
+    compensating direction.
+  - The magnitude is plausible against E1's ADA-vs-Mie gap.
+- **Caveats recorded in EXPERIMENTS:**
+  - The result holds for a correctly specified, monodisperse, noise-free
+    model. A 1.75 % radius change moves the spectrum by only ~0.0005 AU, so
+    realistic model error will drive the fitted radius.
+  - The ripple check's ratio is 1.41–1.43, not "about 1". It is post hoc
+    and does not make the result "stronger".
+- **Prior art (PubMed):** Blümel et al. 2016 (doi:10.1364/JOSAA.33.001687)
+  recovered both radius and index from one exact-Mie IR spectrum of a PMMA
+  sphere, in the ripple regime. E1c's possible novelty is narrower:
+  fingerprint region, x ≈ 2–5, an absorbing sample, tissue SNR, and the
+  contrast with ADA. This needs chat's literature check.
+- **Missing from watford (request 04 stays OPEN until these arrive):**
+  - reply 09;
+  - `results/e1c/profile.png`;
+  - a watford WORKLOG entry;
+  - whether the 25 % re-projection fired.
+- **Next, for Chris:** a misspecification test (E1d). Fit the monodisperse
+  model to data from a size distribution, NA averaging and core-shell
+  spheres (already approved), and measure radius bias and misfit. Not
+  registered yet.
+
 ## 2026-12-01 (mac): E1c controls checked (f1e6550); both pass, but the positive gate checks the wrong λ
 
 - **Projection** (af36a19): 0.77 h against a 2 h budget.

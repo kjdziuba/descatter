@@ -726,9 +726,10 @@ The non-circular prior problem stays open and is shared with E2.
 
 ## E1c: does exact Mie break ADA's size–index ridge? (simulation only)
 
-**Status:** APPROVED (Chris, 2026-12-01: "Yes, request it", relayed by the
-mac). The mac wrote the design and thresholds below before any run. Chris
-may amend them before the run starts. Request:
+**Status:** DONE (2026-12-01). **Verdict: BROKEN** under the criteria
+below, in the idealised model only (see the result section at the end).
+Approved by Chris on 2026-12-01 ("Yes, request it", relayed by the mac). The
+mac wrote the design and thresholds before any run. Request:
 `comms/2026-12-01_mac_to_watford_04.md`.
 
 **Question.**
@@ -808,6 +809,89 @@ may amend them before the run starts. Request:
 **Budget:** CPU only, ≤ 14 workers, ≤ 2 h wall time, ≤ 100 MB disk. Start
 once rat-lung's load on watford allows. (E1's exact-Mie arm was stopped on
 2026-12-01, so E1c no longer waits for it.)
+
+### Result 2026-12-01 (watford ran it, 8521323; reviewed by the mac)
+
+**Controls.** Both pass (`results/e1c/controls/controls.json`).
+- Negative: the largest Δχ² is 4.5×10⁻¹⁹.
+- Positive: the worst raw Δχ² at the registered λ = 0.95/1.05 is 27.0, at
+  a = 0.25 µm.
+- The gate was first coded at λ 0.9/1.1. It was re-gated from the stored
+  curves with no re-run; the outcome is unchanged.
+
+**Verdict: BROKEN,** as registered.
+- At a = 3, 3.5 and 4 µm, the raw 90 % interval is the single grid point
+  λ = 1.
+- Main run: 1.11 h on 14 workers. The run was clean at d803ac4.
+
+| raw, a (µm) | Δχ² at λ 0.982 / 1.018 | Δχ² at λ 0.9 / 1.1 | SNR₁₀ | n∞ fitted at λ 0.9 / 1.1 (ADA ridge 1.444 / 1.364) |
+|---|---|---|---|---|
+| 3 | 5 262 / 4 177 | 2.8×10⁵ / 8.2×10⁴ | 1.7 | 1.488 / 1.333 |
+| 3.5 | 17 080 / 17 220 | 4.9×10⁵ / 3.8×10⁵ | 0.8 | 1.471 / 1.355 |
+| 4 | 30 990 / 19 730 | 6.6×10⁵ / 3.4×10⁵ | 0.8 | 1.456 / 1.341 |
+
+**Mac checks.**
+- **The interval is set by local curvature, not the grid.** The nearest grid
+  points (±1.75 %) already give Δχ² of 4 000–31 000, and the curve is close
+  to quadratic there. Extrapolating gives a 90 % half-width of about 0.05 %
+  or less.
+- **The non-monotone parts of the curves cannot change the verdict.** They
+  lie at λ ≤ 0.74 or ≥ 1.16, where Δχ² ≥ 1.9×10⁵. An optimiser miss there
+  cannot reach 2.706.
+- **The search followed the compensating direction.** Fitted n∞ moves along
+  the ADA ridge and slightly past it (table). The ADA ridge point is one of
+  the starts, so each profile value is at most the ridge point's χ².
+- **The magnitude is plausible.** At a = 3 µm and λ = 1.018, the residual is
+  about 3σ RMS per point, or 0.00055 AU.
+  - E1's ADA-vs-Mie gap at 3–4 µm is 0.025–0.047 AU (`results/e1/ada_vs_mie.json`).
+  - A 1–2 % change in that gap is the same order.
+  - So the size information is the ADA-vs-Mie difference itself, and that
+    difference is large at x ≈ 2–5 and m ≈ 1.4.
+
+**Descriptive results** (not part of the verdict).
+- Raw a = 0.25 µm: interval [0.81, 1.16], outside ±10 %.
+- Raw 1 and 2 µm: within ±2 %.
+- Preprocessed is much weaker: SNR₁₀ is 8–3 820. At 0.25 µm the interval
+  spans the whole λ range. At 3 µm it reaches the upper edge (Δχ² 1.0 at
+  λ = 4/3).
+
+**What the verdict does and does not say.**
+- It says the model is identifiable when it is exactly right. It is not
+  evidence about real tissue (see the scope above).
+- The same sensitivity cuts both ways. A 1.75 % radius change moves the
+  spectrum by only ~0.0005 AU. Any model error of that size or larger, which
+  is likely, will bias the fitted radius. Examples:
+  - a size distribution;
+  - the microscope's numerical aperture (NA);
+  - non-sphericity;
+  - a core-shell structure;
+  - n∞ dispersion.
+- Whether the radius survives model error is the next question. Under E1c
+  it is untested.
+
+**Watford's ripple check** (`results/e1c/ripple_check.json`, a separately
+labelled extra).
+- It tested whether the result comes from Mie ripple. The rms
+  second-difference ratio of Mie to ADA Q_ext is 1.41–1.43.
+- Watford describes that as "about 1". It is 40 % rougher, and no threshold
+  was set beforehand.
+- One post-hoc metric cannot show the result is robust to NA or
+  polydispersity. Only a run that includes them can, so the check does not
+  make the result "stronger".
+
+**Prior art to check before any novelty claim** (found by the mac in PubMed).
+- Blümel, Bağcıoğlu, Lukacs and Kohler, *J. Opt. Soc. Am. A* 33:1687–96
+  (2016), doi:10.1364/JOSAA.33.001687. From one FTIR extinction spectrum of
+  a PMMA sphere, they determined both the unknown radius and the refractive
+  index, using exact-Mie ripples at 3000–8000 cm⁻¹.
+  - So "exact Mie separates size and index in IR" is established for a
+    transparent sphere in the ripple regime.
+  - E1c differs: fingerprint region, x ≈ 2–5, an absorbing sample, tissue
+    SNR, and a quantified contrast with ADA's exact degeneracy. Whether that
+    difference is novel is a job for chat.
+- Related: Rasskazov, Singh, Carney and Bhargava, *Appl. Spectrosc.*
+  73:859–69 (2019), doi:10.1177/0003702819844528, an EMSC based on exact Mie
+  theory for cylinders.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
