@@ -714,6 +714,90 @@ The non-circular prior problem stays open and is shared with E2.
 
 **Budget:** CPU only, ≤ 14 workers, ≤ 2 h for phases 1–2, ≤ 2 GB disk.
 
+## E1c: does exact Mie break ADA's size–index ridge? (simulation only)
+
+**Status:** APPROVED (Chris, 2026-12-01: "Yes, request it", relayed by the
+mac). The mac wrote the design and thresholds below before any run. Chris
+may amend them before the run starts. Request:
+`comms/2026-12-01_mac_to_watford_04.md`.
+
+**Question.**
+- In ADA the spectrum sees the radius a only through a(n∞ − 1) and
+  a·amplitude. So one spectrum gives no radius unless n∞ is known (E1
+  amendment 2026-11-09).
+- This is prior art: Konevskikh et al. 2016, *Faraday Discuss.* 187:235–57,
+  doi:10.1039/c5fd00171d, cut the van de Hulst meta-model from three
+  parameters to two.
+- Exact Mie depends on size and index separately. At tissue SNR, is that
+  enough to recover a from one spectrum with n∞ free? If yes, IR spectra
+  carry morphometric information that ADA-based correctors throw away (H4,
+  "scatter is also signal"). If no, that route is closed in this form.
+
+**Model.**
+- E1's forward model with exact Mie extinction (`physics.forward(...,
+  exact_mie=True)`), for both data and fit.
+- Free in the fit: f_β, a, n∞, φ, amplitude, baseline offset and baseline
+  slope, as in E1's seven-parameter (legacy, `gauge=False`) setup.
+- n∞ is bounded to [1.3, 1.6], the plausible range for cells. With the truth
+  at 1.40, the ADA ridge maps that range onto λ ∈ [2/3, 4/3].
+- The other bounds are E1's.
+
+**Data.** Noise-free spectra, so χ² is the expected Δχ².
+- Truth: n∞ 1.40, amplitude 1, φ 0.20, baselines 0.
+- f_β,true = 0.1, inside its prior, to avoid E1's boundary effect.
+- a_true ∈ {0.25, 1, 2, 3, 3.5, 4, 5, 6} µm.
+- Both conditions (raw; preprocessed as in E1).
+- σ(a) from `results/e1/sigma_table.json` (tissue SNR 295).
+
+**Profile.**
+- **Grid:** for each radius and condition, fix a = λ·a_true on 25 values of
+  λ in [2/3, 4/3]. The grid includes λ = 0.9, 0.95, 1, 1.05 and 1.1
+  exactly.
+- **At each λ:** minimise χ² over every other free parameter with L-BFGS-B,
+  using at least 8 starts.
+- **Starts:** always include the ADA ridge point (n∞ = 1 + 0.4/λ, amplitude
+  = 1/λ, everything else at the truth) and the neighbouring λ's solution.
+- Report Δχ²(λ) = min χ²(λ) − min χ²(1).
+
+**Controls** (run first; stop and report if either fails):
+- **Negative (must not fire).** The same profile with the ADA forward model
+  for data and fit, n∞ free.
+  - The ridge is exact, so Δχ²(λ) < 0.01 at every λ, radius and condition.
+  - Failure means the search can't find a ridge that is known to exist. The
+    main result can't then be trusted.
+- **Positive (must fire).** The ADA profile with n∞ fixed at 1.40 (E1's
+  gauge).
+  - Δχ² > 2.706 at λ = 0.95 and at λ = 1.05, for every radius in the raw
+    condition.
+  - This shows the profile detects a radius when one is identifiable.
+
+**Metrics,** per radius and condition:
+- the Δχ²(λ) curve;
+- the 90 % profile interval {a : Δχ² ≤ 2.706}, as a fraction of a_true,
+  flagged where it reaches either end of the λ range;
+- SNR₁₀ = 295·√(2.706 / min(Δχ²(0.9), Δχ²(1.1))), the SNR needed to pin a
+  to ±10 %;
+- the best-fit n∞ and amplitude at each λ.
+
+**Pre-registered criteria.** Judged on the raw condition at a_true ∈ {3, 3.5,
+4} µm. Everything else is reported descriptively.
+- **Ridge broken** (radius identifiable at tissue SNR): at all three radii,
+  the raw 90 % profile interval lies within λ ∈ [0.9, 1.1], i.e. a_true ±
+  10 %.
+- **Ridge holds** (no radius from one spectrum, even under exact Mie): at all
+  three radii, raw Δχ² < 2.706 across the whole λ range [2/3, 4/3].
+- **Anything else** is partial. Report the intervals and SNR₁₀ per radius.
+
+**Scope, stated up front.**
+- This is a best case: one homogeneous sphere, no noise, no microscope
+  numerical aperture, no size distribution, no non-sphericity.
+- "Broken" here is necessary, not sufficient, for IR morphometry in tissue.
+- "Holds" here closes the route for single spectra in this form.
+- Layered spheres are a separate, approved, outstanding item.
+
+**Budget:** CPU only, ≤ 14 workers, ≤ 2 h wall time, ≤ 100 MB disk. Start
+only after the exact-Mie arm of E1 has finished.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not

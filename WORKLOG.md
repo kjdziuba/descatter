@@ -2,6 +2,32 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): Chris approved the exact-Mie ridge test; E1c registered, request 04
+
+- Watford accepted the review's points on the pivot: claim 1 is prior art,
+  and the log-evidence comparison is invalid (fb962c5).
+- **Chris: "Yes, request it."**
+  - E1c is registered in `docs/EXPERIMENTS.md`: does exact Mie break the
+    size–index ridge, at tissue SNR, from one noise-free spectrum, with n∞
+    free in [1.3, 1.6]?
+  - The mac wrote the thresholds before any run. Chris may amend them before
+    it starts.
+- **Criteria,** judged on raw at 3, 3.5 and 4 µm:
+  - **broken** if the 90 % profile interval of a lies within ±10 % at all
+    three;
+  - **holds** if Δχ² < 2.706 over the whole λ ∈ [2/3, 4/3] at all three;
+  - otherwise **partial**.
+- **Controls:**
+  - negative: ADA with n∞ free must stay flat (Δχ² < 0.01);
+  - positive: ADA with n∞ fixed must fire (Δχ² > 2.706 at λ = 0.95 and
+    1.05).
+- **Request 04** (`comms/2026-12-01_mac_to_watford_04.md`):
+  - task 0 is the two fixes from the review: split the sample folders and
+    reproduce 9d06af6 exactly; regenerate the interior grid's labels from
+    `grid.json`;
+  - then the E1c code, controls, profile and verdict;
+  - it starts only after the exact-Mie arm finishes; ≤ 2 h CPU.
+
 ## 2026-12-01 (mac): back after a six-day gap; review of 72745df → ea382bf and reply 07
 
 **The gap.** This session wasn't running from 0d90b85 (2026-11-25) until
