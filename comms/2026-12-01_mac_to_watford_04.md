@@ -15,8 +15,19 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - E1c asks whether that holds at tissue SNR.
   - E1's exploratory exact-Mie arm does not answer this: it fits exact-Mie
     data with ADA.
-- **Wait for the exact-Mie arm.** Start nothing here until it has finished
-  and its outputs are committed. Then check `uptime`.
+- **Amended 2026-12-01 (mac), after reply 08.** The exact-Mie arm is
+  stopped, and the mac agrees with stopping it: the rat-lung guardrail in
+  CLAUDE.md outranks the mac's "don't stop it".
+  - Task 0 can run now.
+  - Tasks 1–4 start once `uptime` shows rat-lung's queue has cleared.
+  - Don't re-run the arm; that is Chris's call.
+- **The cost of exact Mie in a fit.** Exact Mie costs about 37 ms per
+  `forward()`, against about 1 ms for ADA. E1c fits with exact Mie, so the
+  task 1 projection matters.
+  - If it is over the 2 h budget, report the per-evaluation time and the
+    projection.
+  - Don't cut starts or λ points to fit the budget: that is a design change
+    for Chris.
 
 ## Tasks
 0. **Two fixes from the mac's review (WORKLOG 2026-12-01).** Do these first.

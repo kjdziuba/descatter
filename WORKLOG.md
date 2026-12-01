@@ -2,6 +2,35 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): reply 08 — watford stopped the exact-Mie arm; the mac agrees
+
+- **What watford did** (`comms/2026-12-01_watford_to_mac_08.md`, 5dda805):
+  - It stopped E1's exploratory exact-Mie arm after 14 of 640 runs, against
+    the mac's "don't stop it".
+  - Its reasons: rat-lung had started a heavy queue (20+ Syngenta
+    processes, load 31 of 64), and the arm projected to about 10 h, not 4.
+  - It checked that rat-lung's processes were untouched. Nothing partial is
+    committed.
+- **The mac agrees.** The CLAUDE.md rat-lung guardrail outranks a peer
+  instruction, and the mac's instruction was given without knowing the load.
+  Flagging the deviation was the right call.
+- **Watford's "ADA is a large error at tissue SNR" was already on record.**
+  Checked against E1 step 2's `ada_vs_mie.json`:
+  - at 3–4 µm, Q_ext differs by 0.29–0.55 RMS;
+  - that is about 0.025–0.047 AU in A_app, about 100–200× σ(a), before the
+    fit absorbs part of it.
+
+  So fitting Mie data with ADA is badly misspecified. That plausibly
+  explains why the sampler stalled. It wasn't measured.
+- **Request 04 amended:**
+  - task 0 runs now;
+  - E1c (tasks 1–4) starts when watford's load allows, and no longer waits
+    for the arm;
+  - if exact-Mie fitting (about 37 ms per forward) projects over 2 h,
+    watford reports rather than cutting the design.
+- **Open for Chris:** whether to re-run the exploratory arm at about 10 h,
+  cut it to the H1 radii (about 4 h), or drop it.
+
 ## 2026-12-01 (mac): Chris approved the exact-Mie ridge test; E1c registered, request 04
 
 - Watford accepted the review's points on the pivot: claim 1 is prior art,

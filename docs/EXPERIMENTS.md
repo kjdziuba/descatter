@@ -256,6 +256,16 @@ outputs.
 **Exploratory (not pre-registered):** generate data with exact Mie and run
 inference with ADA. This shows how much the approximation alone costs.
 
+*Status 2026-12-01: stopped, no results.*
+- **What happened.** It started at seed base 500000 and was stopped after
+  14 of 640 runs. Rat-lung had started a heavy queue on watford, and the arm
+  projected to about 10 h (reply 08).
+- **What is already known.** E1 step 2 (`ada_vs_mie.json`) answers part of
+  its question. At 3–4 µm, ADA and exact-Mie Q_ext differ by 0.29–0.55 RMS.
+  That is about 0.025–0.047 AU in A_app, against σ(a) ≈ 2×10⁻⁴ AU. So at
+  tissue SNR, ADA is a badly misspecified model of exact-Mie data.
+- **Re-running it** is Chris's call.
+
 **Budget:** CPU only (16 threads), ≤ 6 h wall time, ≤ 2 GB disk.
 
 **Clarified 2026-11-06** (mac, at Chris's request, while still DRAFT):
@@ -796,7 +806,8 @@ may amend them before the run starts. Request:
 - Layered spheres are a separate, approved, outstanding item.
 
 **Budget:** CPU only, ≤ 14 workers, ≤ 2 h wall time, ≤ 100 MB disk. Start
-only after the exact-Mie arm of E1 has finished.
+once rat-lung's load on watford allows. (E1's exact-Mie arm was stopped on
+2026-12-01, so E1c no longer waits for it.)
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
