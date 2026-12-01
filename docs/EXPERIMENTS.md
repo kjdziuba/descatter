@@ -584,9 +584,16 @@ chemistry is inside the prior.
 
 ## E1b: does the confusion survive a harder model? (simulation only)
 
-**Status:** DRAFT (watford, 2026-11-29). Chris must approve the thresholds
-before the posterior grid in phase 3. The screen in phases 1–2 is a screen,
-not a deciding run, and may run before approval.
+**Status:** APPROVED (Chris, 2026-12-01, direct to watford — the mac session
+was unreachable, so this is recorded here rather than relayed). Phases 1–2
+have run; **phase 3 is not run**, because the screen says no model comes near
+the threshold that would justify it.
+
+**Result: CONFUSION_REACHABLE = False** (`results/e1b/screen.json`, 8b65df9).
+Within the approved bounds the highest critical SNR anywhere is 18.5 against a
+tissue SNR of 295. Chris also approved testing layered/core-shell spheres,
+which is **outstanding** — it is the one scatter axis in the shape below that
+has not been screened.
 
 *Design note.* The design was requested from chat in
 `comms/2026-11-06_mac_to_chat_01.md` and has not arrived. This DRAFT is

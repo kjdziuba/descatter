@@ -203,7 +203,7 @@ def main() -> None:
         "samples_dir": str(SAMPLES_DIR),
         "crosscheck": "results/e1/crosscheck/crosscheck.json, ALL_PASS",
     }
-    print(f"E1 GRID: {len(jobs)} runs on {N_WORKERS} workers, seed base {SEED_BASE}",
+    print(f"E1 GRID: {len(jobs)} runs on {N_WORKERS} workers, seed base {seed_base}",
           flush=True)
 
     with Run("e1", args.run_id, config=config, seeds={"base": seed_base}) as run:
