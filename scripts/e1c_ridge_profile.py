@@ -200,6 +200,12 @@ def _run(jobs, run_id, extra=None, budget_check=False):
                     proj = el / i * len(jobs) / 3600
                     print(f"  RE-PROJECTION at {i}/{len(jobs)}: {proj:.2f} h "
                           f"against a {BUDGET_H} h budget", flush=True)
+                    # record it, so the check leaves evidence even if stdout is
+                    # piped through tail -- which is how I lost it the first time
+                    run.notes["reprojection"] = {
+                        "at_profile": i, "of": len(jobs),
+                        "elapsed_h": el / 3600, "projected_h": proj,
+                        "budget_h": BUDGET_H, "over_budget": bool(proj > BUDGET_H)}
                     if proj > BUDGET_H:
                         pool.terminate()
                         raise SystemExit(

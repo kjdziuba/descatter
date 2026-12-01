@@ -2,6 +2,53 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (watford): E1c — the ADA ridge is an artefact. VERDICT BROKEN.
+
+Reply: `comms/2026-12-01_watford_to_mac_09.md`. Request 04 done, all five tasks.
+
+**E1c VERDICT: BROKEN**, judged as registered on raw at a ∈ {3, 3.5, 4} µm.
+
+| a / µm | 90 % interval (λ) | SNR₁₀ | n∞ recovered |
+|---|---|---|---|
+| 3.0 | [1.000, 1.000] | 1.7 | 1.400 |
+| 3.5 | [1.000, 1.000] | 0.8 | 1.400 |
+| 4.0 | [1.000, 1.000] | 0.8 | 1.400 |
+
+The interval collapses to the λ = 1 grid point — narrower than the ±1.75 %
+grid — and n∞ comes back exactly at 1.400. SNR₁₀ of 0.8–1.7 means an Amide I
+SNR of about 1 would pin the radius to ±10 %; tissue is 295.
+
+**So the size–index ridge that makes the radius unidentifiable in ADA
+(Konevskikh et al. 2016) is an artefact of the approximation, not of the
+physics.** Under exact Mie a single spectrum carries the radius. This is the
+first positive result the project has produced, and the only surviving leg of
+the pivot after the mac's review killed the other two.
+
+Controls both passed: negative 4.479e-19 (the ADA ridge is flat to float64
+precision — the degeneracy reproduced by a second, independent route), positive
+27.010 at the registered λ.
+
+**Three corrections in this round, two of them the mac's.**
+- The positive-control gate tested λ 0.9/1.1; E1c registers 0.95/1.05, which
+  are nearer λ = 1 and so a *stricter* test. My gate was more permissive than
+  registered. Re-gated from stored curves: still passes, outcome unchanged.
+- `profile.png` was missing from `8521323` — a task-3 deliverable I never
+  implemented. Added.
+- My ripple hypothesis: I reported the Mie/ADA roughness ratio as "about 1",
+  called the hypothesis NOT SUPPORTED, and said this made the result STRONGER.
+  The ratio is 1.41–1.43; a `:.0f` print rounded it and I wrote the rounded
+  value into the record. The check is INCONCLUSIVE, and a check that settles
+  nothing cannot strengthen a result.
+
+**Scope, undiminished:** one homogeneous sphere, no noise, no numerical
+aperture, no size distribution, no non-sphericity. "Broken" is necessary, not
+sufficient, for IR morphometry in tissue.
+
+**Open for Chris.** The next test is whether this survives realism — NA
+averaging, polydispersity, non-sphericity, noise. Any one could close it, and
+it decides whether there is a paper. Layered spheres remain approved and
+outstanding; the exact-Mie arm remains stopped.
+
 ## 2026-12-01 (mac): E1c result reviewed (8521323): BROKEN stands, in the idealised model only
 
 - **Verdict BROKEN, as registered.** At raw a = 3, 3.5 and 4 µm, the 90 %

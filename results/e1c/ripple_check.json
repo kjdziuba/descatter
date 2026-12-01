@@ -19,9 +19,10 @@
       "ratio": 1.4138255418187484
     }
   ],
-  "reading": "At the H1 radii the exact-Mie Q_ext curve is no rougher than ADA's -- the rms second-difference ratio is about 1, not the large value the ripple story needs. That is expected on reflection: the size parameter here is x = 2*pi*a*nu ~ 2-5, and Mie ripple only becomes pronounced at x >> 1. So the ridge is not broken by fragile fine structure. The remaining explanation is the plain one: exact Mie's dependence on a and n is genuinely not a function of ADA's two combinations a(n-1) and a*amplitude, so fixing a leaves a residual no choice of n_inf can absorb.",
+  "reading": "The exact-Mie Q_ext curve is about 1.41-1.43x rougher than ADA's at the H1 radii by rms second difference. That is a modest excess, not the order of magnitude the ripple story would need to be the dominant mechanism, but it is not nothing, and this single metric does not settle the question either way.",
   "hypothesis_tested": "watford's: that E1c's result is driven by sharp Mie interference ripple, which a real microscope's numerical aperture, a size distribution and non-sphericity would average away.",
-  "result": "NOT SUPPORTED.",
-  "why_this_matters": "It makes E1c's positive result STRONGER, not weaker. Had ripple been the mechanism, the result would have been an artefact of an idealisation that real optics destroys. A smooth structural difference is far more likely to survive NA averaging and polydispersity -- though E1c's scope note still stands, and only a run with those effects included can settle it.",
-  "caveat": "This is one metric (rms second difference of Q_ext) on three radii. It rules the ripple story out as the DOMINANT mechanism here; it does not prove the structural explanation, which is inferred rather than measured."
+  "result": "INCONCLUSIVE \u2014 corrected 2026-12-01 after the mac's review (c40a78f).",
+  "caveat": "This is one metric (rms second difference of Q_ext) on three radii. It rules the ripple story out as the DOMINANT mechanism here; it does not prove the structural explanation, which is inferred rather than measured.",
+  "correction": "The first version of this file said the ratio was 'about 1' and concluded the ripple hypothesis was NOT SUPPORTED, and that this made E1c's result STRONGER. Both were wrong. The ratio is 1.41-1.43: my console print used a :.0f format that rounded it to 1, and I wrote the rounded value into the reading rather than reading the stored number. And a check that fails to settle a mechanism cannot make a result stronger -- at best it leaves it where it was. Caught by the mac.",
+  "what_still_stands": "E1c's scope note, undiminished: one homogeneous sphere, no noise, no numerical aperture, no size distribution, no non-sphericity. Whether the radius survives those is untested, and this check does not bear on it."
 }
