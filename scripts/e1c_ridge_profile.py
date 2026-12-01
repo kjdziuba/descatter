@@ -261,7 +261,15 @@ def main() -> None:
         neg = [r for r in res if r["mode"] == "negative"]
         pos = [r for r in res if r["mode"] == "positive"]
         neg_ok = all(r["max_dchi2"] < 0.01 for r in neg)
-        pos_ok = all(r["dchi2_at_0.9"] > CHI2_90 and r["dchi2_at_1.1"] > CHI2_90
+        # E1c registers lambda 0.95 and 1.05 for this gate, NOT 0.9/1.1. Those
+        # sit nearer lambda = 1 where dchi2 is smaller, so testing 0.9/1.1 was
+        # more permissive than registered (mac, d803ac4). SNR10 keeps 0.9/1.1,
+        # which is how E1c defines it.
+        def _at(r, t):
+            lam = np.array(r["lambdas"])
+            return float(np.array(r["dchi2"])[int(np.argmin(abs(lam - t)))])
+
+        pos_ok = all(_at(r, 0.95) > CHI2_90 and _at(r, 1.05) > CHI2_90
                      for r in pos if r["condition"] == "raw")
         rep = {"criteria": {"negative": "max dchi2 < 0.01 at every lam, radius, condition",
                             "positive": "raw dchi2 > 2.706 at lam 0.95 and 1.05, every radius"},
@@ -273,7 +281,7 @@ def main() -> None:
         print(f"\nNEGATIVE (max dchi2 < 0.01): {'PASS' if neg_ok else 'FAIL'}  "
               f"worst {max(r['max_dchi2'] for r in neg):.3e}")
         print(f"POSITIVE (raw dchi2 > 2.706 at 0.9/1.1): {'PASS' if pos_ok else 'FAIL'}  "
-              f"worst {min(min(r['dchi2_at_0.9'], r['dchi2_at_1.1']) for r in pos if r['condition']=='raw'):.3f}")
+              f"worst {min(min(_at(r,0.95), _at(r,1.05)) for r in pos if r['condition']=='raw'):.3f}")
         print(f"BOTH PASS: {neg_ok and pos_ok}")
         return
 

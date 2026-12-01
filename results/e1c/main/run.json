@@ -1,0 +1,183 @@
+{
+  "exp": "e1c",
+  "run_id": "main",
+  "git": {
+    "commit": "d803ac46ecae6e08fd8cc3f89c779e56054969a1",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "config": {
+    "lambdas": [
+      0.6666666667,
+      0.701754386,
+      0.7368421053,
+      0.7719298246,
+      0.8070175439,
+      0.8421052632,
+      0.8771929825,
+      0.9,
+      0.9122807018,
+      0.9473684211,
+      0.95,
+      0.9824561404,
+      1.0,
+      1.0175438596,
+      1.05,
+      1.0526315789,
+      1.0877192982,
+      1.1,
+      1.1228070175,
+      1.1578947368,
+      1.1929824561,
+      1.2280701754,
+      1.2631578947,
+      1.298245614,
+      1.3333333333
+    ],
+    "n_starts": 8,
+    "radii": [
+      0.25,
+      1.0,
+      2.0,
+      3.0,
+      3.5,
+      4.0,
+      5.0,
+      6.0
+    ],
+    "f_beta_true": 0.1,
+    "n_inf_true": 1.4,
+    "tissue_snr": 295.0,
+    "jobs": [
+      {
+        "a_um": 0.25,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910000
+      },
+      {
+        "a_um": 0.25,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910001
+      },
+      {
+        "a_um": 1.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910002
+      },
+      {
+        "a_um": 1.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910003
+      },
+      {
+        "a_um": 2.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910004
+      },
+      {
+        "a_um": 2.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910005
+      },
+      {
+        "a_um": 3.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910006
+      },
+      {
+        "a_um": 3.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910007
+      },
+      {
+        "a_um": 3.5,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910008
+      },
+      {
+        "a_um": 3.5,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910009
+      },
+      {
+        "a_um": 4.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910010
+      },
+      {
+        "a_um": 4.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910011
+      },
+      {
+        "a_um": 5.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910012
+      },
+      {
+        "a_um": 5.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910013
+      },
+      {
+        "a_um": 6.0,
+        "condition": "raw",
+        "mode": "main",
+        "seed": 910014
+      },
+      {
+        "a_um": 6.0,
+        "condition": "preprocessed",
+        "mode": "main",
+        "seed": 910015
+      }
+    ]
+  },
+  "data_files": [],
+  "seeds": {
+    "base": 900000
+  },
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 3984.99,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_s": 3983.9
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1c_ridge_profile.py",
+    "main"
+  ]
+}

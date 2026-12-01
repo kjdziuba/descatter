@@ -1,0 +1,48 @@
+{
+  "exp": "e1c",
+  "run_id": "ripple_check",
+  "git": {
+    "commit": "d803ac46ecae6e08fd8cc3f89c779e56054969a1",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "M results/e1c/controls/controls.json",
+      " M scripts/e1c_ridge_profile.py",
+      "?? results/e1c/main/",
+      "?? results/e1c/profile.json",
+      "?? results/e1c/ripple_check.json",
+      "?? results/e1c/verdict.json"
+    ]
+  },
+  "config": {
+    "question": "is the ridge broken by sharp Mie ripple, which NA averaging, polydispersity and non-sphericity would wash out?",
+    "status": "LABELLED DIAGNOSTIC, not part of E1c's registered criteria"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "16",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 0.503,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {},
+  "argv": [
+    "-"
+  ]
+}

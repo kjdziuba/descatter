@@ -1,0 +1,225 @@
+{
+  "criteria": {
+    "broken": "raw 90 % interval within lam [0.9, 1.1] at a = 3, 3.5, 4 um",
+    "holds": "raw dchi2 < 2.706 across the whole lam range at those radii"
+  },
+  "judged_on": {
+    "condition": "raw",
+    "radii_um": [
+      3.0,
+      3.5,
+      4.0
+    ]
+  },
+  "VERDICT": "broken",
+  "per_radius": [
+    {
+      "a_um": 2.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        0.9824561404,
+        1.0175438596
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 88.20737451579721,
+      "max_dchi2": 26388.72939318415
+    },
+    {
+      "a_um": 1.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        0.8771929825,
+        1.1228070175
+      ],
+      "interval_within_10pc": false,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 3819.6887618885507,
+      "max_dchi2": 4947.244277846754
+    },
+    {
+      "a_um": 3.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        0.9824561404,
+        1.3333333333
+      ],
+      "interval_within_10pc": false,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": true,
+      "SNR10": 72.14948914934529,
+      "max_dchi2": 2605.914878821057
+    },
+    {
+      "a_um": 0.25,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        0.6666666667,
+        1.3333333333
+      ],
+      "interval_within_10pc": false,
+      "interval_hits_low_edge": true,
+      "interval_hits_high_edge": true,
+      "SNR10": 3656.6343677068908,
+      "max_dchi2": 0.5174630107643529
+    },
+    {
+      "a_um": 4.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 14.811878469857016,
+      "max_dchi2": 2080.564791554929
+    },
+    {
+      "a_um": 3.5,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 156.96038408427827,
+      "max_dchi2": 11588.118746951084
+    },
+    {
+      "a_um": 5.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 24.338217677117548,
+      "max_dchi2": 5076.482899997188
+    },
+    {
+      "a_um": 0.25,
+      "condition": "raw",
+      "interval_lambda": [
+        0.8070175439,
+        1.1578947368
+      ],
+      "interval_within_10pc": false,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 457.8740341573463,
+      "max_dchi2": 18.651008053356776
+    },
+    {
+      "a_um": 3.0,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 1.6916747140187902,
+      "max_dchi2": 652168.3892003335
+    },
+    {
+      "a_um": 2.0,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 4.821047658471422,
+      "max_dchi2": 162333.8353116371
+    },
+    {
+      "a_um": 3.5,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 0.789500477088949,
+      "max_dchi2": 1174311.029365459
+    },
+    {
+      "a_um": 6.0,
+      "condition": "preprocessed",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 8.274900617573515,
+      "max_dchi2": 10357.895841988122
+    },
+    {
+      "a_um": 5.0,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 0.42963497509831383,
+      "max_dchi2": 2523127.5856883302
+    },
+    {
+      "a_um": 4.0,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 0.838162845643534,
+      "max_dchi2": 1239490.9755347036
+    },
+    {
+      "a_um": 1.0,
+      "condition": "raw",
+      "interval_lambda": [
+        0.9824561404,
+        1.0175438596
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 81.56630679952082,
+      "max_dchi2": 12620.842686432983
+    },
+    {
+      "a_um": 6.0,
+      "condition": "raw",
+      "interval_lambda": [
+        1.0,
+        1.0
+      ],
+      "interval_within_10pc": true,
+      "interval_hits_low_edge": false,
+      "interval_hits_high_edge": false,
+      "SNR10": 0.31339780000727585,
+      "max_dchi2": 4241054.57727015
+    }
+  ]
+}

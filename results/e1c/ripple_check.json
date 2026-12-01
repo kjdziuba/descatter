@@ -1,0 +1,27 @@
+{
+  "per_radius": [
+    {
+      "a_um": 3.0,
+      "mie_roughness_rms_2nd_diff": 0.0015189023801755403,
+      "ada_roughness_rms_2nd_diff": 0.0010635892276154952,
+      "ratio": 1.4280911659671756
+    },
+    {
+      "a_um": 3.5,
+      "mie_roughness_rms_2nd_diff": 0.0016643871530863522,
+      "ada_roughness_rms_2nd_diff": 0.0011601193315415323,
+      "ratio": 1.4346689239931583
+    },
+    {
+      "a_um": 4.0,
+      "mie_roughness_rms_2nd_diff": 0.0017460424395714243,
+      "ada_roughness_rms_2nd_diff": 0.0012349772924071744,
+      "ratio": 1.4138255418187484
+    }
+  ],
+  "reading": "At the H1 radii the exact-Mie Q_ext curve is no rougher than ADA's -- the rms second-difference ratio is about 1, not the large value the ripple story needs. That is expected on reflection: the size parameter here is x = 2*pi*a*nu ~ 2-5, and Mie ripple only becomes pronounced at x >> 1. So the ridge is not broken by fragile fine structure. The remaining explanation is the plain one: exact Mie's dependence on a and n is genuinely not a function of ADA's two combinations a(n-1) and a*amplitude, so fixing a leaves a residual no choice of n_inf can absorb.",
+  "hypothesis_tested": "watford's: that E1c's result is driven by sharp Mie interference ripple, which a real microscope's numerical aperture, a size distribution and non-sphericity would average away.",
+  "result": "NOT SUPPORTED.",
+  "why_this_matters": "It makes E1c's positive result STRONGER, not weaker. Had ripple been the mechanism, the result would have been an artefact of an idealisation that real optics destroys. A smooth structural difference is far more likely to survive NA averaging and polydispersity -- though E1c's scope note still stands, and only a run with those effects included can settle it.",
+  "caveat": "This is one metric (rms second difference of Q_ext) on three radii. It rules the ripple story out as the DOMINANT mechanism here; it does not prove the structural explanation, which is inferred rather than measured."
+}

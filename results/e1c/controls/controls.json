@@ -1,7 +1,7 @@
 {
   "criteria": {
     "negative": "max dchi2 < 0.01 at every lam, radius, condition",
-    "positive": "raw dchi2 > 2.706 at lam 0.95 and 1.05, every radius"
+    "positive": "raw dchi2 > 2.706 at lambda 0.95 and 1.05, every radius"
   },
   "NEGATIVE_PASS": true,
   "POSITIVE_PASS": true,
@@ -4040,5 +4040,48 @@
       "SNR10": 4.07199632775589,
       "max_dchi2": 157768.76698910407
     }
-  ]
+  ],
+  "positive_gate_detail": {
+    "registered_lambdas": [
+      0.95,
+      1.05
+    ],
+    "worst_raw_dchi2_at_registered": 27.009606390053563,
+    "worst_raw_dchi2_at_0.9_1.1": 104.45925915638352,
+    "per_radius_at_registered": {
+      "0.25": {
+        "0.95": 27.009606390053563,
+        "1.05": 27.07654714122665
+      },
+      "1.0": {
+        "0.95": 479.5513913043548,
+        "1.05": 484.67797799012334
+      },
+      "2.0": {
+        "0.95": 3007.702390641439,
+        "1.05": 3110.271292186787
+      },
+      "3.0": {
+        "0.95": 11270.160489121408,
+        "1.05": 11199.47633665164
+      },
+      "3.5": {
+        "0.95": 18351.676991963872,
+        "1.05": 17696.35964582839
+      },
+      "4.0": {
+        "0.95": 26874.10099429409,
+        "1.05": 25197.235570493667
+      },
+      "5.0": {
+        "0.95": 44091.74075482876,
+        "1.05": 41996.644534351915
+      },
+      "6.0": {
+        "0.95": 52610.621999303374,
+        "1.05": 58428.067508481676
+      }
+    }
+  },
+  "correction_2026_12_01": "The gate as first coded tested lambda 0.9 and 1.1, but E1c registers 0.95 and 1.05. Those sit nearer lambda=1 where dchi2 is smaller, so the original gate was MORE PERMISSIVE than registered. Re-gated here at the registered points from the stored curves, with no re-run: the worst raw value is 27.010 at a=0.25 um against a 2.706 threshold, so the control still PASSES and the main run's gate outcome is unchanged. Caught by the mac (d803ac4). Note SNR10 correctly uses 0.9/1.1, which is how E1c defines it; only the gate was wrong."
 }
