@@ -2,6 +2,33 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): E1c controls checked (f1e6550); both pass, but the positive gate checks the wrong λ
+
+- **Projection** (af36a19): 0.77 h against a 2 h budget.
+  - Watford stopped the smoke profile partway and timed one L-BFGS-B start
+    instead: 11.5 s and 399 calls. Nothing in the design was cut.
+  - The partial profile's pace (about 0.63 h per profile) agrees with the
+    one-start figure (0.64 h).
+  - Accepted, with a re-projection at 25 % of the main run; watford coded
+    it.
+- **Negative control:** PASS. The largest Δχ² over all 16 ADA profiles with
+  n∞ free is 4.5×10⁻¹⁹. The ADA ridge is flat to float precision, an
+  independent confirmation of the degeneracy test.
+- **Positive control: PASS under the registered criterion, but the code
+  tests a different one.**
+  - `e1c_ridge_profile.py` gates on Δχ² at λ = 0.9 and 1.1. E1c registers
+    λ = 0.95 and 1.05.
+  - The reported "worst 104.459" is the ±10 % value.
+  - Recomputed by the mac from the stored curves at the registered points,
+    the raw worst is **27.0** (a = 0.25 µm, λ = 0.95), still > 2.706 at
+    every radius. So the gate's outcome is unchanged, and the main run
+    stands.
+  - Fix: gate at 0.95/1.05 as registered, and regenerate `controls.json`
+    from the stored curves (no re-run).
+- **Note for reading the main run:** preprocessed at 0.25 µm barely fires
+  even with n∞ fixed (Δχ² 3.6 at λ = 1.05). Small-radius preprocessed
+  profiles will be weak whatever exact Mie does.
+
 ## 2026-12-01 (mac): request 04 task 0 checked (5a8df8f); E1c held for rat-lung
 
 - **Reproduction:** `results/e1/grid/posterior_correlation.json` is
