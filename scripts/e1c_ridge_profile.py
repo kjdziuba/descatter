@@ -174,7 +174,13 @@ def _profile_one(job: dict) -> dict:
     }
 
 
-def _run(jobs, run_id, extra=None):
+#: re-project once this fraction of profiles is done and stop if over budget.
+#: One start's call count at lam = 1 may not hold far from it (mac, 2026-12-01).
+RECHECK_FRACTION = 0.25
+BUDGET_H = 2.0
+
+
+def _run(jobs, run_id, extra=None, budget_check=False):
     print(f"{len(jobs)} profiles on {min(N_WORKERS, len(jobs))} workers", flush=True)
     t0 = time.perf_counter()
     with Run("e1c", run_id,
@@ -185,9 +191,20 @@ def _run(jobs, run_id, extra=None):
         ctx = mp.get_context("spawn")
         with ctx.Pool(min(N_WORKERS, len(jobs))) as pool:
             res = []
+            checkpoint = max(1, int(round(RECHECK_FRACTION * len(jobs))))
             for i, r in enumerate(pool.imap_unordered(_profile_one, jobs), 1):
                 res.append(r)
                 print(f"  {i}/{len(jobs)}  {(time.perf_counter()-t0)/60:.1f} min", flush=True)
+                if budget_check and i == checkpoint:
+                    el = time.perf_counter() - t0
+                    proj = el / i * len(jobs) / 3600
+                    print(f"  RE-PROJECTION at {i}/{len(jobs)}: {proj:.2f} h "
+                          f"against a {BUDGET_H} h budget", flush=True)
+                    if proj > BUDGET_H:
+                        pool.terminate()
+                        raise SystemExit(
+                            f"re-projection {proj:.2f} h exceeds the {BUDGET_H} h "
+                            "budget; stopping and reporting, as the request requires")
         run.notes["wall_s"] = round(time.perf_counter() - t0, 1)
     return res, time.perf_counter() - t0
 
@@ -266,7 +283,7 @@ def main() -> None:
         raise SystemExit("controls did not pass; the main profile must not run")
     jobs = [{"a_um": a, "condition": c, "mode": "main", "seed": 910000 + i}
             for i, (a, c) in enumerate((a, c) for a in RADII for c in CONDITIONS)]
-    res, wall = _run(jobs, "main")
+    res, wall = _run(jobs, "main", budget_check=True)
     raw_h1 = [r for r in res if r["condition"] == "raw" and r["a_um"] in H1_RADII]
     broken = all(r["interval_within_10pc"] for r in raw_h1)
     holds = all(r["max_dchi2"] < CHI2_90 for r in raw_h1)

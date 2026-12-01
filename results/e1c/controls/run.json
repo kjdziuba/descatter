@@ -1,0 +1,279 @@
+{
+  "exp": "e1c",
+  "run_id": "controls",
+  "git": {
+    "commit": "af36a199594b0051871a8e3db23d68b112840621",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "config": {
+    "lambdas": [
+      0.6666666667,
+      0.701754386,
+      0.7368421053,
+      0.7719298246,
+      0.8070175439,
+      0.8421052632,
+      0.8771929825,
+      0.9,
+      0.9122807018,
+      0.9473684211,
+      0.95,
+      0.9824561404,
+      1.0,
+      1.0175438596,
+      1.05,
+      1.0526315789,
+      1.0877192982,
+      1.1,
+      1.1228070175,
+      1.1578947368,
+      1.1929824561,
+      1.2280701754,
+      1.2631578947,
+      1.298245614,
+      1.3333333333
+    ],
+    "n_starts": 8,
+    "radii": [
+      0.25,
+      1.0,
+      2.0,
+      3.0,
+      3.5,
+      4.0,
+      5.0,
+      6.0
+    ],
+    "f_beta_true": 0.1,
+    "n_inf_true": 1.4,
+    "tissue_snr": 295.0,
+    "jobs": [
+      {
+        "a_um": 0.25,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900000
+      },
+      {
+        "a_um": 0.25,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900001
+      },
+      {
+        "a_um": 1.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900002
+      },
+      {
+        "a_um": 1.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900003
+      },
+      {
+        "a_um": 2.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900004
+      },
+      {
+        "a_um": 2.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900005
+      },
+      {
+        "a_um": 3.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900006
+      },
+      {
+        "a_um": 3.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900007
+      },
+      {
+        "a_um": 3.5,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900008
+      },
+      {
+        "a_um": 3.5,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900009
+      },
+      {
+        "a_um": 4.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900010
+      },
+      {
+        "a_um": 4.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900011
+      },
+      {
+        "a_um": 5.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900012
+      },
+      {
+        "a_um": 5.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900013
+      },
+      {
+        "a_um": 6.0,
+        "condition": "raw",
+        "mode": "negative",
+        "seed": 900014
+      },
+      {
+        "a_um": 6.0,
+        "condition": "preprocessed",
+        "mode": "negative",
+        "seed": 900015
+      },
+      {
+        "a_um": 0.25,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900016
+      },
+      {
+        "a_um": 0.25,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900017
+      },
+      {
+        "a_um": 1.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900018
+      },
+      {
+        "a_um": 1.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900019
+      },
+      {
+        "a_um": 2.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900020
+      },
+      {
+        "a_um": 2.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900021
+      },
+      {
+        "a_um": 3.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900022
+      },
+      {
+        "a_um": 3.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900023
+      },
+      {
+        "a_um": 3.5,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900024
+      },
+      {
+        "a_um": 3.5,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900025
+      },
+      {
+        "a_um": 4.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900026
+      },
+      {
+        "a_um": 4.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900027
+      },
+      {
+        "a_um": 5.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900028
+      },
+      {
+        "a_um": 5.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900029
+      },
+      {
+        "a_um": 6.0,
+        "condition": "raw",
+        "mode": "positive",
+        "seed": 900030
+      },
+      {
+        "a_um": 6.0,
+        "condition": "preprocessed",
+        "mode": "positive",
+        "seed": 900031
+      }
+    ]
+  },
+  "data_files": [],
+  "seeds": {
+    "base": 900000
+  },
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 203.803,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_s": 202.7
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1c_ridge_profile.py",
+    "controls"
+  ]
+}
