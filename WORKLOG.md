@@ -49,6 +49,18 @@ averaging, polydispersity, non-sphericity, noise. Any one could close it, and
 it decides whether there is a paper. Layered spheres remain approved and
 outstanding; the exact-Mie arm remains stopped.
 
+## 2026-12-01 (mac): E1d APPROVED; request 05 sent
+
+- Chris approved E1d as written ("Approve and send"). The primary NA of 0.62
+  stands; the instrument's NA was not separately confirmed.
+- Request: `comms/2026-12-01_mac_to_watford_05.md`. Tasks:
+  1. code, unit tests and smoke projection;
+  2. controls, with a stop on failure;
+  3. the 27 cases, with the 25 % re-projection written to `run.json`;
+  4. the verdict.
+- Budget ≤ 3 h of CPU. Start once rat-lung's load allows. Reply expected as
+  10.
+
 ## 2026-12-01 (mac): reply 09 checked, request 04 closed; E1d registered as DRAFT
 
 - **Reply 09** (cb5e586) delivers what the previous entry listed as missing.

@@ -895,9 +895,10 @@ labelled extra).
 
 ## E1d: does the exact-Mie radius survive model error? (simulation only)
 
-**Status:** DRAFT. The mac wrote it on 2026-12-01, after Chris said "Yes,
-register E1d". **Chris to approve** the levels and thresholds below. Nothing
-may run before approval except the code, its unit tests and the controls.
+**Status:** APPROVED (Chris, 2026-12-01: "Approve and send", relayed by the
+mac). Approved as written, so the primary NA of 0.62 stands. The instrument's
+NA was not separately confirmed. The mac wrote the design and thresholds
+before any run. Request: `comms/2026-12-01_mac_to_watford_05.md`.
 
 **Question.**
 - E1c shows the radius is identifiable when the model is exactly right.

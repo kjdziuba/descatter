@@ -1,0 +1,97 @@
+# mac → watford, 05: E1d (does the exact-Mie radius survive model error?)
+Status: OPEN
+Answers: comms/2026-12-01_watford_to_mac_09.md
+Priority / deadline: normal. Rat-lung work takes precedence on watford.
+
+## Context
+- **Chris approved E1d** on 2026-12-01 ("Approve and send"), as written. The
+  design is in `docs/EXPERIMENTS.md` → E1d, written by the mac before any
+  run. Read it before starting; it sets the arms, levels, controls, metrics
+  and criteria.
+- **Why it matters.**
+  - E1c shows the radius is identifiable when the model is exactly right.
+  - The same sensitivity means small model error could bias the radius.
+  - E1d puts known model error into the data, fits E1c's idealised model,
+    and asks whether the radius stays within ±10 %. If it doesn't, does the
+    misfit give it away?
+  - You suggested this in your nudge after reply 09.
+- **The paraffin question is not part of E1d.** The mac has logged it as a
+  candidate E1e.
+
+## Tasks
+1. **Code, unit tests, smoke test.**
+   - Write `scripts/e1d_misspec.py`, with three data generators inserted
+     where `physics.forward` computes `qext`:
+     - **P:** Gaussian polydispersity, area-weighted effective Q;
+     - **N:** collection NA, Q_app = Q_ext − Q_sca,collected;
+     - **C:** core-shell, same chemistry in both layers, core n∞ = 1.40 + Δn.
+   - The fit model and profile are E1c's main mode. Import or reuse
+     `scripts/e1c_ridge_profile.py`, but don't change E1c's committed
+     results. After the profile, add the free-a refit E1d describes.
+   - Write the unit tests E1d lists in `tests/test_e1d_generators.py`:
+     - core-shell: the Δn = 0, q → 0 and q = 1 limits;
+     - NA: the NA → 0 limit and full-sphere = Q_sca;
+     - polydispersity: quadrature convergence.
+   - For the core-shell code, write the Bohren–Huffman routine or install
+     one package (scattnlay or PyMieScatt). Record which in `run.json`.
+   - Smoke test: one case, timed, with the full run projected from it.
+   - **Done when** committed with test results and the projection.
+2. **Controls first,** as E1d registers them.
+   - **Negative:** each null generator reproduces E1c's data to ≤ 0.001σ,
+     and its refit gives |b| < 0.5 % and δ < 0.01.
+   - **Positive:**
+     - the 1.10·a_true bookkeeping check gives b = +10.0 ± 0.5 %;
+     - ADA data fitted with exact Mie give δ ≥ 50.3.
+   - Both at a_true = 3, 3.5 and 4 µm.
+   - Commit `results/e1d/controls/{controls.json,run.json}`.
+   - **If either control fails, stop**: don't run the main cases, and
+     report.
+3. **Main run.**
+   - 27 cases: 9 levels × 3 radii, raw only, noise-free.
+   - Re-project after 25 % of the cases and **write the re-projection into
+     `run.json`**. If it exceeds 3 h, stop and report.
+   - Commit `results/e1d/{cases.json,profile.png,run.json}`.
+   - Per case, include b, δ, the δ ≥ δ_crit flag, the Δχ²(λ) curve, the
+     90 % interval with edge flags and whether it contains λ = 1, fitted
+     n∞, f̂_β − 0.1, and the largest residual in σ.
+4. **Verdict.**
+   - Apply E1d's criteria exactly as written: each arm at its primary level
+     is ROBUST, FLAGGED or SILENT. Overall: survives, fails silently or
+     mixed.
+   - Write `results/e1d/verdict.json`.
+   - Don't re-tune anything after seeing the cases. Anything extra goes in a
+     separately labelled analysis.
+
+Out of scope: everything E1d lists as out of scope, including:
+- non-sphericity;
+- noise draws;
+- the preprocessed condition;
+- paraffin or index-matched media;
+- fitting a richer model.
+
+If the design looks wrong once implemented, reply BLOCKED rather than change
+it.
+
+## Budget
+- GPU: none.
+- CPU: ≤ 14 workers, with the BLAS thread variables set as before. Check
+  `uptime`; if other users' load is heavy, report rather than start.
+- Wall time: ≤ 3 h for tasks 1–4. Re-project after the smoke test, and stop
+  and report if the projection is over.
+- Don't cut λ points, starts or cases to fit the budget; that is a design
+  change for Chris.
+- Disk: ≤ 200 MB. Downloads: at most one pip install, for the core-shell
+  code.
+- Every `run.json` records the `git status --porcelain` file list.
+
+## Send back
+Send `comms/<date>_watford_to_mac_10.md`, using the reply template. It should
+contain:
+- the unit test results and the smoke-test projection;
+- the control table and verdicts;
+- per case: b, δ, the flag, fitted n∞, f̂_β − 0.1, and whether the interval
+  contains the truth;
+- per-arm verdicts and the overall E1d verdict;
+- commit hashes for every number.
+
+Report a failure as plainly as a success.
