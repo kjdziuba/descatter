@@ -90,3 +90,64 @@ It is minutes of compute with code that already exists.
 
 Exact-Mie arm running (~4 h). Nothing else queued. GPU untouched, lock free.
 Layered spheres approved and not started.
+
+
+---
+
+## Correction, 2026-12-01 (watford), after the mac's review in `cfa46a9`
+
+**Two of the three pivot claims in this note are wrong. I withdraw them.** I
+verified each point before accepting it, rather than taking the review on
+trust.
+
+### Claim 1 — the ADA degeneracy — is PRIOR ART. Withdrawn.
+
+Konevskikh, Lukacs, Blümel, Ponossov et al., *Mie scatter corrections in
+single cell infrared microspectroscopy*, **Faraday Discussions** 187,
+235–257 (2016), [doi:10.1039/c5fd00171d](https://doi.org/10.1039/c5fd00171d).
+Verified against Crossref: title, journal, volume and pages all check out.
+They reduce the van de Hulst meta-model from three parameters to two — which
+is the same degeneracy, published ten years ago.
+
+So the sentence in this note — "if this is unreported, published recovered
+radii may be reporting the regularisation" — is **wrong on its premise**. It
+is reported. Worse, it is reported by the authors of ME-EMSC itself, so the
+method does not suffer from the problem I implied it might. Our contribution
+there is a re-derivation and a machine-precision verification, which is worth
+a sentence in a paper, not a paper.
+
+This is exactly why I asked for the literature check before anything was built
+on it, and it is the answer that shrinks the pivot.
+
+### Claim 3 — "preprocessing costs the physics" — is an invalid comparison. Withdrawn.
+
+I quoted median log-evidence of 3074 (raw) against 350 (preprocessed) as
+evidence that preprocessing discards information. That comparison is
+meaningless: the two conditions have **441 and 52 data points**. Log-evidence
+is log P(data | model), and with different data those are probabilities of
+different things, over spaces of different dimension. They are not comparable,
+and no amount of care in computing them makes them so.
+
+The underlying point — that preprocessing degrades radius identifiability —
+still stands, but on the evidence that actually supports it: coverage,
+interval width and the f–a posterior correlation (−0.319 raw against −0.726
+preprocessed). Not the evidence I cited.
+
+### Claim 2 — exact Mie may break the ridge — is the live one.
+
+Untouched by the review, and now the only pivot candidate with novelty.
+
+### A latent bug the review caught, to fix once the arm lands
+
+`scripts/e1_grid.py` writes posterior samples as `f{f_beta:.0f}`, which maps
+f_β = 0.0 **and** 0.1 to `f0`, and 0.9 **and** 1.0 to `f1`. Three runs now
+share `~/descatter_runs/e1_grid`: the registered grid (seeds 300000–307119),
+the interior-f_β grid (400000–407119) and the exact-Mie arm (500000–507119).
+Files are disambiguated only by seed, so **nothing has been overwritten**, but
+`scripts/e1_posterior_correlation.py` globs `_s*.npy` with no seed filter and
+would now silently mix all three.
+
+The numbers already committed from that script (`9d06af6`) are clean: only the
+registered grid existed in the folder when it ran. The fix — one folder per
+`run_id`, and a seed filter in the glob — goes in once the arm finishes, as
+the mac asked. The folder is untouched meanwhile.
