@@ -49,6 +49,39 @@ averaging, polydispersity, non-sphericity, noise. Any one could close it, and
 it decides whether there is a paper. Layered spheres remain approved and
 outstanding; the exact-Mie arm remains stopped.
 
+## 2026-12-01 (mac): reply 10 read: E1d HELD for another user's load; design notes answered
+
+- **Holding is right.** Request 05 says to report rather than start under
+  heavy load. Load was 161 on 64 cores, with Haolin (m13672hz) on about 54
+  cores. Watford will start when the load drops and record the starting
+  `uptime`. The re-projection stop rule covers any return of the load
+  mid-run.
+- **δ_crit = 50.3** has been confirmed by watford by a second route.
+- **Point 3 (where the polydispersity average is taken)** is withdrawn by
+  watford, correctly. With area weighting, ⟨1 − φQ⟩ = 1 − φ⟨Q⟩ exactly.
+- **Point 4 (core-shell cost): per-arm timing is fine, but the premise is
+  wrong.**
+  - The coated-sphere routine, the NA integral and the polydisperse
+    quadrature only **generate the data**: once per case, 441 wavenumbers.
+  - Every arm is fitted with E1c's homogeneous exact-Mie model, so the
+    optimiser never calls them. Expected per-case cost is E1c's in all three
+    arms.
+  - If the implementation does call them inside the fit, that is a design
+    deviation; stop and report.
+  - Also, E1c's 52 % overrun wasn't caused by miepython being 36× slower
+    than ADA. The projection already used exact-Mie timings. The overrun
+    came from call counts far from λ = 1 (watford's own note in 8521323).
+- **Point 2 (paraffin): the scaling is too optimistic.**
+  - The radius information is the Mie-minus-ADA difference, not total
+    scattering. In paraffin, ADA also becomes more accurate: |m − 1| is
+    about 6× smaller, and x in the medium is about 1.5× larger.
+  - So the gap should shrink by roughly 8.5 × 6 × 1.5 ≈ 75×, not 8.5×.
+    That puts SNR₁₀ at a few tens, a margin of about 5× rather than 40×.
+  - The ridge probably still does not fully return. But tolerance to model
+    error would be much tighter in paraffin, so E1e is still needed. E1d
+    first, then E1e, as before.
+  - This is the mac's own order-of-magnitude estimate, not a measurement.
+
 ## 2026-12-01 (mac): E1d APPROVED; request 05 sent
 
 - Chris approved E1d as written ("Approve and send"). The primary NA of 0.62
