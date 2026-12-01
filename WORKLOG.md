@@ -2,6 +2,29 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-01 (mac): request 04 task 0 checked (5a8df8f); E1c held for rat-lung
+
+- **Reproduction:** `results/e1/grid/posterior_correlation.json` is
+  unchanged in git after the re-run from the split folder, matching
+  watford's "byte-for-byte". So 9d06af6 was always clean, and the glob was a
+  latent hazard, not past damage.
+- **Folders:**
+  - samples are split by the exact seeds in each `grid.json`: grid 640,
+    interior 640, orphans 22;
+  - `e1_grid.py` writes `f{f_beta:.2f}` into a folder per run_id;
+  - `e1_posterior_correlation.py` reads only its own `grid.json`'s seeds.
+  - **Minor:** a missing seed file is skipped, not raised. The reported n
+    counts would show a shortfall, so it isn't silent; fine as is.
+- **Labels:** the interior `verdict.json` changed only in its labels
+  (f_betas [0.1, 0.9], copied verdict dropped, labelled flag added), and
+  per-radius values are unchanged. `run.json` now records `dirty_files`.
+- **E1c (tasks 1–4) is held.** Rat-lung is running 23 processes at load
+  about 21–24 of 64. Chris told watford he has no deadline and would rather
+  wait. Watford will start when the queue clears and report the smoke-test
+  projection first.
+- **Still open for Chris:** the stopped exact-Mie arm (drop it, or cut it to
+  the H1 radii).
+
 ## 2026-12-01 (mac): reply 08 — watford stopped the exact-Mie arm; the mac agrees
 
 - **What watford did** (`comms/2026-12-01_watford_to_mac_08.md`, 5dda805):
