@@ -37,7 +37,7 @@ N_STARTS = 8
 N_WORKERS = 14
 BUDGET_H = 5.0            # raised by Chris 2026-12-02
 #: already spent on E1d: smoke 0.90 h + controls 1.74 h (mac amendment 2)
-SPENT_H = 2.64
+SPENT_H = 4.08           # 0.90 smoke + 1.74 controls + 0.32 stopped + 1.12 main
 LAMBDAS = sorted(set(np.round(np.linspace(2 / 3, 4 / 3, 20), 10))
                  | {0.9, 0.95, 1.0, 1.05, 1.1})
 
@@ -275,6 +275,100 @@ def _nullgen() -> None:
     print(f"\nNULL GATE PASSES: {gate_ok}")
 
 
+def _all_jobs() -> list[dict]:
+    """The full 27-case list, with each case's registered seed.
+
+    The seed is 990000 + i with i the index here, so a case keeps its seed no
+    matter which run executes it (mac, amendment 8).
+    """
+    return [{"arm": arm, "level": lv, "a_um": a, "seed": 990000 + i}
+            for i, (arm, lv, a) in enumerate(
+                (arm, lv, a) for arm in ARMS for lv in ARMS[arm] for a in RADII)]
+
+
+def _rest(cap_h: float) -> None:
+    """The cases the stopped main run did not reach (mac, amendment 8).
+
+    Runs in rounds of at most N_WORKERS and decides between rounds, never
+    inside one, so no case is discarded half-finished -- which is what the
+    25 % rule cost us. The cap ends the run normally so `Run.__exit__` writes
+    `run.json`; nothing is killed.
+    """
+    done = []
+    src = OUT / "main_cases.jsonl"
+    if src.exists():
+        done = [json.loads(line) for line in src.read_text().splitlines() if line.strip()]
+    done_keys = {(r["arm"], json.dumps(r["level"], sort_keys=True), r["a_um"])
+                 for r in done}
+
+    def key(j):
+        return (j["arm"], json.dumps(j["level"], sort_keys=True), j["a_um"])
+
+    todo = [j for j in _all_jobs() if key(j) not in done_keys]
+    # the 5 primary cases go first, so the registered verdict is reachable even
+    # if the cap stops the run early
+    prim = [j for j in todo if j["level"] == PRIMARY[j["arm"]]]
+    todo = prim + [j for j in todo if j not in prim]
+    print(f"{len(done)} cases already finished; {len(todo)} to run "
+          f"({len(prim)} primary first), cap {cap_h:.2f} h", flush=True)
+    for j in prim:
+        print(f"    primary first: {j['arm']} {j['level']} a={j['a_um']} "
+              f"seed={j['seed']}", flush=True)
+
+    rounds = [todo[i:i + N_WORKERS] for i in range(0, len(todo), N_WORKERS)]
+    stream = OUT / "main_rest_cases.jsonl"
+    t0 = time.perf_counter()
+    res, skipped = [], []
+    with Run("e1d", "main_rest",
+             config={"purpose": "the 20 cases the stopped main run did not reach "
+                                "(mac, request 05 amendment 8); Chris approved "
+                                "6.5 h in total",
+                     "cap_hours": cap_h, "already_spent_h": SPENT_H,
+                     "workers": N_WORKERS, "no_25pc_stop": True,
+                     "primary_dispatched_first": [j["seed"] for j in prim],
+                     "cases_already_finished": len(done),
+                     "jobs": todo, "lambdas": LAMBDAS, "n_starts": N_STARTS,
+                     "radii": RADII, "delta_crit": DELTA_CRIT, "arms": ARMS,
+                     "coated_sphere_code": "scattnlay 2.4 (m = n + ik)",
+                     "generators_are_data_only": True}) as run:
+        ctx = mp.get_context("spawn")
+        last_round_s = 0.0
+        for ri, batch in enumerate(rounds, 1):
+            el = time.perf_counter() - t0
+            if ri > 1 and (el + last_round_s) / 3600.0 > cap_h:
+                skipped = [j for b in rounds[ri - 1:] for j in b]
+                print(f"  CAP: {el/3600:.2f} h done, last round took "
+                      f"{last_round_s/3600:.2f} h, so round {ri} would pass "
+                      f"{cap_h:.2f} h. Stopping cleanly with {len(skipped)} "
+                      f"cases not run.", flush=True)
+                break
+            rt = time.perf_counter()
+            print(f"  round {ri}/{len(rounds)}: {len(batch)} cases on "
+                  f"{min(N_WORKERS, len(batch))} workers", flush=True)
+            with ctx.Pool(min(N_WORKERS, len(batch))) as pool:
+                for i, r in enumerate(pool.imap_unordered(_fit_case, batch), 1):
+                    res.append(r)
+                    with open(stream, "a") as fh:
+                        fh.write(json.dumps(r) + "\n")
+                    print(f"    {len(res)}/{len(todo)}  "
+                          f"{(time.perf_counter()-t0)/60:.1f} min  "
+                          f"{r['arm']} {r['level']} a={r['a_um']} "
+                          f"b={100*r['bias']:+.2f}%", flush=True)
+            last_round_s = time.perf_counter() - rt
+            print(f"  round {ri} took {last_round_s/3600:.2f} h", flush=True)
+
+        wall = time.perf_counter() - t0
+        run.notes["cases_run"] = len(res)
+        run.notes["cases_not_run"] = [j["seed"] for j in skipped]
+        run.notes["wall_h"] = round(wall / 3600, 4)
+        run.notes["total_e1d_h"] = round(SPENT_H + wall / 3600, 4)
+        run.notes["cap_h"] = cap_h
+        run.notes["within_cap"] = bool(wall / 3600 <= cap_h)
+        run.notes["stream"] = str(stream)
+    print(f"\n{len(res)} cases in {wall/3600:.2f} h; E1d total "
+          f"{SPENT_H + wall/3600:.2f} h", flush=True)
+
+
 def _run(jobs, run_id, budget_check=False):
     print(f"{len(jobs)} cases on {min(N_WORKERS, len(jobs))} workers", flush=True)
     t0 = time.perf_counter()
@@ -322,9 +416,15 @@ def _run(jobs, run_id, budget_check=False):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["smoke", "controls", "nullgen", "main"])
+    ap.add_argument("mode", choices=["smoke", "controls", "nullgen", "main", "rest"])
+    ap.add_argument("--cap-hours", type=float, default=2.42,
+                    help="hard wall-time cap for 'rest' (mac, amendment 8)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+
+    if args.mode == "rest":
+        _rest(args.cap_hours)
+        return
 
     if args.mode == "nullgen":
         _nullgen()

@@ -1,0 +1,112 @@
+{
+  "exp": "e1d",
+  "run_id": "main_stopped",
+  "WRITTEN_BY_HAND": true,
+  "why_by_hand": "the process was killed by the external budget watcher, so Run.__exit__ never executed and no run.json was written. Every field below is either recorded in the repo, measured, or stated as unknown.",
+  "git": {
+    "commit_at_start": "9fdff37",
+    "commit_at_kill": "7f16934",
+    "moved_during_run": true,
+    "dirty_at_start": false,
+    "dirty_at_kill": false,
+    "code_diff_start_to_kill": "git diff 9fdff37..7f16934 -- scripts descatter is EMPTY; only WORKLOG.md and two comms files changed, so the spawned workers re-imported byte-identical code",
+    "note": "this is exactly the drift that 9dd1332 now records automatically via git_at_start and git_moved_during_run"
+  },
+  "argv": [
+    "-m",
+    "scripts.e1d_misspec",
+    "main"
+  ],
+  "config": {
+    "cases_planned": 27,
+    "cases_finished": 7,
+    "workers": 14,
+    "seeds": "990000 + i, i the index in the full 27-case list",
+    "lambdas_count": 25,
+    "n_starts": 8,
+    "delta_crit": 50.3,
+    "radii_um": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "fit_model": "E1c idealised: one homogeneous sphere, exact Mie, gauge=False (legacy box)",
+    "generators_are_data_only": true
+  },
+  "seeds_finished": [
+    990000,
+    990003,
+    990009,
+    990010,
+    990011,
+    990012,
+    990013
+  ],
+  "seeds_not_run": [
+    990001,
+    990002,
+    990004,
+    990005,
+    990006,
+    990007,
+    990008,
+    990014,
+    990015,
+    990016,
+    990017,
+    990018,
+    990019,
+    990020,
+    990021,
+    990022,
+    990023,
+    990024,
+    990025,
+    990026
+  ],
+  "timing": {
+    "started_utc": "2026-12-02T11:49:45Z",
+    "killed_utc": "2026-12-02T12:57:28Z",
+    "wall_time_s": 4063,
+    "wall_time_h": 1.1286,
+    "slowest_finished_case_s": 4058.7,
+    "fastest_finished_case_s": 3071.8
+  },
+  "status": "KILLED by the external budget watcher",
+  "stop_reason": {
+    "rule": "amendment 3, applied by hand: stop if the slowest of the first 7 cases exceeds 1.02 h = 3672 s",
+    "measured_slowest_of_first_7_s": 4058.7,
+    "bar_s": 3672,
+    "arithmetic": "2.96 h already spent + 2 rounds x 1.128 h = 5.22 h, over the 5 h budget then in force",
+    "cause": "machine speed, not the design: 1.30x the controls' measured 3132 s round, with another user holding 21 of 64 cores",
+    "cost_of_the_rule": "the 7th case landing means the other 7 of the round are nearly done, so stopping at the 7-case mark discarded most of a finished round (mac: the check should come at the end of a round)"
+  },
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "python": "3.12.13",
+  "env": {
+    "OMP_NUM_THREADS": "16",
+    "OPENBLAS_NUM_THREADS": "16",
+    "MKL_NUM_THREADS": "16"
+  },
+  "peak_vram_mib": null,
+  "cpu_only": true,
+  "data_files": [
+    {
+      "path": "results/e1d/main_stopped/main_cases.jsonl",
+      "bytes": 9261,
+      "note": "copy of the 7 streamed cases, kept beside this run.json; results/e1d/main_cases.jsonl is left untouched"
+    }
+  ],
+  "notes": {
+    "verdicts_decidable_from_these_7": {
+      "N": "FLAGGED (primary level complete at all three radii)",
+      "P": "not ROBUST (b = +36.2% at 3 um, primary); FLAGGED vs SILENT undecided",
+      "C": "UNDECIDED, no main-run case",
+      "OVERALL": "cannot be 'survives'; either 'mixed' or 'fails silently'"
+    },
+    "unknown": [
+      "library_versions at run time were not captured and are not reconstructable; the committed environment is unchanged since 9fdff37 but that is an inference, not a record"
+    ]
+  }
+}
