@@ -1199,7 +1199,9 @@ used here has to be solved again.
   SWITCH with |b| < 0.5 % and δ < 0.01. In both null controls the recorded δ is
   the refit from the recorded-best λ, as there is no stored one.
 - *Negative (must not fire):* the same data with 1.0 recorded as the best and
-  1.3333 as the second. The code must report STAY.
+  1.3333 as the second. The code must not report SWITCH (a refit that slides back
+  to the truth gives TIE, which is fine). The null's stored grid χ² is in
+  `results/e1d/controls/controls.json`.
 
 **Outcome per case**, with χ²₂ the lowest χ² of the second-basin refits and δ the
 lower of E1d's stored δ and the reproduction refit:
