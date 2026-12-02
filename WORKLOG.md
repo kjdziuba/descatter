@@ -35,6 +35,7 @@ first 7 cases took over 1.02 h (the code says 1.18 h). Watford's own estimate,
   arm with |b| ≤ 10 % at all radii is ROBUST, so C is on course for ROBUST.
 - "Inverts the prior": the recorded expectation was P ROBUST, C ROBUST, N
   uncertain. Only P is contradicted. No order between P and C was registered.
+  Watford corrected this itself in 104da82, before seeing this note.
 - The hypothesis that P changes "the size the spectrum is reporting" does not
   explain +34 %: a 10 % Gaussian moves the area-weighted mean radius by 2 %.
   +33.7 % is also at the edge of the λ range (1.333), so the profile's best
