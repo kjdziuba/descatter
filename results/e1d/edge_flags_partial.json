@@ -1,0 +1,271 @@
+{
+  "criterion": "amendment 3: flag cases whose best grid point is the first or last lambda, or whose refit left [2/3, 4/3]",
+  "lambda_range": [
+    0.6666666666666666,
+    1.3333333333333333
+  ],
+  "rows": [
+    {
+      "arm": "N",
+      "level": {
+        "na": 0.62
+      },
+      "a_um": 3.0,
+      "bias": -0.14732291436793732,
+      "delta": 239275.3707263492,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 0.8421052632,
+      "grid_edge": false,
+      "grid_edge_which": "",
+      "refit_lambda": 0.8526770856320627,
+      "refit_outside_range": false,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 63.774423453113286,
+      "on_bound": {
+        "n_inf": "lo",
+        "amplitude": "hi",
+        "f_beta": "lo"
+      },
+      "fitted_values": {
+        "a_um": 2.558031256896188,
+        "n_inf": 1.3,
+        "phi": 0.07964620288079023,
+        "amplitude": 3.0,
+        "f_beta": 0.0
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "N",
+      "level": {
+        "na": 0.62
+      },
+      "a_um": 4.0,
+      "bias": -0.5850831561668801,
+      "delta": 45541.68975248515,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 0.6666666667,
+      "grid_edge": true,
+      "grid_edge_which": "low",
+      "refit_lambda": 0.4149168438331199,
+      "refit_outside_range": true,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 26.437721334846,
+      "on_bound": {
+        "n_inf": "lo",
+        "amplitude": "hi"
+      },
+      "fitted_values": {
+        "a_um": 1.6596673753324795,
+        "n_inf": 1.3,
+        "phi": 0.11515957636395201,
+        "amplitude": 3.0,
+        "f_beta": 0.05187639012458246
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "N",
+      "level": {
+        "na": 0.62
+      },
+      "a_um": 3.5,
+      "bias": -0.4048712326777303,
+      "delta": 74322.19776852356,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 0.6666666667,
+      "grid_edge": true,
+      "grid_edge_which": "low",
+      "refit_lambda": 0.5951287673222697,
+      "refit_outside_range": true,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 43.30297228946701,
+      "on_bound": {
+        "n_inf": "lo",
+        "amplitude": "hi",
+        "f_beta": "lo"
+      },
+      "fitted_values": {
+        "a_um": 2.082950685627944,
+        "n_inf": 1.3,
+        "phi": 0.09307864092680895,
+        "amplitude": 3.0,
+        "f_beta": 0.0
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "N",
+      "level": {
+        "na": 0.4
+      },
+      "a_um": 3.5,
+      "bias": -0.39431000222860035,
+      "delta": 106966.0110649531,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 0.6666666667,
+      "grid_edge": true,
+      "grid_edge_which": "low",
+      "refit_lambda": 0.6056899977713996,
+      "refit_outside_range": true,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 55.57471600923729,
+      "on_bound": {
+        "amplitude": "hi"
+      },
+      "fitted_values": {
+        "a_um": 2.1199149921998988,
+        "n_inf": 1.5705990743415201,
+        "phi": 0.10004798222043404,
+        "amplitude": 3.0,
+        "f_beta": 0.042753340515377304
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "N",
+      "level": {
+        "na": 0.4
+      },
+      "a_um": 3.0,
+      "bias": -0.06876595532607344,
+      "delta": 92039.51925474928,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 0.9473684211,
+      "grid_edge": false,
+      "grid_edge_which": "",
+      "refit_lambda": 0.9312340446739266,
+      "refit_outside_range": false,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 39.932966253928434,
+      "on_bound": {
+        "amplitude": "hi"
+      },
+      "fitted_values": {
+        "a_um": 2.7937021340217796,
+        "n_inf": 1.3445802998650402,
+        "phi": 0.0934234373306699,
+        "amplitude": 3.0,
+        "f_beta": 0.11911134366066937
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "P",
+      "level": {
+        "s": 0.05
+      },
+      "a_um": 3.0,
+      "bias": 0.012313856481611651,
+      "delta": 18500.24294966374,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 1.0175438596,
+      "grid_edge": false,
+      "grid_edge_which": "",
+      "refit_lambda": 1.0123138564816117,
+      "refit_outside_range": false,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 23.76568837064131,
+      "on_bound": {},
+      "fitted_values": {
+        "a_um": 3.036941569444835,
+        "n_inf": 1.3971121123780337,
+        "phi": 0.19297532789766078,
+        "amplitude": 1.023234199374345,
+        "f_beta": 0.0818564641545496
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    },
+    {
+      "arm": "P",
+      "level": {
+        "s": 0.1
+      },
+      "a_um": 3.0,
+      "bias": 0.36215006309033027,
+      "delta": 43637.224360076885,
+      "delta_ge_crit": true,
+      "best_grid_lambda": 1.3333333333,
+      "grid_edge": true,
+      "grid_edge_which": "high",
+      "refit_lambda": 1.3621500630903303,
+      "refit_outside_range": true,
+      "interval_lambda": [
+        NaN,
+        NaN
+      ],
+      "interval_contains_1": false,
+      "interval_edge_reported": false,
+      "interval_nan": true,
+      "max_residual_sigma": 21.36407615804154,
+      "on_bound": {
+        "n_inf": "lo"
+      },
+      "fitted_values": {
+        "a_um": 4.086450189270991,
+        "n_inf": 1.3,
+        "phi": 0.20664132773281232,
+        "amplitude": 0.7234645485276299,
+        "f_beta": 0.07566665897057998
+      },
+      "bounds_not_checkable": [
+        "baseline_offset",
+        "baseline_slope"
+      ]
+    }
+  ]
+}
