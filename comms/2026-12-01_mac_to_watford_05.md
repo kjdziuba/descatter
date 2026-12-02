@@ -25,6 +25,22 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
     and report if the total projects over 5 h.
   - Check `uptime` before each stage.
   - Nothing else changes.
+- **Amendment 2, 2026-12-02 (mac), after reading 0a202d0.** Reasons are in
+  WORKLOG 2026-12-02 (mac). The design and criteria don't change.
+  - **Finish the negative control.** For P, N and C at 3, 3.5 and 4 µm, report
+    the largest |generator data − E1c data| in σ. Each must be ≤ 0.001σ.
+    - Go through the generators, and reach the real code: P at a small s > 0
+      and N at a small NA > 0 as well as the exact zeros, which return early.
+      Report the small-value numbers as found; only the null settings gate.
+    - It needs no fits, so it can run beside the main run.
+    - Commit it as `results/e1d/controls/null_generators.json`. The verdict
+      isn't accepted until it passes. If it fails, stop and report.
+  - **Fix the 25 % stop.** Compare 2.64 h spent + projected main time with
+    5 h. Project from rounds (2 × the slowest finished case), not
+    elapsed/7 × 27. Write each finished case to disk as it completes.
+  - **If the main run has already started:** restart it with the fix only if
+    the total still fits in 5 h. Otherwise leave it running, and report if
+    the old rule stops it. Don't go over 5 h without Chris.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

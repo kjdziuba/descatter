@@ -2,6 +2,47 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): E1d controls checked (0a202d0); one control was not run, and the main run's stop rule is wrong
+
+Chris asked for status. Read `results/e1d/controls/*`, `scripts/e1d_misspec.py`,
+`descatter/misspec.py` and the unit tests. No run on the mac (no miepython here).
+
+**What holds.**
+- Both positive controls pass from the JSON: the 1.10 bookkeeping check gives
+  b = +10.000 % at all three radii, and ADA data give δ = 11511, 20215, 31488
+  (threshold 50.3). Run at c53818e, clean, 1.74 h. The time accounting of
+  4.38 h in total is right if the main run takes 1.74 h.
+
+**1. The negative control did not run the generators.** E1d registers "each
+generator at its null setting reproduces E1c's data to ≤ 0.001σ".
+- All nine negative cases use arm `null_mie`, which calls `ph.qext_mie`
+  directly. `null_of` is a label that nothing reads, so the nine cases are
+  three data sets, each fitted three times with different random starts.
+- The unit tests cover part of it, at 3.5 µm only. C at Δn = 0 does go through
+  scattnlay. P at s = 0 and N at NA = 0 return early, so their tests never
+  reach the quadrature or the collected-scatter integral.
+- "Gate open" is therefore early: the 0.001σ part is missing. The rest of the
+  negative control (|b|, δ) stands by substitution if that part passes.
+
+**2. The exact zeros are expected, and say less than the commit message.** At
+λ = 1 the ridge start equals the truth, and `truth_pt` is also a start. The
+biased case has the same at λ = 1.1. The optimiser is handed the answer, so
+b = 0 and δ = 0 check the bookkeeping. They don't show that "the whole E1d
+apparatus adds no bias of its own". E1c used the same starts; the design is
+unchanged.
+
+**3. The main run's 25 % stop is wrong in two ways, and may stop a good run.**
+- `BUDGET_H` is still 3.0. The amendment says stop if the total exceeds 5 h,
+  and 2.64 h is spent, which leaves 2.36 h for the main run.
+- It projects elapsed/7 × 27, but 14 cases run at once, so this overstates the
+  time about twofold. If the 7th case finishes after 46.7 min the code stops
+  a run that needs about 1.6 h. The controls averaged about 52 min a round.
+- A stop raises `SystemExit` before `cases.json` is written, so finished cases
+  would be lost.
+
+None of this changes E1d's cases, grid, starts, metrics or criteria. Fixes are
+asked for in request 05 (amendment 2, 2026-12-02).
+
 ## 2026-12-01 (watford): E1c — the ADA ridge is an artefact. VERDICT BROKEN.
 
 Reply: `comms/2026-12-01_watford_to_mac_09.md`. Request 04 done, all five tasks.
