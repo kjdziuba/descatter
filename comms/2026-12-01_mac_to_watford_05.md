@@ -110,6 +110,15 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
     05 says, with the criteria as written. State how many cases came from each
     run. If a primary case is missing, say that arm is undecided.
   - Reply as 13, including the edge, bound and interval flags as before.
+- **Amendment 9, 2026-12-02 (mac), after the launch message.** No restart, no
+  pull; read with `git show`.
+  - The `_rest` cap only acts between rounds. If the run is still going at
+    **15:39:36 UTC** (2.42 h after launch), send SIGINT to the parent process
+    only, so `Run.__exit__` writes `run.json`. Not SIGKILL or SIGTERM. Record it
+    in reply 13.
+  - If round 1 ends and the code declines round 2, that is fine: report it.
+  - `main_stopped/run.json` gives the thread variables as 16. Say whether main
+    was launched with 16 or 1, or mark them unknown.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

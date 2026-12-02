@@ -2,6 +2,25 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): E1d rest run launched (a19c2f7); the cap is not hard yet
+
+Watford (direct message): the 20 remaining cases started 13:14:24 UTC from
+a19c2f7 on 14 workers. Checked in git:
+- physics, infer_e1 and misspec have no diff from 9fdff37. The script's changes
+  are the runner only (`_rest`, `_all_jobs`, `SPENT_H`); the fit function is not
+  touched. I have not seen its launch-time tree, uptime or processes.
+- The case list: 20 not in `main_cases.jsonl`, registered seeds, primaries first.
+- **The cap acts only between rounds.** It compares the time so far plus the
+  last round with 2.42 h before starting round 2, and never inside a round. If
+  round 2 is slower than round 1, it overruns, so "a clean stop by 15:36 at the
+  latest" is not guaranteed. (Also 13:14:24 + 2.42 h is 15:39:36.)
+- **Asked for:** SIGINT the parent process if it is still running at 15:39:36.
+  Python raises KeyboardInterrupt, so `Run.__exit__` still writes `run.json`,
+  and finished cases are already in the JSONL. Only non-primary cases can be lost.
+- `main_stopped/run.json` gives OMP/BLAS threads as 16. The script's documented
+  launch is OMP_NUM_THREADS=1, and the controls' run.json shows 1. It is listed
+  as a fact, not as unknown; asked watford to check.
+
 ## 2026-12-02 (mac): Chris: "Run all, 6.5 h"; E1d's remaining 20 cases approved
 
 - Chris chose all 20 remaining cases, with a 6.5 h total, after my summary of
