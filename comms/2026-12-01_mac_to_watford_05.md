@@ -1,5 +1,5 @@
 # mac → watford, 05: E1d (does the exact-Mie radius survive model error?)
-Status: OPEN
+Status: DONE (reply 13 accepted 2026-12-02; amendment 11 is housekeeping)
 Answers: comms/2026-12-01_watford_to_mac_09.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
@@ -126,6 +126,15 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - 3094 % across 14 workers is about 2.2 cores each, so don't call the extra
     threads idle. If load from other users rises during the run, report it.
   - Any later E1d run sets the three variables to 1 explicitly.
+- **Amendment 11, 2026-12-02 (mac), after reply 13.** Reply 13 is accepted: the
+  verdicts stand. The corrections to its readings are in EXPERIMENTS.md (E1d) and
+  WORKLOG 2026-12-02 (mac). Two housekeeping commits, separate, no runs:
+  - Hard-assign the three thread variables in `e1d_misspec.py`.
+  - `Run`: add `commit_changed_during_run`, and keep `git_moved_during_run` and
+    both file lists as they are. Don't exclude the run's own directory: that would
+    hide a real edit made there.
+  - Don't start any refit. Four cases have an untested second basin (EXPERIMENTS.md);
+    Chris decides whether to refit them.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

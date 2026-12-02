@@ -2,6 +2,43 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): reply 13 reviewed. E1d is complete and MIXED; the flag doesn't tell good radii from bad
+
+Checked reply 13 (c2576b2) against the stored cases.
+
+**Confirmed by recomputing from the two JSONL files:**
+- 27 distinct cases with their registered seeds, 7 + 20; `cases.json` matches the
+  JSONL line for line.
+- Per-arm verdicts as written: P FLAGGED, N FLAGGED, C ROBUST, overall mixed. My
+  registered expectation for P (ROBUST) was wrong; C's held.
+- The bound and edge counts in reply 13, all as stated.
+- `git diff 9fdff37..HEAD` removes no line of the fit code in
+  `scripts/e1d_misspec.py` and is empty for `misspec.py`, `physics.py` and
+  `infer_e1.py`.
+- 1.89 h against the 2.42 h cap, 5.97 h against 6.5 h. No signal was sent.
+
+**Corrected in EXPERIMENTS.md (E1d):**
+- "δ from 3.7e4" is the primary levels only. Over all 27 the bad cases start at
+  1.9e4 (P 20 %, 3 µm), so "~3 orders" is 380 to 4800 times δ_crit.
+- The flag fires in 27 of 27, including all 16 cases with |b| ≤ 10 %, and the size
+  of δ doesn't separate good from bad. "Not silent" must not be read as "safe".
+- "N alone corrupts the chemistry" and P's "0.076–0.115" and C's "0.1000–0.1011"
+  were the primary levels only. P's f_β over nine cases is 0.063–0.133.
+- The empty intervals are a grid-resolution effect, also present in the exact-model
+  controls, so not "E1c's interval machinery doesn't transfer to misspecified
+  data".
+- N 0.4 at 4 µm rails amplitude at the LOWER bound, the other five N cases at 3.0.
+- The refit never started from a second basin. In four cases one is within about
+  6e3–1.1e4 of the best fit, and P 5 % at 4 µm could be near +5 % rather than
+  +31.5 %. No registered verdict depends on them. The threshold of 10 for a
+  second start was mine, and it was far too small for χ² on this scale.
+
+**For Chris:** whether to refit those four from their second basin (one refit each,
+as a labelled extra) before anything is built on E1d, and what comes next. E1d's
+design says a richer model (size spread and NA free) is the next step if it fails.
+
+**Watford's two housekeeping offers** are accepted in amendment 11.
+
 ## 2026-12-02 (watford): E1d complete, 27/27, verdict MIXED, nothing fails silently
 
 Finished the E1d main run in two parts after the budget watcher stopped the

@@ -910,10 +910,24 @@ amendments: `comms/2026-12-01_mac_to_watford_05.md`. Reply:
 | N, collection NA | −14.7 % | −40.5 % | −58.5 % | **FLAGGED** | uncertain |
 | C, core–shell | −1.1 % | −1.4 % | −2.0 % | **ROBUST** | ROBUST |
 
-**OVERALL: mixed. No arm is SILENT**, which is the finding that matters: every
-error that moves the radius carries a misfit three orders of magnitude above
-δ_crit = 50.3 (δ from 3.7e4 to 2.4e5). Under these three misspecifications
-E1c's exact-Mie radius can be badly wrong, but not *quietly* wrong.
+**OVERALL: mixed. No arm is SILENT.** At the primary levels the six cases with
+|b| > 10 % have δ from 3.7e4 to 2.4e5; over all 27 the eleven such cases have δ
+from 1.9e4 to 2.4e5, which is 380 to 4800 times δ_crit = 50.3. The mac recomputed
+this from the stored cases (2026-12-02).
+
+**What that does not mean (mac review, 2026-12-02).** "Not silent" is weaker than
+it sounds.
+- **The flag fires in all 27 cases**, including the 16 with |b| ≤ 10 % (all 12 C
+  cases, two P 5 %, two N 0.4). It says the model is wrong, not that the radius
+  is.
+- **The size of δ doesn't separate them either.** The largest δ of all (4.96e5)
+  is a |b| ≤ 10 % case, and 4 of the 16 such cases have δ above the smallest δ
+  of the eleven bad ones. (That case, N 0.4 at 4 µm, has f_β on 0 and amplitude
+  on its lower bound, so a small |b| isn't a good fit.)
+- **On real data δ will be ≫ 50 almost always,** because no real sample is this
+  ideal, so a pass/fail on δ tells a user nothing.
+- The flag holds while SNR ≳ 11 at the primary levels and ≳ 15 at all levels
+  (δ scaled by 1/σ², fit unchanged, σ known). Tissue is about 295.
 
 **The bounds are arm-specific** (pooling hid this):
 
@@ -924,20 +938,41 @@ E1c's exact-Mie radius can be badly wrong, but not *quietly* wrong.
 | f_β | 0/9 | **3/6** | 0/12 |
 | a, φ | 0 | 0 | 0 |
 
-N alone rails amplitude, and N alone corrupts the chemistry: f_β is driven to
-**0.0000** at two radii against a true 0.1. C never touches a bound and never
-rails the λ grid in any of its 12 cases. The radius box is never active in any
-of the 27.
+N alone rails amplitude (at 3.0 in five cases, at the lower bound 0.2 in N 0.4 at
+4 µm) and N alone puts f_β on its bound: **0.0000** at 0.62 (3.0 and 3.5 µm) and
+0.4 (4 µm), against a true 0.1. C never touches a bound and never rails the λ
+grid in any of its 12 cases. The radius box is never active in any of the 27.
+
+**Chemistry error** is not confined to N (mac review). Fitted f_β, true 0.1: P
+0.063–0.133 (all nine), C 0.090–0.102 (all twelve), N 0.000–0.119 (all six). P's
+worst are −37 % (s = 20 %, 4 µm) and +33 % (s = 5 %, 3.5 µm, where the radius is
+only 1.6 % out). So a small radius error doesn't imply a small chemistry error
+either. The design registered no tolerance for f_β.
 
 **Limitations, recorded before anyone builds on this.**
-- **All 27 cases have an empty 90 % interval.** E1c's interval and SNR₁₀
-  machinery does not transfer to misspecified data: no grid point lies within
-  χ²₉₀ of the minimum. Both stored `interval_hits_*_edge` flags read False for
-  all 27 and would have read as healthy.
+- **All 27 cases have an empty 90 % interval.** No grid point lies within
+  χ²₉₀ = 2.7 of the minimum. Both stored `interval_hits_*_edge` flags read False
+  for all 27 and would have read as healthy.
+  - This is a grid-resolution effect, not evidence of misspecification (mac
+    review). In the controls, where the model is exact, the next grid point is
+    already 4e3–3.3e4 above the minimum, so an interval is empty unless the
+    optimum is within about 0.05 % of a grid point. The nulls and the 1.10 check
+    have one only because their optimum sits exactly on a grid point.
 - **δ is the best value the optimiser found**, so an upper limit on the true
   minimum. A better optimum could in principle take a FLAGGED case below
-  δ_crit. The margin is ~3 orders on every flagged case, but the FLAGGED
-  verdicts rest on it.
+  δ_crit. The margin is at least 380 times, but the FLAGGED verdicts rest on it.
+- **Some fits may be in the wrong basin (mac review).** The free-a refit starts
+  only from the best grid point (the registered second start, Δχ² < 10, never
+  applied). Refits dropped χ² by 40 to 1.2e5, and in four cases a second grid
+  minimum lies within 5.9e3–1.1e4 of the best fit found:
+  - P 5 % at 4 µm: +31.5 % found, second basin near +5 %;
+  - P 10 % at 3 µm: +36.2 %, second near +19 %;
+  - P 20 % at 4 µm: +19.5 %, second near +33 %;
+  - N 0.4 at 4 µm: −9.2 %, second near +2 %.
+  The second basin was never refitted, so any of these four radii may be wrong.
+  No registered verdict depends on them as far as the stored grids show: P 10 %
+  stays above 10 % at 3 µm either way, and at 3.5 and 4 µm its other basins are
+  4.9e4–6.7e4 away.
 - **Where a case rails the grid (8/27), its radius is unknown, not bounded.**
   Those biases are not size estimates and the apparent trends with radius or
   with s in `profile.png` should not be read as dose–response.
@@ -1093,7 +1128,8 @@ The overall E1d verdict combines the three arms:
 - Nothing else changes: the cases, λ grid, starts, controls gate and
   criteria are as registered.
 
-**Run status 2026-12-02.**
+**Run status 2026-12-02** (partial, before the rest run; superseded by the result
+above).
 - Controls: all pass (0a202d0; null generators 73e9592).
 - Main run: stopped at 7 of 27 cases by the 25 % check, as registered (slowest
   case 1.13 h; projected total 5.22 h). 4.08 h of 5 h spent.
