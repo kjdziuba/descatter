@@ -35,7 +35,9 @@ CHI2_90 = 2.706
 DELTA_CRIT = 50.3          # E1d: non-central chi2 median reaches the 95th pct of central
 N_STARTS = 8
 N_WORKERS = 14
-BUDGET_H = 3.0
+BUDGET_H = 5.0            # raised by Chris 2026-12-02
+#: already spent on E1d: smoke 0.90 h + controls 1.74 h (mac amendment 2)
+SPENT_H = 2.64
 LAMBDAS = sorted(set(np.round(np.linspace(2 / 3, 4 / 3, 20), 10))
                  | {0.9, 0.95, 1.0, 1.05, 1.1})
 
@@ -90,6 +92,8 @@ def _generate(nu, a_true, arm, level):
 
 def _fit_case(job: dict) -> dict:
     """E1c's profile plus a free-a refit, on data generated once up front."""
+    import time
+
     import torch
     from scipy.optimize import minimize
 
@@ -98,6 +102,7 @@ def _fit_case(job: dict) -> dict:
     from descatter import misspec as ms
     from descatter import physics as ph
 
+    _t_case = time.perf_counter()
     a_true, arm, level = job["a_um"], job["arm"], job["level"]
     nu = ph.wavenumber_grid()
     sigma = ph.sigma_for_radius(a_true)
@@ -189,7 +194,65 @@ def _fit_case(job: dict) -> dict:
         "f_beta_error": fit["f_beta"] - F_BETA_TRUE,
         "phi_fit": fit["phi"], "amplitude_fit": fit["amplitude"],
         "max_residual_sigma": resid_sigma,
+        "wall_s": round(time.perf_counter() - _t_case, 1),
     }
+
+
+def _nullgen() -> None:
+    """Amendment 2: the null-generator half of E1d's negative control.
+
+    Each generator at its null setting must reproduce E1c's data to <= 0.001
+    sigma. Small non-zero settings are reported too, because the exact zeros
+    return early and would not exercise the real code path. Only the nulls
+    gate. No fits, so this can run beside the main run.
+    """
+    import torch
+
+    from descatter import misspec as ms
+    from descatter import physics as ph
+
+    nu = ph.wavenumber_grid()
+    nun = nu.numpy()
+    rows, gate_ok = [], True
+    for a in RADII:
+        n, k = _truth_nk(nu)
+        sigma = ph.sigma_for_radius(a)
+        ref, _ = ph.apparent_absorbance(
+            torch.as_tensor(ph.qext_mie(nun, a, n, k), dtype=ph.DTYPE), PHI_TRUE)
+        ref = ref.numpy()
+
+        def diff(q):
+            got, _ = ph.apparent_absorbance(torch.as_tensor(q, dtype=ph.DTYPE), PHI_TRUE)
+            return float(np.max(np.abs(got.numpy() - ref)) / sigma)
+
+        cases = [
+            ("P", "null  s=0", True, ms.qext_polydisperse(nun, a, n, k, 0.0)),
+            ("P", "small s=1e-6", False, ms.qext_polydisperse(nun, a, n, k, 1e-6)),
+            ("N", "null  NA=0", True, ms.qext_na(nun, a, n, k, 0.0)),
+            ("N", "small NA=1e-4", False, ms.qext_na(nun, a, n, k, 1e-4)),
+            ("C", "null  dn=0", True, ms.qext_core_shell(nun, a, n, k, 0.6, 0.0)),
+            ("C", "small dn=1e-8", False, ms.qext_core_shell(nun, a, n, k, 0.6, 1e-8)),
+        ]
+        for arm, tag, gates, q in cases:
+            d = diff(q)
+            if gates and d > 0.001:
+                gate_ok = False
+            rows.append({"arm": arm, "setting": tag, "gates": gates, "a_um": a,
+                         "max_abs_diff_in_sigma": d, "passes": bool(d <= 0.001)})
+
+    rep = {"criterion": "each generator at its NULL setting reproduces E1c's data to "
+                        "<= 0.001 sigma at every point",
+           "note": "small non-zero settings are reported as found, not gated: the exact "
+                   "zeros return early, so they alone would not exercise the real code",
+           "NULL_GATE_PASSES": bool(gate_ok), "rows": rows}
+    (OUT / "controls").mkdir(parents=True, exist_ok=True)
+    (OUT / "controls" / "null_generators.json").write_text(json.dumps(rep, indent=2) + "\n")
+    print(f"{'arm':>4} {'setting':>14} {'a/um':>5} {'max|diff| / sigma':>18}  gate")
+    for r in rows:
+        print(f"{r['arm']:>4} {r['setting']:>14} {r['a_um']:5.2f} "
+              f"{r['max_abs_diff_in_sigma']:18.3e}  "
+              f"{'PASS' if r['passes'] else 'FAIL' if r['gates'] else '(reported)'}")
+    print(f"\nNULL GATE PASSES: {gate_ok}")
 
 
 def _run(jobs, run_id, budget_check=False):
@@ -206,27 +269,46 @@ def _run(jobs, run_id, budget_check=False):
             for i, r in enumerate(pool.imap_unordered(_fit_case, jobs), 1):
                 res.append(r)
                 print(f"  {i}/{len(jobs)}  {(time.perf_counter()-t0)/60:.1f} min", flush=True)
+                # amendment 2: every finished case hits disk immediately, so a
+                # stopped run still leaves its evidence
+                with open(OUT / f"{run_id}_cases.jsonl", "a") as fh:
+                    fh.write(json.dumps(r) + "\n")
                 if budget_check and i == ckpt:
                     el = time.perf_counter() - t0
-                    proj = el / i * len(jobs) / 3600
+                    rounds = int(np.ceil(len(jobs) / N_WORKERS))
+                    slowest = max(c["wall_s"] for c in res) / 3600.0
+                    proj_main = rounds * slowest
+                    total = SPENT_H + proj_main
                     run.notes["reprojection"] = {
                         "at_case": i, "of": len(jobs), "elapsed_h": el / 3600,
-                        "projected_h": proj, "budget_h": BUDGET_H,
-                        "over_budget": bool(proj > BUDGET_H)}
-                    print(f"  RE-PROJECTION at {i}/{len(jobs)}: {proj:.2f} h "
-                          f"against {BUDGET_H} h", flush=True)
-                    if proj > BUDGET_H:
+                        "rounds": rounds, "slowest_finished_case_h": slowest,
+                        "projected_main_h": proj_main,
+                        "already_spent_h": SPENT_H,
+                        "projected_total_h": total, "budget_h": BUDGET_H,
+                        "over_budget": bool(total > BUDGET_H),
+                        "basis": "rounds x slowest finished case, added to time already "
+                                 "spent on E1d (mac amendment 2)"}
+                    print(f"  RE-PROJECTION at {i}/{len(jobs)}: main {proj_main:.2f} h, "
+                          f"+ {SPENT_H} h spent = {total:.2f} h against {BUDGET_H} h",
+                          flush=True)
+                    if total > BUDGET_H:
                         pool.terminate()
-                        raise SystemExit(f"projected {proj:.2f} h over budget; stopping")
+                        raise SystemExit(
+                            f"projected total {total:.2f} h over the {BUDGET_H} h "
+                            "budget; stopping and reporting")
         run.notes["wall_s"] = round(time.perf_counter() - t0, 1)
     return res, time.perf_counter() - t0
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["smoke", "controls", "main"])
+    ap.add_argument("mode", choices=["smoke", "controls", "nullgen", "main"])
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+
+    if args.mode == "nullgen":
+        _nullgen()
+        return
 
     if args.mode == "smoke":
         jobs = [{"arm": a, "level": PRIMARY[a], "a_um": 3.5, "seed": 950000 + i}

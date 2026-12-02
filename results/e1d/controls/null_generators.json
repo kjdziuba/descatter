@@ -1,0 +1,151 @@
+{
+  "criterion": "each generator at its NULL setting reproduces E1c's data to <= 0.001 sigma at every point",
+  "note": "small non-zero settings are reported as found, not gated: the exact zeros return early, so they alone would not exercise the real code",
+  "NULL_GATE_PASSES": true,
+  "rows": [
+    {
+      "arm": "P",
+      "setting": "null  s=0",
+      "gates": true,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "P",
+      "setting": "small s=1e-6",
+      "gates": false,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 1.408064411166539e-08,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "null  NA=0",
+      "gates": true,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "small NA=1e-4",
+      "gates": false,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 8.734184610524292e-05,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "null  dn=0",
+      "gates": true,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 7.0486978520656756e-09,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "small dn=1e-8",
+      "gates": false,
+      "a_um": 3.0,
+      "max_abs_diff_in_sigma": 2.7238202578007682e-05,
+      "passes": true
+    },
+    {
+      "arm": "P",
+      "setting": "null  s=0",
+      "gates": true,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "P",
+      "setting": "small s=1e-6",
+      "gates": false,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 1.8667729832580654e-08,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "null  NA=0",
+      "gates": true,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "small NA=1e-4",
+      "gates": false,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 0.00017642494080250668,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "null  dn=0",
+      "gates": true,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 5.865658530813932e-09,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "small dn=1e-8",
+      "gates": false,
+      "a_um": 3.5,
+      "max_abs_diff_in_sigma": 3.0052246079414247e-05,
+      "passes": true
+    },
+    {
+      "arm": "P",
+      "setting": "null  s=0",
+      "gates": true,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "P",
+      "setting": "small s=1e-6",
+      "gates": false,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 2.584614004871034e-08,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "null  NA=0",
+      "gates": true,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 0.0,
+      "passes": true
+    },
+    {
+      "arm": "N",
+      "setting": "small NA=1e-4",
+      "gates": false,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 0.0003005381035468203,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "null  dn=0",
+      "gates": true,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 1.0176499040961308e-07,
+      "passes": true
+    },
+    {
+      "arm": "C",
+      "setting": "small dn=1e-8",
+      "gates": false,
+      "a_um": 4.0,
+      "max_abs_diff_in_sigma": 2.3244597001682115e-05,
+      "passes": true
+    }
+  ]
+}
