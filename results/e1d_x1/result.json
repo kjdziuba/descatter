@@ -1,0 +1,134 @@
+{
+  "CONTROLS_PASS": true,
+  "positive": {
+    "passes": true,
+    "requires": "SWITCH with |b| < 0.5 % and delta < 0.01",
+    "outcome": "SWITCH",
+    "bias": 0.0,
+    "chi2_second": 0.0
+  },
+  "negative": {
+    "passes": true,
+    "requires": "must not report SWITCH (TIE is allowed)",
+    "outcome": "STAY"
+  },
+  "cases": [
+    {
+      "label": "P{'s': 0.1}a3.0",
+      "e1d_seed": 990000,
+      "outcome": "STAY",
+      "reason": "chi2_2 50932.3 vs delta 43637.2, difference +7295.1 against +/-2.706; second-lambda re-solve 51311.9 vs stored 51311.9; reproduction ok",
+      "stored_bias": 0.36215006309033027,
+      "second_basin_bias": 0.177248979933742,
+      "delta_used": 43637.224360076885,
+      "chi2_second": 50932.33804835345,
+      "reproduction": {
+        "ran": true,
+        "applies": true,
+        "passes": true,
+        "refit_chi2": 43637.224360076885,
+        "stored_delta": 43637.224360076885,
+        "delta_relative_excess": 0.0,
+        "tolerance": 0.001,
+        "refit_bias": 0.36215006309033027,
+        "stored_bias": 0.36215006309033027,
+        "bias_difference_points": 0.0,
+        "bias_tolerance": 0.1,
+        "delta_used": 43637.224360076885
+      },
+      "second_lambda_reproduced": true,
+      "on_bound": {},
+      "timed_out": false
+    },
+    {
+      "label": "P{'s': 0.2}a4.0",
+      "e1d_seed": 990008,
+      "outcome": "SWITCH",
+      "reason": "chi2_2 45863.1 vs delta 88895.7, difference -43032.6 against +/-2.706; second-lambda re-solve 95841.5 vs stored 95841.5; reproduction ok",
+      "stored_bias": 0.1945187163143507,
+      "second_basin_bias": 0.43856631642850274,
+      "delta_used": 88895.72882050453,
+      "chi2_second": 45863.13124344109,
+      "reproduction": {
+        "ran": true,
+        "applies": true,
+        "passes": true,
+        "refit_chi2": 88896.09244939596,
+        "stored_delta": 88895.72882050453,
+        "delta_relative_excess": 4.090510266942971e-06,
+        "tolerance": 0.001,
+        "refit_bias": 0.1944956236323523,
+        "stored_bias": 0.1945187163143507,
+        "bias_difference_points": 0.002309268199840453,
+        "bias_tolerance": 0.1,
+        "delta_used": 88895.72882050453
+      },
+      "second_lambda_reproduced": true,
+      "on_bound": {
+        "n_inf": "lo"
+      },
+      "timed_out": false
+    },
+    {
+      "label": "P{'s': 0.05}a4.0",
+      "e1d_seed": 990005,
+      "outcome": "STAY",
+      "reason": "chi2_2 62014.2 vs delta 56302.3, difference +5711.9 against +/-2.706; second-lambda re-solve 67330.8 vs stored 67330.8; reproduction ok",
+      "stored_bias": 0.3148454739556448,
+      "second_basin_bias": 0.03299968850258206,
+      "delta_used": 56302.310805057925,
+      "chi2_second": 62014.22502225735,
+      "reproduction": {
+        "ran": true,
+        "applies": true,
+        "passes": true,
+        "refit_chi2": 56302.310805057925,
+        "stored_delta": 56302.31469443136,
+        "delta_relative_excess": -6.908016942554685e-08,
+        "tolerance": 0.001,
+        "refit_bias": 0.31483855019116525,
+        "stored_bias": 0.3148454739556448,
+        "bias_difference_points": 0.000692376447952725,
+        "bias_tolerance": 0.1,
+        "delta_used": 56302.310805057925
+      },
+      "second_lambda_reproduced": true,
+      "on_bound": {},
+      "timed_out": false
+    },
+    {
+      "label": "N{'na': 0.4}a4.0",
+      "e1d_seed": 990014,
+      "outcome": "STAY",
+      "reason": "chi2_2 501575.4 vs delta 495730.6, difference +5844.9 against +/-2.706; second-lambda re-solve 501620.1 vs stored 501620.1; reproduction ok",
+      "stored_bias": -0.09226025048005992,
+      "second_basin_bias": 0.015189405053673166,
+      "delta_used": 495730.5913270008,
+      "chi2_second": 501575.4435436921,
+      "reproduction": {
+        "ran": true,
+        "applies": true,
+        "passes": true,
+        "refit_chi2": 495730.5913270008,
+        "stored_delta": 495730.6001498783,
+        "delta_relative_excess": -1.7797726186845423e-08,
+        "tolerance": 0.001,
+        "refit_bias": -0.09225881179418094,
+        "stored_bias": -0.09226025048005992,
+        "bias_difference_points": 0.0001438685878984991,
+        "bias_tolerance": 0.1,
+        "delta_used": 495730.5913270008
+      },
+      "second_lambda_reproduced": true,
+      "on_bound": {
+        "n_inf": "lo",
+        "amplitude": "hi"
+      },
+      "timed_out": false
+    }
+  ],
+  "wall_h": 0.208,
+  "smoke_h": 0.0765,
+  "budget_h": 0.5,
+  "note": "a labelled extra. E1d's cases.json and verdict.json are unchanged; nothing under results/e1d/ was written."
+}

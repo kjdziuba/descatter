@@ -1,0 +1,231 @@
+{
+  "exp": "e1d_x1",
+  "run_id": "second_basin",
+  "git": {
+    "commit": "14bccf0401015a50670326cdc88901ec05be6c24",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1d_x1/cases.jsonl",
+      "?? results/e1d_x1/result.json"
+    ]
+  },
+  "git_at_start": {
+    "commit": "14bccf0401015a50670326cdc88901ec05be6c24",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "refit four E1d cases from their second basin (EXPERIMENTS.md -> E1d extra analysis x1; Chris approved 2026-12-02 'Yes, refit them')",
+    "labelled_extra": true,
+    "changes_e1d_verdicts": false,
+    "case_seeds": [
+      990000,
+      990008,
+      990005,
+      990014
+    ],
+    "seed_base": 991000,
+    "tie_window": 2.706,
+    "repro_slack": 1.001,
+    "reproduction_tolerances": {
+      "delta_relative": 0.001,
+      "bias_points": 0.1
+    },
+    "budget_h": 0.5,
+    "smoke_h": 0.07653369221060226,
+    "budget_remaining_for_this_run_h": 0.42346630778939776,
+    "workers": 5,
+    "threads_per_worker": 1,
+    "fit_setup": "copied from scripts/e1d_misspec.py::_fit_case, gauge=False, exact Mie, 8 starts, L-BFGS-B",
+    "jobs": [
+      {
+        "kind": "case",
+        "label": "P{'s': 0.1}a3.0",
+        "e1d_seed": 990000,
+        "seed": 991000,
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 3.0,
+        "stored_fit": {
+          "n_inf": 1.3,
+          "f_beta": 0.07566665897057998,
+          "phi": 0.20664132773281232,
+          "amplitude": 0.7234645485276299
+        },
+        "stored_a_fit_um": 4.086450189270991,
+        "best": 1.3333333333,
+        "second": 1.1929824561,
+        "neighbours": [
+          1.1578947368,
+          1.2280701754
+        ],
+        "stored_chi2_at_second": 51311.87230261795,
+        "stored_delta": 43637.224360076885,
+        "stored_bias": 0.36215006309033027
+      },
+      {
+        "kind": "case",
+        "label": "P{'s': 0.2}a4.0",
+        "e1d_seed": 990008,
+        "seed": 991001,
+        "arm": "P",
+        "level": {
+          "s": 0.2
+        },
+        "a_um": 4.0,
+        "stored_fit": {
+          "n_inf": 1.367298798269256,
+          "f_beta": 0.0633326176684932,
+          "phi": 0.17233714112922802,
+          "amplitude": 1.2812363159548512
+        },
+        "stored_a_fit_um": 4.778074865257403,
+        "best": 1.1929824561,
+        "second": 1.3333333333,
+        "neighbours": [
+          1.298245614
+        ],
+        "stored_chi2_at_second": 95841.53079453287,
+        "stored_delta": 88895.72882050453,
+        "stored_bias": 0.1945187163143507
+      },
+      {
+        "kind": "case",
+        "label": "P{'s': 0.05}a4.0",
+        "e1d_seed": 990005,
+        "seed": 991002,
+        "arm": "P",
+        "level": {
+          "s": 0.05
+        },
+        "a_um": 4.0,
+        "stored_fit": {
+          "n_inf": 1.3,
+          "f_beta": 0.11625104446350806,
+          "phi": 0.20103411661741538,
+          "amplitude": 0.9077441403230079
+        },
+        "stored_a_fit_um": 5.259381895822579,
+        "best": 1.298245614,
+        "second": 1.05,
+        "neighbours": [
+          1.0175438596,
+          1.0526315789
+        ],
+        "stored_chi2_at_second": 67330.83563425274,
+        "stored_delta": 56302.31469443136,
+        "stored_bias": 0.3148454739556448
+      },
+      {
+        "kind": "case",
+        "label": "N{'na': 0.4}a4.0",
+        "e1d_seed": 990014,
+        "seed": 991003,
+        "arm": "N",
+        "level": {
+          "na": 0.4
+        },
+        "a_um": 4.0,
+        "stored_fit": {
+          "n_inf": 1.525133125056265,
+          "f_beta": 0.0,
+          "phi": 0.10765879992093576,
+          "amplitude": 0.2
+        },
+        "stored_a_fit_um": 3.6309589980797603,
+        "best": 0.9122807018,
+        "second": 1.0175438596,
+        "neighbours": [
+          1.0,
+          1.05
+        ],
+        "stored_chi2_at_second": 501620.0768619659,
+        "stored_delta": 495730.6001498783,
+        "stored_bias": -0.09226025048005992
+      },
+      {
+        "kind": "control",
+        "arm": "null_mie",
+        "level": {},
+        "a_um": 3.0,
+        "stored_delta": null,
+        "stored_bias": 0.0,
+        "stored_fit": {},
+        "stored_a_fit_um": 3.0,
+        "label": "positive",
+        "seed": 991090,
+        "best": 1.3333333333,
+        "second": 1.0,
+        "neighbours": [
+          0.9824561404,
+          1.0175438596
+        ],
+        "stored_chi2_at_second": 0.0
+      },
+      {
+        "kind": "control",
+        "arm": "null_mie",
+        "level": {},
+        "a_um": 3.0,
+        "stored_delta": null,
+        "stored_bias": 0.0,
+        "stored_fit": {},
+        "stored_a_fit_um": 3.0,
+        "label": "negative",
+        "seed": 991091,
+        "best": 1.0,
+        "second": 1.3333333333,
+        "neighbours": [
+          1.298245614
+        ],
+        "stored_chi2_at_second": 262346.73184438254
+      }
+    ]
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 749.944,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "CONTROLS_PASS": true,
+    "outcomes": {
+      "P{'s': 0.1}a3.0": "STAY",
+      "P{'s': 0.2}a4.0": "SWITCH",
+      "P{'s': 0.05}a4.0": "STAY",
+      "N{'na': 0.4}a4.0": "STAY"
+    },
+    "wall_h": 0.208,
+    "smoke_h": 0.07653369221060226,
+    "total_x1_h": 0.2845,
+    "within_budget": true
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1d_x1_second_basin.py",
+    "run"
+  ]
+}
