@@ -87,6 +87,29 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
     25 % stop; a hard wall-time cap will be given instead. Don't stop mid-round.
   - Before they start, update `SPENT_H`, which still says 2.64.
   - The corrections to reply 12 are in WORKLOG 2026-12-02 (mac).
+- **Amendment 8, 2026-12-02 (mac). Chris: "Run all, 6.5 h".** Run the 20
+  remaining cases. This replaces the hold in amendment 7.
+  - **Budget:** ≤ 6.5 h in total, 4.08 h spent, so a hard cap of **2.42 h** for
+    this run, ≤ 14 workers. No 25 % stop.
+  - **Cases:** exactly the 20 not in `main_cases.jsonl`. Keep each one's
+    registered seed (`990000 + i`, with i its index in the full 27-case list).
+    Dispatch the 5 primary cases first (P 10 % at 3.5 and 4 µm; C (0.6, 0.05) at
+    3, 3.5 and 4 µm). Don't re-run the 7 finished ones.
+  - **Code:** a subset mode, writing to a new JSONL and a new run folder
+    (`results/e1d/main_rest/`). Commit it, and don't edit `main_cases.jsonl`.
+    Before launch, `git diff 9fdff37..HEAD -- descatter scripts/e1d_misspec.py`
+    must show no change to the fit, the generators, the starts or λ; report it.
+  - **The cap** must end the run so that `Run.__exit__` writes `run.json`, not
+    by a kill. Stream every finished case as before.
+  - **Before starting:** amendment 7's `run.json` for the stopped run, a clean
+    tree, and `uptime`. If other users' load is heavy, report rather than start.
+    Rat-lung takes precedence.
+  - **While it runs:** no pull and no commit. Use `git fetch` and `git show`.
+  - **After:** merge the 27 cases into `results/e1d/cases.json` (or however many
+    finished), and write `profile.png` and `verdict.json` from them as request
+    05 says, with the criteria as written. State how many cases came from each
+    run. If a primary case is missing, say that arm is undecided.
+  - Reply as 13, including the edge, bound and interval flags as before.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

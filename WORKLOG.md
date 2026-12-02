@@ -2,6 +2,22 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): Chris: "Run all, 6.5 h"; E1d's remaining 20 cases approved
+
+- Chris chose all 20 remaining cases, with a 6.5 h total, after my summary of
+  reply 12. Recorded in EXPERIMENTS.md (E1d, second budget amendment) and request
+  05, amendment 8.
+- 4.08 h is spent, so the run has a 2.42 h hard cap. Two rounds at the slowest
+  measured case (1.128 h) is 2.26 h, so the margin is about 10 minutes. If the
+  machine is slower than last time the last, non-primary cases may be lost; the
+  5 primary cases go first for that reason.
+- The 25 % stop is replaced by the cap. That changes the stop rule of the
+  approved design, not its cases or criteria.
+- The result will come from two runs (7 + 20 cases) on different commits. The
+  request asks for an empty diff on the fit code between them.
+- Chris saw the 7 cases before approving the rest. The cases, seeds and criteria
+  are fixed, so that does not change the test, but it is recorded here.
+
 ## 2026-12-02 (mac): reply 12 checked (cbfa7a3); E1d main stopped at 7 of 27, N is FLAGGED
 
 Read reply 12, `main_cases.jsonl`, `edge_flags_partial.json` and the code.

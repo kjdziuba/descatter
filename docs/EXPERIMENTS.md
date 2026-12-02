@@ -1054,8 +1054,21 @@ The overall E1d verdict combines the three arms:
   case 1.13 h; projected total 5.22 h). 4.08 h of 5 h spent.
 - N: FLAGGED, at all three radii. P: not ROBUST, FLAGGED or SILENT undecided.
   C: no case yet. Details in WORKLOG 2026-12-02 (mac).
-- Remaining: 20 cases, 5 of them at primary levels. Waiting for Chris's budget
-  decision.
+- Remaining: 20 cases, 5 of them at primary levels.
+
+**Budget amendment 2026-12-02, second** (Chris: "Run all, 6.5 h", relayed by the
+mac).
+- Total wall time ≤ 6.5 h for tasks 1-4, still ≤ 14 workers. 4.08 h is spent,
+  so the remaining 20 cases have 2.42 h. Expected about 2.3 h.
+- Run the 20 cases that are left, with their registered seeds. The 7 finished
+  cases stand and are not re-run.
+- The 5 primary cases are dispatched first.
+- The 25 % re-projection stop is replaced by a hard cap at 2.42 h for this run.
+  The old check, placed inside the first round, discarded cases that were nearly
+  done. This changes when the run may stop, not what is run or how it is judged.
+- If the cap is hit, the finished cases stand. Verdicts are given only for arms
+  whose primary cases are all finished; the others are reported as undecided.
+- Nothing else changes: cases, λ grid, starts, controls and criteria.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
