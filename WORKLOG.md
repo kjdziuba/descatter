@@ -49,6 +49,60 @@ averaging, polydispersity, non-sphericity, noise. Any one could close it, and
 it decides whether there is a paper. Layered spheres remain approved and
 outstanding; the exact-Mie arm remains stopped.
 
+## 2026-12-02 (mac): E1d smoke checked (8d4d159, 5c38ec3); controls go ahead, main run waits on budget
+
+- **The stop was correct.**
+  - The slowest smoke case took 54 min. 15 control cases and 27 main cases
+    on 14 workers are 2 rounds each, so 1.8 h + 1.8 h.
+  - With the 0.9 h smoke, the total is about 4.5 h against the 3 h cap.
+  - Watford didn't cut anything and didn't merge the controls into the main
+    run, which would have dropped the gate.
+- **Controls: go now.**
+  - 0.9 h smoke + 1.8 h controls = 2.7 h, inside the approved budget.
+  - Controls may run before approval in any case.
+- **Main run: held for Chris.** It needs about 1.5 h more wall time than
+  approved. Options:
+  - raise the cap to 5 h with 14 workers;
+  - or allow up to 28 workers while the machine is otherwise idle (one
+    round, about 0.9 h), at the risk of contention if Haolin returns.
+- **Code check.**
+  - The λ grid is E1c's 25 points.
+  - The free-a refit starts from the best grid point and from secondary
+    minima with Δχ² < 10, as registered.
+  - The generators are guarded out of the fit (`assert_generators_not_in_fit`).
+- **Smoke results, preliminary** (a = 3.5 µm, primary levels, one case per
+  arm; not a verdict):
+
+  | arm | bias | δ | largest residual |
+  |---|---|---|---|
+  | N, NA 0.62 | −40.5 % | 7.4×10⁴ | 43σ |
+  | P, s 10 % | +33.7 % | 3.7×10⁴ | 23σ |
+  | C, q 0.6, Δn 0.05 | −1.4 % | 383 | 3.5σ |
+
+  - **N and P: the fits ran away.** Their best fits sit outside the
+    profiled λ range (λ = 0.60 and 1.34, against [0.67, 1.33]). The free-a
+    refit is bounded only by E1's radius bounds, as registered.
+    - So these bias values mean the model failed, not that it measured a
+      shift.
+    - All three cases have δ well above 50.3. On this evidence they would be
+      FLAGGED, not SILENT.
+  - **The mac's expectation was wrong for P, if this holds.** The mac
+    expected P to be robust. A 10 % size spread is far outside what one
+    sphere can mimic at this sensitivity.
+  - **C:** bias −1.4 %, δ 383 (3.5σ worst residual). That would be ROBUST,
+    since bias is under 10 %, even though the misfit is detectable.
+- **Reading note for the verdict** (it does not change the criteria).
+  - FLAGGED in simulation means the error shows up and a richer model could
+    fix it:
+    - NA is a known instrument constant, so it can go into the forward
+      model;
+    - polydispersity adds one parameter.
+  - It does not mean the radius is safe in real spectra. At tissue SNR,
+    every model of real data will show a misfit far above 50, so χ² alone
+    cannot single out a wrong radius.
+  - If E1d comes back FLAGGED, the next test should fit with NA built in and
+    the size spread free.
+
 ## 2026-12-01 (mac): reply 10 read: E1d HELD for another user's load; design notes answered
 
 - **Holding is right.** Request 05 says to report rather than start under
