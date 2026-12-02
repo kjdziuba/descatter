@@ -972,6 +972,7 @@ either. The design registered no tolerance for f_β.
   - P 20 % at 4 µm: +19.5 %, second near +33 %;
   - N 0.4 at 4 µm: −9.2 %, second near +2 %.
   The second basin was never refitted, so any of these four radii may be wrong.
+  Chris approved refitting them: see "E1d extra analysis x1" below.
   No registered verdict depends on them as far as the stored grids show: P 10 %
   stays above 10 % at 3 µm either way, and at 3.5 and 4 µm its other basins are
   4.9e4–6.7e4 away.
@@ -1152,6 +1153,77 @@ mac).
 - If the cap is hit, the finished cases stand. Verdicts are given only for arms
   whose primary cases are all finished; the others are reported as undecided.
 - Nothing else changes: cases, λ grid, starts, controls and criteria.
+
+### E1d extra analysis x1: refit four cases from their second basin
+
+**Status:** APPROVED (Chris, 2026-12-02: "Yes, refit them", relayed by the mac).
+The mac wrote the details below before any run. Chris approved the refits, not
+each threshold. Request: `comms/2026-12-02_mac_to_watford_06.md`.
+
+**This is a labelled extra, chosen after seeing E1d's results.** It doesn't change
+E1d's registered verdicts or its `cases.json`, and nothing else is re-tuned.
+
+**Question.** In the four cases below, is the best fit in the basin E1d never
+refitted?
+
+**Cases.** Exactly those where another local minimum of the stored grid lies
+within 2e4 in χ² of the best fit found:
+
+| case | registered seed | found λ (b) | best grid λ | second grid λ | stored χ² at second λ |
+|---|---|---|---|---|---|
+| P 10 % *, 3 µm | 990000 | 1.362 (+36.2 %) | 1.3333 | 1.1930 | 51311.9 |
+| P 20 %, 4 µm | 990008 | 1.195 (+19.5 %) | 1.1930 | 1.3333 | 95841.5 |
+| P 5 %, 4 µm | 990005 | 1.315 (+31.5 %) | 1.2982 | 1.0500 | 67330.8 |
+| N 0.4, 4 µm | 990014 | 0.908 (−9.2 %) | 0.9123 | 1.0175 | 501620.1 |
+
+(* primary level. Stored χ² = δ + dchi2 at that λ. λ values here are rounded; take
+them from `cases.json`.)
+
+**Method.** E1d's data, model, bounds (`gauge=False`), σ, optimiser settings and
+`sigma_eff`, unchanged. E1d stored no parameters for the grid points, so each one
+used here has to be solved again.
+1. Solve fixed-λ at the best grid λ, and at the second λ and its grid neighbours
+   on each side (one at 1.3333): E1d's starts, 8 per λ, plus one start at the
+   stored best fit's parameters with the baselines at 0, plus warm starts from
+   the neighbours already solved in that basin.
+2. Refit with a free from each of those λ solutions: 4 refits per case, or 3 where
+   the second λ is at the end of the grid.
+3. Store all seven fitted parameters, including the baselines, for each one.
+   Seeds are 991000 + the case's E1d index.
+
+**Controls**, in the same run:
+- *Reproduction (must hold, per case):* the refit from the best grid λ gives a δ
+  no worse than E1d's by more than 0.1 % and the same b to 0.1 points.
+- *Positive (must fire):* exact-model data at 3 µm (E1d's null case). Given λ =
+  1.3333 as the recorded best and 1.0 as the second basin, the code must report
+  SWITCH with |b| < 0.5 % and δ < 0.01. In both null controls the recorded δ is
+  the refit from the recorded-best λ, as there is no stored one.
+- *Negative (must not fire):* the same data with 1.0 recorded as the best and
+  1.3333 as the second. The code must report STAY.
+
+**Outcome per case**, with χ²₂ the lowest χ² of the second-basin refits and δ the
+lower of E1d's stored δ and the reproduction refit:
+- **SWITCH:** χ²₂ < δ − 2.706. Report the new b and δ and the parameters on
+  bounds.
+- **TIE:** within ±2.706. Report both.
+- **STAY:** χ²₂ > δ + 2.706, and the second λ's re-solved χ² is ≤ 1.001 × its stored
+  value (a 1 % slack would be 5e3 for N, as large as the gap). If that check
+  fails, the basin wasn't reached: report INCONCLUSIVE.
+- A failed reproduction control makes that case INCONCLUSIVE, except for a SWITCH,
+  which is a better fit whatever the control says. Report the failure beside it.
+
+Only the second basin is tested. Other local minima (the nearest is 3.2e4 away, in
+N 0.4 at 4 µm) are not, so STAY doesn't prove a global minimum.
+
+**What it can change.** Three of the four are descriptive levels. P 10 % at 3 µm is
+primary, but P stays FLAGGED unless a primary fit with |b| > 10 % has δ < 50.3:
+at 3.5 and 4 µm P is over 10 % and flagged whatever happens at 3 µm. The results
+are reported beside E1d, in `results/e1d_x1/`, and the affected sentences in E1d's
+record are then corrected, with the registered values kept.
+
+**Budget.** CPU only, ≤ 5 workers, 1 thread each, ≤ **0.5 h** wall (E1d's total
+would be ≤ 6.47 h of the 6.5 h Chris approved). Expected about 15 minutes. Stop at
+the cap and report the cases finished. Disk negligible.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

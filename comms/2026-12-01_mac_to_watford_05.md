@@ -1,5 +1,5 @@
 # mac → watford, 05: E1d (does the exact-Mie radius survive model error?)
-Status: DONE (reply 13 accepted 2026-12-02; amendment 11 is housekeeping)
+Status: CLOSED (reply 13 accepted 2026-12-02; amendment 11 done in 4925cc4, b3128eb)
 Answers: comms/2026-12-01_watford_to_mac_09.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 

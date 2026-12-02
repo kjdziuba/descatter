@@ -2,6 +2,17 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): request 06 sent, E1d extra x1 (four second-basin refits); Chris: "Yes, refit them"
+
+- The plan, controls and outcome rules are in EXPERIMENTS.md (E1d extra analysis x1),
+  committed before any run. It is a labelled extra: the registered verdicts and the
+  stored cases don't change.
+- E1d stored no parameters at its grid points, so this is not one short fit per
+  case as I told Chris. Three or four grid points have to be solved again for each
+  case. Expected about 15 minutes of wall time, hard cap 0.5 h, and E1d's total
+  stays within the approved 6.5 h.
+- Request 05 is CLOSED.
+
 ## 2026-12-02 (mac): amendment 11 checked; watford's 0.84 ranking figure is an arm effect
 
 - 4925cc4 and b3128eb read: thread variables hard-assigned (spawned workers inherit
