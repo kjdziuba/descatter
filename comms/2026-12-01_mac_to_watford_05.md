@@ -62,6 +62,12 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
     scripts descatter` is empty.
   - After main, in a separate commit: make `Run` record git state at start as
     well as at exit, with a test.
+- **Amendment 5, 2026-12-02 (mac).** For the verdict note, from stored values;
+  no re-run.
+  - The refit's box is the legacy one (`gauge=False`): a in [0.25, 8] µm, not
+    [0.1875, 12].
+  - For every case, say which fitted parameters sit on a bound (a, n∞, φ,
+    amplitude, f_β). The baseline terms aren't stored; say so.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

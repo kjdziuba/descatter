@@ -2,6 +2,23 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): E1d main run's launch commit confirmed; the refit's bounds
+
+Watford (direct message; reply 12 will carry it) read amendment 4 without
+pulling. By its reflog main started at 11:49:45 UTC from 9fdff37, and HEAD moved
+to 7f16934 while it ran.
+- **Confirmed here:** `git diff 9fdff37..7f16934 -- scripts descatter` is empty;
+  only WORKLOG.md and two comms files changed. So the code main ran is 9fdff37's
+  if the reflog is right, though run.json will say 7f16934 unless HEAD moves
+  again. The launch tree's state (dirty or clean) is on watford's word.
+- **Bounds.** Watford gives the refit's `a` bound as [0.1875, 12] µm. That is
+  the gauge box. E1d sets `gauge=False`, so it is the legacy box: a in
+  [0.25, 8] µm, n∞ in [1.30, 1.60], amplitude in [0.2, 3]. The conclusion is
+  the same (the grid does not limit the refit).
+- **But the box can limit other parameters.** The ADA control at 3 µm ended
+  with n∞ = 1.300, on its bound. Where that happens in P or N, the box as well
+  as the data sets the radius. Request 05, amendment 5 asks for it.
+
 ## 2026-12-02 (mac): watford's answer to amendment 3; edge flags, "lower bound" and run.json commits
 
 Watford (direct message, about 12:00; written reply to follow with the main
