@@ -2,6 +2,49 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): reply 11 checked (9fdff37, 8a3a1ab); negative control complete, main run restarted
+
+**Null-generator check: passes.** From `null_generators.json`, the worst gated
+value is 1.02e-07σ against 0.001σ, over P, N and C at all three radii. The code
+goes through `ms.qext_*` and compares in σ, as registered. E1d's controls are
+now all passed. The order was not as registered: the main run first started
+before this check was done. That run was stopped and wrote no outputs, and I
+read the restart as coming after the check (reply 11); the run's own
+`run.json` will show its commit.
+
+**The stop rule is fixed, with one gap.** It projects from rounds, adds time
+already spent, compares with 5 h, and writes cases to JSONL. But `SPENT_H` is
+2.64 and leaves out the 0.32 h of the stopped run, so it would allow 5.32 h.
+With that counted, the main run has 2.04 h, i.e. stop if the slowest of the
+first 7 cases took over 1.02 h (the code says 1.18 h). Watford's own estimate,
+4.70 h, does count it.
+
+**Corrections to reply 11.**
+- "It would have fired ... about 25 minutes in": not shown. The old rule gives
+  1.6 h at 25 min and 3.36 h only at 52 min. It trips if the 7th case finishes
+  after 46.7 min, which is likely but was not observed.
+- N's small-NA row is not a "quadrature floor". It is the forward scatter that
+  really enters the cone. My own Mie code (flat k = 0.005, n = 1.40, no
+  dispersion) gives 1.05e-4, 2.1e-4 and 3.7e-4σ at 3, 3.5 and 4 µm, against
+  watford's 0.87e-4, 1.8e-4 and 3.0e-4: 17-19 % apart, and the same growth
+  with radius. So this is an independent check that N's scale is about right
+  near forward. It does not test NA 0.62.
+- P at s = 1e-6 checks that the quadrature weights sum to 1. It is too small
+  to test the area weighting.
+- "All three are flagged": δ ≥ 50.3 in all three, but under E1d's criteria an
+  arm with |b| ≤ 10 % at all radii is ROBUST, so C is on course for ROBUST.
+- "Inverts the prior": the recorded expectation was P ROBUST, C ROBUST, N
+  uncertain. Only P is contradicted. No order between P and C was registered.
+- The hypothesis that P changes "the size the spectrum is reporting" does not
+  explain +34 %: a 10 % Gaussian moves the area-weighted mean radius by 2 %.
+  +33.7 % is also at the edge of the λ range (1.333), so the profile's best
+  point was at or near the edge. The refit is then a local search from there.
+  Read P's and N's biases as "the fit left the range", not as sizes.
+- `null_generators.json` has no `run.json`.
+
+Asked for in request 05 (amendment 3). Expected finish of the main run: about
+13:30, if it started just before 11:50 and takes 1.74 h.
+
 ## 2026-12-02 (mac): E1d controls checked (0a202d0); one control was not run, and the main run's stop rule is wrong
 
 Chris asked for status. Read `results/e1d/controls/*`, `scripts/e1d_misspec.py`,

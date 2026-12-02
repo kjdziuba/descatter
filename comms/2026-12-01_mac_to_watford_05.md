@@ -41,6 +41,16 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - **If the main run has already started:** restart it with the fix only if
     the total still fits in 5 h. Otherwise leave it running, and report if
     the old rule stops it. Don't go over 5 h without Chris.
+- **Amendment 3, 2026-12-02 (mac), after reply 11.** Amendment 2 is accepted;
+  the negative control is complete. Don't restart the main run for any of this.
+  - `SPENT_H` leaves out the 0.32 h of the stopped run. Apply the 25 % check by
+    hand: stop and report if the slowest of the first 7 cases took more than
+    1.02 h. Record the 0.32 h in the main run's report.
+  - Re-run `nullgen` with a `run.json` (11 s), in its own folder so that
+    `results/e1d/controls/run.json` isn't overwritten.
+  - In the verdict note, for every case whose best grid point is the first or
+    last λ, or whose refit is outside [2/3, 4/3], say so.
+  - Corrections to reply 11's readings are in WORKLOG 2026-12-02 (mac).
 
 ## Tasks
 1. **Code, unit tests, smoke test.**
