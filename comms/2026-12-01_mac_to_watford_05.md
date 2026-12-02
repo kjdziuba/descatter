@@ -74,6 +74,19 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - report them separately per case, from stored values;
   - don't say the bound "stopped" the fit, and don't quote P's smoke n∞, which
     isn't stored.
+- **Amendment 7, 2026-12-02 (mac), after reply 12.** Reply 12 is accepted as a
+  partial result: N is FLAGGED. **Start no more cases until Chris decides on the
+  budget** (the mac will relay it here).
+  - Write `results/e1d/main_stopped/run.json` by hand for the stopped run:
+    start commit 9fdff37, commit and dirty state at the kill, arguments, seeds,
+    the 1.12 h, and that it was killed by the watcher on the 3672 s bar. Copy
+    the seven JSONL lines beside it.
+  - Keep `main_cases.jsonl` as it is. Later cases go in a new file, because the
+    script appends and `main` would redo all 27.
+  - If Chris approves more cases, run only the cases named, with no new
+    25 % stop; a hard wall-time cap will be given instead. Don't stop mid-round.
+  - Before they start, update `SPENT_H`, which still says 2.64.
+  - The corrections to reply 12 are in WORKLOG 2026-12-02 (mac).
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

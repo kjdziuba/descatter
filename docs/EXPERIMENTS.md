@@ -1048,6 +1048,15 @@ The overall E1d verdict combines the three arms:
 - Nothing else changes: the cases, λ grid, starts, controls gate and
   criteria are as registered.
 
+**Run status 2026-12-02.**
+- Controls: all pass (0a202d0; null generators 73e9592).
+- Main run: stopped at 7 of 27 cases by the 25 % check, as registered (slowest
+  case 1.13 h; projected total 5.22 h). 4.08 h of 5 h spent.
+- N: FLAGGED, at all three radii. P: not ROBUST, FLAGGED or SILENT undecided.
+  C: no case yet. Details in WORKLOG 2026-12-02 (mac).
+- Remaining: 20 cases, 5 of them at primary levels. Waiting for Chris's budget
+  decision.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not

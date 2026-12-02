@@ -2,6 +2,83 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): reply 12 checked (cbfa7a3); E1d main stopped at 7 of 27, N is FLAGGED
+
+Read reply 12, `main_cases.jsonl`, `edge_flags_partial.json` and the code.
+Recomputed the tables below from the JSONL.
+
+**The stop was correct.** The slowest of the first 7 cases took 4058.7 s (1.13 h)
+against the 1.02 h bar, so the total projected to 5.22 h. 4.08 h is spent
+(0.90 + 1.74 + 0.32 + 1.12); 0.92 h is left. The machine ran slower than the
+controls round, with Haolin on 21 cores.
+
+**My rule cost about half a round.** With 14 cases at once, the 7th finishes
+when the other 7 are nearly done, so stopping there threw those away. The check
+should come at the end of a round. I registered the 25 % point, and the hand
+bar in amendment 3 was also mine.
+
+**What the seven cases show.**
+
+| arm, level | a / µm | b | λ of refit | best grid λ | δ | n∞ | amplitude | f_β |
+|---|---|---|---|---|---|---|---|---|
+| N 0.62* | 3.0 | −14.7 % | 0.853 | 0.842 | 2.4e5 | 1.300 | 3.00 | 0.000 |
+| N 0.62* | 3.5 | −40.5 % | 0.595 | 2/3 | 7.4e4 | 1.300 | 3.00 | 0.000 |
+| N 0.62* | 4.0 | −58.5 % | 0.415 | 2/3 | 4.6e4 | 1.300 | 3.00 | 0.052 |
+| N 0.40 | 3.0 | −6.9 % | 0.931 | 0.947 | 9.2e4 | 1.345 | 3.00 | 0.119 |
+| N 0.40 | 3.5 | −39.4 % | 0.606 | 2/3 | 1.1e5 | 1.571 | 3.00 | 0.043 |
+| P 5 % | 3.0 | +1.2 % | 1.012 | 1.018 | 1.9e4 | 1.397 | 1.02 | 0.082 |
+| P 10 %* | 3.0 | +36.2 % | 1.362 | 4/3 | 4.4e4 | 1.300 | 0.72 | 0.076 |
+
+(* primary level.)
+
+- **N is FLAGGED** under E1d's criteria: |b| > 10 % at all three radii, and δ is
+  far above 50.3 at all three. N 3.5 at 0.62 reproduces the smoke run with
+  different random starts (−40.4871 % against −40.4872 %).
+- **P cannot be ROBUST,** because b = +36.2 % at 3 µm at its primary level. It
+  is FLAGGED if 3.5 and 4 µm also have δ ≥ 50.3 wherever |b| > 10 %; otherwise
+  SILENT. Reply 12 calls P undecided, which is right for FLAGGED vs SILENT.
+- **C has no main-run case.** The smoke case (−1.4 % at 3.5 µm, δ 383) is not a
+  main-run case.
+- **The overall verdict can no longer be "survives".** What is left to decide is
+  "mixed" or "fails silently".
+
+**How to read N.**
+- Three of the five N cases put the best grid point at the low end and the
+  refit outside the range. The refit at 4 µm improved χ² by 1.2e5 over its best
+  grid point. The sizes are unknown, so "grows monotonically with radius" (reply
+  12) should not be read as a trend in size.
+- Amplitude sits on 3.0 in all five N cases and none of the two P cases. The
+  truth is 1. "5 of 7" in reply 12 hides that it is specific to N.
+- f_β goes to 0 in two N cases (true 0.1), so model error in the scatter reaches
+  the chemistry. f_β was fitted 0.04–0.12 in the other five.
+- δ is the best value found, so it is an upper limit on the true minimum. A drop
+  from 4.5e4 to below 50 is not excluded by the data, but it is not plausible.
+- FLAGGED does not mean safe on real data: at tissue SNR the misfit warning
+  will fire on most real spectra anyway.
+
+**Corrections to reply 12.**
+- It repeats the "lower bound" reading in its corrections section, then
+  withdraws it in the amendment 4 section. Only the withdrawal counts.
+- "N at a = 4: best grid point at the low end (ridge 1.60) with n∞ on 1.30"
+  compares the grid point with the refit's n∞, at λ = 0.415, where the ridge
+  would need 1.96. n∞ along the grid is not stored in E1d. N is still off the
+  ridge, by more than that sentence says. The same mix of grid point and refit
+  is in the 2 × 2 table, so read it as a rough guide.
+- `e1d_edge_flags.py`'s header still gives the refit box as [0.1875, 12] in one
+  line. The code uses the legacy box.
+
+**Missing: the stopped run has no `run.json`.** The watcher killed it, so `Run`
+never wrote one. The launch commit (9fdff37) and arguments are in the note only.
+Asked for in request 05, amendment 7.
+
+**Checked and fine:** git at start and end in `Run`, with tests (including a
+negative control; I read them, they were run on watford); nullgen's own folder
+and run.json, at 73e9592, clean; the bound counts; the legacy box in the flag
+code.
+
+**Remaining:** 20 cases, 5 of them primary (P 10 % at 3.5 and 4 µm; C at 3, 3.5,
+4 µm). Options are in the message to Chris; nothing starts until Chris decides.
+
 ## 2026-12-02 (mac): are "grid edge" and "n∞ on its bound" the same event? Not in the stored results
 
 Watford (direct message) points out that λ = 2/3 and 4/3 are where the ADA ridge
