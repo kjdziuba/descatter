@@ -1,0 +1,144 @@
+{
+  "exp": "e1d",
+  "run_id": "smoke",
+  "git": {
+    "commit": "8d4d1598286857475b1aeb4004fdaac8640c213e",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "config": {
+    "lambdas": [
+      0.6666666667,
+      0.701754386,
+      0.7368421053,
+      0.7719298246,
+      0.8070175439,
+      0.8421052632,
+      0.8771929825,
+      0.9,
+      0.9122807018,
+      0.9473684211,
+      0.95,
+      0.9824561404,
+      1.0,
+      1.0175438596,
+      1.05,
+      1.0526315789,
+      1.0877192982,
+      1.1,
+      1.1228070175,
+      1.1578947368,
+      1.1929824561,
+      1.2280701754,
+      1.2631578947,
+      1.298245614,
+      1.3333333333
+    ],
+    "n_starts": 8,
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "delta_crit": 50.3,
+    "arms": {
+      "P": [
+        {
+          "s": 0.1
+        },
+        {
+          "s": 0.05
+        },
+        {
+          "s": 0.2
+        }
+      ],
+      "N": [
+        {
+          "na": 0.62
+        },
+        {
+          "na": 0.4
+        }
+      ],
+      "C": [
+        {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        {
+          "q": 0.4,
+          "dn": 0.05
+        },
+        {
+          "q": 0.8,
+          "dn": 0.05
+        },
+        {
+          "q": 0.6,
+          "dn": 0.1
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 3.5,
+        "seed": 950000
+      },
+      {
+        "arm": "N",
+        "level": {
+          "na": 0.62
+        },
+        "a_um": 3.5,
+        "seed": 950001
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 950002
+      }
+    ],
+    "coated_sphere_code": "scattnlay 2.4 (m = n + ik)",
+    "generators_are_data_only": true
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 3242.339,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_s": 3241.2
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1d_misspec.py",
+    "smoke"
+  ]
+}

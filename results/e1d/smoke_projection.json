@@ -1,0 +1,44 @@
+{
+  "wall_s_slowest_case": 3242.3529134509154,
+  "per_arm": [
+    {
+      "arm": "N",
+      "bias": -0.4048719357061251,
+      "delta": 74322.197661174,
+      "delta_ge_crit": true,
+      "max_residual_sigma": 43.30316015093731
+    },
+    {
+      "arm": "C",
+      "bias": -0.014245646695524306,
+      "delta": 382.53179585907725,
+      "delta_ge_crit": true,
+      "max_residual_sigma": 3.458385330895892
+    },
+    {
+      "arm": "P",
+      "bias": 0.33708358437070096,
+      "delta": 36967.832533914516,
+      "delta_ge_crit": true,
+      "max_residual_sigma": 22.65961194429903
+    }
+  ],
+  "projected_h": {
+    "controls": 1.8013071741393973,
+    "main": 1.8013071741393973
+  },
+  "budget_h": 3.0,
+  "budget_verdict": {
+    "controls_h": 1.8,
+    "main_h": 1.8,
+    "controls_plus_main_h": 3.6,
+    "smoke_already_spent_h": 0.9,
+    "budget_h": 3.0,
+    "OVER_BUDGET": true,
+    "rule": "request 05: 'Re-project after the smoke test, and stop and report if the projection is over' and 'Don't cut lambda points, starts or cases to fit the budget; that is a design change for Chris.'",
+    "action": "STOPPED. Controls and main not started."
+  },
+  "why_each_run_is_2_rounds": "15 control cases and 27 main cases on 14 workers are both 2 rounds, so each costs 2x the slowest single case (54 min) regardless of the leftover. 42 cases run TOGETHER would be 3 rounds = 2.7 h and would fit -- but the controls gate the main run, so they cannot be merged without dropping the gate.",
+  "projection_may_be_pessimistic": "Built from the slowest of three smoke cases, all at a = 3.5 um and all at primary levels. The control cases include null_mie data, which the model fits exactly and which may converge faster. I have not assumed that.",
+  "smoke_findings_preliminary": "At the primary levels and a = 3.5 um only: N biases the radius by -40.5 %, P by +33.7 %, C by -1.4 %. All three have delta >> 50.3, so all three are FLAGGED rather than silent. One radius, one level per arm -- not a verdict."
+}
