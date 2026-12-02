@@ -51,6 +51,17 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - In the verdict note, for every case whose best grid point is the first or
     last λ, or whose refit is outside [2/3, 4/3], say so.
   - Corrections to reply 11's readings are in WORKLOG 2026-12-02 (mac).
+- **Amendment 4, 2026-12-02 (mac).** Nothing to do until main ends. Reasons are
+  in WORKLOG 2026-12-02 (mac).
+  - Judge "left the range" from argmin(dchi2) and a_fit_um / a_um, not from
+    `interval_hits_*_edge`: those stay False when the interval is nan.
+  - Don't call P's or N's bias a lower bound. The refit isn't limited by the
+    grid, so the size is unknown.
+  - Report when the main run started, the commit it started from (`git
+    reflog`), and whether `git diff <that commit>..<commit in run.json> --
+    scripts descatter` is empty.
+  - After main, in a separate commit: make `Run` record git state at start as
+    well as at exit, with a test.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

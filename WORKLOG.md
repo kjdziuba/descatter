@@ -2,6 +2,40 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): watford's answer to amendment 3; edge flags, "lower bound" and run.json commits
+
+Watford (direct message, about 12:00; written reply to follow with the main
+run) accepts the corrections, has an external watcher on the 3672 s bar, and
+waits with `nullgen` and the edge flags until main ends. The bar is right:
+5 − 2.96 = 2.04 h over two rounds. Three points, checked in the code.
+
+**1. The stored edge flags do not catch a fit that left the range.**
+`interval_hits_*_edge` needs a grid point within Δχ² 2.706 of the refit. If the
+refit is off the grid, no point qualifies, the interval is nan and both flags
+are False. The ADA control shows it: at 3 µm the refit is at λ = 1.424 and the
+flags are False. Use argmin(dchi2) and a_fit_um / a_um, which are stored.
+
+**2. "Lower bound" does not follow.** The grid does not bound the refit: `a` is
+free in [0.25, 8] µm there. The refit is one local search from the best grid
+point. The ADA control's curves have 3 to 5 local minima on the grid, and at
+4 µm its best grid point is the last λ while the refit is back inside (1.3304).
+So a better fit outside the range could be at a larger or smaller radius. The
+size of the bias is unknown, not bounded. By the same argument δ is an upper
+limit on the true minimum, which matters only if it falls near 50.3.
+
+**3. `Run` records git at exit, not at start.** So a run.json names HEAD when
+the run ended, and files added meanwhile count as dirty.
+- The main run will be dirty anyway: `main_cases.jsonl` is written inside the
+  repo and is not ignored.
+- Watford pulled 6821973 while main ran, so main's run.json will name a later
+  commit than the code it ran. Nothing under `scripts/` or `descatter/` has
+  changed since 9fdff37, so `git diff 9fdff37..<recorded commit> -- scripts
+  descatter` should be empty; check it.
+- All earlier run.json files have the same property. I have not re-checked
+  them; where no pull happened during a run the commit is right.
+
+Asked for in request 05 (amendment 4), all after main ends.
+
 ## 2026-12-02 (mac): reply 11 checked (9fdff37, 8a3a1ab); negative control complete, main run restarted
 
 **Null-generator check: passes.** From `null_generators.json`, the worst gated
