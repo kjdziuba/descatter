@@ -210,10 +210,21 @@ def _nullgen() -> None:
 
     from descatter import misspec as ms
     from descatter import physics as ph
+    from descatter.provenance import Run
 
     nu = ph.wavenumber_grid()
     nun = nu.numpy()
     rows, gate_ok = [], True
+    run_ctx = Run("e1d", "nullgen", config={
+        "purpose": "the null-generator half of E1d's negative control "
+                   "(mac, request 05 amendment 2); amendment 3 asked for a run.json",
+        "criterion_sigma": 0.001,
+        "radii_um": RADII, "f_beta_true": F_BETA_TRUE,
+        "n_inf_true": N_INF_TRUE, "phi_true": PHI_TRUE,
+        "gated_settings": {"P": "s=0", "N": "na=0", "C": "dn=0"},
+        "reported_not_gated": {"P": "s=1e-6", "N": "na=1e-4", "C": "dn=1e-8"},
+        "runs_fits": False})
+    run_ctx.__enter__()
     for a in RADII:
         n, k = _truth_nk(nu)
         sigma = ph.sigma_for_radius(a)
@@ -245,13 +256,22 @@ def _nullgen() -> None:
            "note": "small non-zero settings are reported as found, not gated: the exact "
                    "zeros return early, so they alone would not exercise the real code",
            "NULL_GATE_PASSES": bool(gate_ok), "rows": rows}
-    (OUT / "controls").mkdir(parents=True, exist_ok=True)
-    (OUT / "controls" / "null_generators.json").write_text(json.dumps(rep, indent=2) + "\n")
+    # its own folder, so results/e1d/controls/run.json is not overwritten
+    # (mac, amendment 3)
+    out = OUT / "nullgen"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "null_generators.json").write_text(json.dumps(rep, indent=2) + "\n")
     print(f"{'arm':>4} {'setting':>14} {'a/um':>5} {'max|diff| / sigma':>18}  gate")
     for r in rows:
         print(f"{r['arm']:>4} {r['setting']:>14} {r['a_um']:5.2f} "
               f"{r['max_abs_diff_in_sigma']:18.3e}  "
               f"{'PASS' if r['passes'] else 'FAIL' if r['gates'] else '(reported)'}")
+    run_ctx.notes["NULL_GATE_PASSES"] = bool(gate_ok)
+    run_ctx.notes["worst_gated_sigma"] = max(
+        (r["max_abs_diff_in_sigma"] for r in rows if r["gates"]), default=None)
+    run_ctx.notes["worst_reported_sigma"] = max(
+        (r["max_abs_diff_in_sigma"] for r in rows if not r["gates"]), default=None)
+    run_ctx.__exit__(None, None, None)
     print(f"\nNULL GATE PASSES: {gate_ok}")
 
 

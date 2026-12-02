@@ -1,0 +1,70 @@
+{
+  "exp": "e1d",
+  "run_id": "nullgen",
+  "git": {
+    "commit": "1e646df434a60fbcd1083c4274ac6bebc829e750",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "D  results/e1d/controls/null_generators.json",
+      " M scripts/e1d_misspec.py",
+      "?? results/e1d/main_cases.jsonl",
+      "?? results/e1d/nullgen/"
+    ]
+  },
+  "config": {
+    "purpose": "the null-generator half of E1d's negative control (mac, request 05 amendment 2); amendment 3 asked for a run.json",
+    "criterion_sigma": 0.001,
+    "radii_um": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "f_beta_true": 0.1,
+    "n_inf_true": 1.4,
+    "phi_true": 0.2,
+    "gated_settings": {
+      "P": "s=0",
+      "N": "na=0",
+      "C": "dn=0"
+    },
+    "reported_not_gated": {
+      "P": "s=1e-6",
+      "N": "na=1e-4",
+      "C": "dn=1e-8"
+    },
+    "runs_fits": false
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "16",
+    "OPENBLAS_NUM_THREADS": "16",
+    "MKL_NUM_THREADS": "16"
+  },
+  "wall_time_s": 10.29,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "NULL_GATE_PASSES": true,
+    "worst_gated_sigma": 1.0176499040961308e-07,
+    "worst_reported_sigma": 0.0003005381035468203
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1d_misspec.py",
+    "nullgen"
+  ]
+}
