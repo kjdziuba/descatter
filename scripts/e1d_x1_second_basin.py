@@ -385,9 +385,18 @@ def _run() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     stream = OUT / "cases.jsonl"
     t0 = time.perf_counter()
+    # The 0.5 h cap covers the smoke too (request 06, Budget), so the run gets
+    # what the smoke left, not a fresh 0.5 h.
+    smoke_h = 0.0
+    smoke_file = OUT / "smoke.json"
+    if smoke_file.exists():
+        smoke_h = json.loads(smoke_file.read_text())["wall_s"] / 3600.0
+    remaining_h = BUDGET_H - smoke_h
+    print(f"budget {BUDGET_H} h, smoke used {smoke_h:.3f} h, "
+          f"this run gets {remaining_h:.3f} h", flush=True)
     # the cap acts inside a case, between lambda solves and before each refit,
     # so the pool always ends normally and Run.__exit__ writes run.json
-    deadline = t0 + BUDGET_H * 3600
+    deadline = t0 + remaining_h * 3600
     jobs = [{**j, "deadline": deadline} for j in jobs]
 
     with Run("e1d_x1", "second_basin", config={
@@ -400,7 +409,9 @@ def _run() -> None:
             "tie_window": TIE, "repro_slack": REPRO_SLACK,
             "reproduction_tolerances": {"delta_relative": REPRO_DELTA_FRAC,
                                         "bias_points": REPRO_B_POINTS},
-            "budget_h": BUDGET_H, "workers": N_WORKERS,
+            "budget_h": BUDGET_H, "smoke_h": smoke_h,
+            "budget_remaining_for_this_run_h": remaining_h,
+            "workers": N_WORKERS,
             "threads_per_worker": 1,
             "fit_setup": "copied from scripts/e1d_misspec.py::_fit_case, "
                          "gauge=False, exact Mie, 8 starts, L-BFGS-B",
@@ -445,6 +456,8 @@ def _run() -> None:
                        "timed_out": c["timed_out"]}
                       for c in sorted(cases, key=lambda c: CASE_SEEDS.index(c["e1d_seed"]))],
             "wall_h": round((time.perf_counter() - t0) / 3600, 4),
+            "smoke_h": round(smoke_h, 4),
+            "budget_h": BUDGET_H,
             "note": "a labelled extra. E1d's cases.json and verdict.json are "
                     "unchanged; nothing under results/e1d/ was written.",
         }
@@ -452,6 +465,9 @@ def _run() -> None:
         run.notes["CONTROLS_PASS"] = result["CONTROLS_PASS"]
         run.notes["outcomes"] = {c["label"]: c["outcome"] for c in result["cases"]}
         run.notes["wall_h"] = result["wall_h"]
+        run.notes["smoke_h"] = smoke_h
+        run.notes["total_x1_h"] = round(smoke_h + result["wall_h"], 4)
+        run.notes["within_budget"] = bool(smoke_h + result["wall_h"] <= BUDGET_H)
 
     print(f"\ncontrols: positive {'PASS' if pos_ok else 'FAIL'}, "
           f"negative {'PASS' if neg_ok else 'FAIL'}")

@@ -1,0 +1,8 @@
+{
+  "wall_s": 275.52129195816815,
+  "lambda_solves": 2,
+  "per_lambda_s": 137.76064597908407,
+  "projected_h": 0.30613476884240903,
+  "budget_h": 0.5,
+  "within_budget": true
+}
