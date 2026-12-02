@@ -127,6 +127,15 @@ class Run:
                 self._git_start is not None
                 and (self._git_start.get("commit") != git_end.get("commit")
                      or self._git_start.get("dirty") != git_end.get("dirty"))),
+            # Narrower: HEAD itself moved. git_moved_during_run also fires when
+            # only the tree's dirtiness changed, which a run does to itself
+            # merely by writing its own untracked outputs -- true of E1d's
+            # main_rest run, whose commit never moved. The run's own directory
+            # is deliberately NOT excluded from the file lists: doing so would
+            # hide a real edit made there (mac, amendment 11).
+            "commit_changed_during_run": bool(
+                self._git_start is not None
+                and self._git_start.get("commit") != git_end.get("commit")),
             "config": self.config,
             "data_files": self.data_files,
             "seeds": self.seeds,

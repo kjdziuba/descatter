@@ -68,3 +68,45 @@ def test_real_run_records_both_keys(tmp_path):
     assert set(d) >= {"git", "git_at_start", "git_moved_during_run"}
     assert d["git_at_start"]["commit"] == d["git"]["commit"]
     assert d["git_moved_during_run"] is False
+
+
+def test_commit_changed_is_narrower_than_moved(tmp_path, monkeypatch):
+    """A run that only dirties the tree moved, but its commit did not.
+
+    This is E1d's main_rest case: the run wrote its own untracked outputs, so
+    the tree went dirty while HEAD never moved (mac, amendment 11).
+    """
+    seq = iter([{"commit": "a19c2f7", "dirty": False},
+                {"commit": "a19c2f7", "dirty": True}])
+    monkeypatch.setattr(pv, "git_state", lambda: next(seq))
+    with pv.Run("testexp", "own_outputs", results_root=tmp_path):
+        pass
+
+    d = json.loads((tmp_path / "testexp" / "own_outputs" / "run.json").read_text())
+    assert d["git_moved_during_run"] is True, "the tree did change"
+    assert d["commit_changed_during_run"] is False, "but HEAD did not"
+
+
+def test_commit_changed_fires_when_head_moves(tmp_path, monkeypatch):
+    """The E1d main case: HEAD moved mid-run, so both flags fire."""
+    seq = iter([{"commit": "9fdff37", "dirty": False},
+                {"commit": "7f16934", "dirty": False}])
+    monkeypatch.setattr(pv, "git_state", lambda: next(seq))
+    with pv.Run("testexp", "head_moved", results_root=tmp_path):
+        pass
+
+    d = json.loads((tmp_path / "testexp" / "head_moved" / "run.json").read_text())
+    assert d["git_moved_during_run"] is True
+    assert d["commit_changed_during_run"] is True
+
+
+def test_neither_fires_when_the_repo_held_still(tmp_path, monkeypatch):
+    """Negative control: both flags quiet when nothing changed."""
+    monkeypatch.setattr(pv, "git_state",
+                        lambda: {"commit": "abc1234", "dirty": False})
+    with pv.Run("testexp", "quiet", results_root=tmp_path):
+        pass
+
+    d = json.loads((tmp_path / "testexp" / "quiet" / "run.json").read_text())
+    assert d["git_moved_during_run"] is False
+    assert d["commit_changed_during_run"] is False
