@@ -1,0 +1,321 @@
+{
+  "exp": "e1d",
+  "run_id": "main_rest",
+  "git": {
+    "commit": "a19c2f70571811781f82fe4639a3f48c4324cf90",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1d/main_rest_cases.jsonl"
+    ]
+  },
+  "git_at_start": {
+    "commit": "a19c2f70571811781f82fe4639a3f48c4324cf90",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "config": {
+    "purpose": "the 20 cases the stopped main run did not reach (mac, request 05 amendment 8); Chris approved 6.5 h in total",
+    "cap_hours": 2.42,
+    "already_spent_h": 4.08,
+    "workers": 14,
+    "no_25pc_stop": true,
+    "primary_dispatched_first": [
+      990001,
+      990002,
+      990015,
+      990016,
+      990017
+    ],
+    "cases_already_finished": 7,
+    "jobs": [
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 3.5,
+        "seed": 990001
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 4.0,
+        "seed": 990002
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 3.0,
+        "seed": 990015
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 990016
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 4.0,
+        "seed": 990017
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 990004
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.05
+        },
+        "a_um": 4.0,
+        "seed": 990005
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.2
+        },
+        "a_um": 3.0,
+        "seed": 990006
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.2
+        },
+        "a_um": 3.5,
+        "seed": 990007
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.2
+        },
+        "a_um": 4.0,
+        "seed": 990008
+      },
+      {
+        "arm": "N",
+        "level": {
+          "na": 0.4
+        },
+        "a_um": 4.0,
+        "seed": 990014
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.4,
+          "dn": 0.05
+        },
+        "a_um": 3.0,
+        "seed": 990018
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.4,
+          "dn": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 990019
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.4,
+          "dn": 0.05
+        },
+        "a_um": 4.0,
+        "seed": 990020
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.8,
+          "dn": 0.05
+        },
+        "a_um": 3.0,
+        "seed": 990021
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.8,
+          "dn": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 990022
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.8,
+          "dn": 0.05
+        },
+        "a_um": 4.0,
+        "seed": 990023
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.1
+        },
+        "a_um": 3.0,
+        "seed": 990024
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.1
+        },
+        "a_um": 3.5,
+        "seed": 990025
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.1
+        },
+        "a_um": 4.0,
+        "seed": 990026
+      }
+    ],
+    "lambdas": [
+      0.6666666667,
+      0.701754386,
+      0.7368421053,
+      0.7719298246,
+      0.8070175439,
+      0.8421052632,
+      0.8771929825,
+      0.9,
+      0.9122807018,
+      0.9473684211,
+      0.95,
+      0.9824561404,
+      1.0,
+      1.0175438596,
+      1.05,
+      1.0526315789,
+      1.0877192982,
+      1.1,
+      1.1228070175,
+      1.1578947368,
+      1.1929824561,
+      1.2280701754,
+      1.2631578947,
+      1.298245614,
+      1.3333333333
+    ],
+    "n_starts": 8,
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "delta_crit": 50.3,
+    "arms": {
+      "P": [
+        {
+          "s": 0.1
+        },
+        {
+          "s": 0.05
+        },
+        {
+          "s": 0.2
+        }
+      ],
+      "N": [
+        {
+          "na": 0.62
+        },
+        {
+          "na": 0.4
+        }
+      ],
+      "C": [
+        {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        {
+          "q": 0.4,
+          "dn": 0.05
+        },
+        {
+          "q": 0.8,
+          "dn": 0.05
+        },
+        {
+          "q": 0.6,
+          "dn": 0.1
+        }
+      ]
+    },
+    "coated_sphere_code": "scattnlay 2.4 (m = n + ik)",
+    "generators_are_data_only": true
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "16",
+    "OPENBLAS_NUM_THREADS": "16",
+    "MKL_NUM_THREADS": "16"
+  },
+  "wall_time_s": 6803.666,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "cases_run": 20,
+    "cases_not_run": [],
+    "wall_h": 1.8896,
+    "total_e1d_h": 5.9696,
+    "cap_h": 2.42,
+    "within_cap": true,
+    "stream": "/home/u37314kd/Projects/descatter/results/e1d/main_rest_cases.jsonl"
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1d_misspec.py",
+    "rest",
+    "--cap-hours",
+    "2.42"
+  ]
+}

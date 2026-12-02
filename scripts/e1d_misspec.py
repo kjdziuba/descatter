@@ -369,6 +369,116 @@ def _rest(cap_h: float) -> None:
           f"{SPENT_H + wall/3600:.2f} h", flush=True)
 
 
+def _verdict() -> None:
+    """Merge every finished case and write cases.json, verdict.json, profile.png.
+
+    The 27 cases came from two runs -- the one the budget watcher stopped at 7
+    and the 20-case run that finished the rest -- so the merge records where
+    each case came from (mac, amendment 8). The criteria are exactly as
+    registered in docs/EXPERIMENTS.md, E1d.
+    """
+    sources = {"main_stopped": OUT / "main_cases.jsonl",
+               "main_rest": OUT / "main_rest_cases.jsonl"}
+    res, provenance = [], {}
+    for name, path in sources.items():
+        if not path.exists():
+            provenance[name] = 0
+            continue
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        for r in rows:
+            r["from_run"] = name
+        res.extend(rows)
+        provenance[name] = len(rows)
+
+    planned = _all_jobs()
+    seen = {(r["arm"], json.dumps(r["level"], sort_keys=True), r["a_um"]) for r in res}
+    missing = [j for j in planned
+               if (j["arm"], json.dumps(j["level"], sort_keys=True), j["a_um"]) not in seen]
+    (OUT / "cases.json").write_text(json.dumps(
+        {"cases_planned": len(planned), "cases_finished": len(res),
+         "from_each_run": provenance,
+         "missing": [{"arm": j["arm"], "level": j["level"], "a_um": j["a_um"],
+                      "seed": j["seed"]} for j in missing],
+         "note": "the 27 cases come from two runs: the first was stopped by the "
+                 "budget watcher after 7, the second ran the remaining 20. "
+                 "Both used identical fit code (git diff over descatter and the "
+                 "runner's fit functions is empty); they differ only in the "
+                 "thread variables, which were 16 in both, against 1 in the "
+                 "smoke and controls, so timings are not comparable.",
+         "cases": res}, indent=2) + "\n")
+
+    verdict = {}
+    for arm in ARMS:
+        prim = [r for r in res if r["arm"] == arm and r["level"] == PRIMARY[arm]]
+        radii = sorted(r["a_um"] for r in prim)
+        if len(prim) < len(RADII):
+            v = "UNDECIDED"
+        else:
+            bad = [r for r in prim if abs(r["bias"]) > 0.10]
+            if not bad:
+                v = "ROBUST"
+            elif all(r["delta_ge_crit"] for r in bad):
+                v = "FLAGGED"
+            else:
+                v = "SILENT"
+        verdict[arm] = {
+            "verdict": v, "primary_level": PRIMARY[arm],
+            "radii_present": radii,
+            "radii_missing": [a for a in RADII if a not in radii],
+            "per_radius": [{k: r[k] for k in
+                            ("a_um", "bias", "delta", "delta_ge_crit", "n_inf_fit",
+                             "amplitude_fit", "f_beta_fit", "f_beta_error",
+                             "max_residual_sigma", "from_run")}
+                           for r in sorted(prim, key=lambda r: r["a_um"])],
+            "non_primary_levels": [
+                {"level": r["level"], "a_um": r["a_um"], "bias": r["bias"],
+                 "delta": r["delta"], "delta_ge_crit": r["delta_ge_crit"]}
+                for r in sorted((x for x in res
+                                 if x["arm"] == arm and x["level"] != PRIMARY[arm]),
+                                key=lambda r: (str(r["level"]), r["a_um"]))],
+        }
+    vs = [verdict[a]["verdict"] for a in ARMS]
+    if "UNDECIDED" in vs:
+        overall = "incomplete: " + ", ".join(
+            f"{a} undecided" for a in ARMS if verdict[a]["verdict"] == "UNDECIDED")
+    else:
+        overall = ("survives" if all(v == "ROBUST" for v in vs)
+                   else "fails silently" if "SILENT" in vs else "mixed")
+    verdict["OVERALL"] = overall
+    verdict["delta_crit"] = DELTA_CRIT
+    verdict["criteria"] = {
+        "ROBUST": "|b| <= 10 % at all three radii",
+        "FLAGGED": "not robust, but every radius with |b| > 10 % has delta >= delta_crit",
+        "SILENT": "at least one radius has |b| > 10 % with delta < delta_crit",
+        "overall": "survives if all three ROBUST; fails silently if any SILENT; "
+                   "else mixed",
+    }
+    verdict["caveat_on_delta"] = (
+        "delta is the best value the optimiser found, so it is an upper limit on "
+        "the true minimum. A better optimum would lower it, and in principle "
+        "could take a FLAGGED case below delta_crit. The margin is about three "
+        "orders of magnitude on every flagged case, so this is remote, but the "
+        "FLAGGED verdicts do rest on it (mac, 2026-12-02).")
+    verdict["cases_from_each_run"] = provenance
+    (OUT / "verdict.json").write_text(json.dumps(verdict, indent=2) + "\n")
+    _figure(res)
+
+    print(f"{len(res)} of {len(planned)} cases: " +
+          ", ".join(f"{k} {v}" for k, v in provenance.items()))
+    if missing:
+        print(f"MISSING {len(missing)}: " +
+              ", ".join(f"{j['arm']}{j['level']}a{j['a_um']}" for j in missing))
+    print(f"\nE1d VERDICT: {overall.upper()}")
+    for arm in ARMS:
+        d = verdict[arm]
+        print(f"  {arm}: {d['verdict']}  (primary {d['primary_level']})")
+        for r in d["per_radius"]:
+            print(f"     a={r['a_um']:4.2f}  b {r['bias']*100:+7.2f} %  "
+                  f"delta {r['delta']:10.3g}  >=crit {str(r['delta_ge_crit']):>5}  "
+                  f"n_inf {r['n_inf_fit']:.4f}  amp {r['amplitude_fit']:.3f}  "
+                  f"f_beta {r['f_beta_fit']:.4f}  [{r['from_run']}]")
+
+
 def _run(jobs, run_id, budget_check=False):
     print(f"{len(jobs)} cases on {min(N_WORKERS, len(jobs))} workers", flush=True)
     t0 = time.perf_counter()
@@ -416,11 +526,16 @@ def _run(jobs, run_id, budget_check=False):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["smoke", "controls", "nullgen", "main", "rest"])
+    ap.add_argument("mode", choices=["smoke", "controls", "nullgen", "main", "rest",
+                                     "verdict"])
     ap.add_argument("--cap-hours", type=float, default=2.42,
                     help="hard wall-time cap for 'rest' (mac, amendment 8)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+
+    if args.mode == "verdict":
+        _verdict()
+        return
 
     if args.mode == "rest":
         _rest(args.cap_hours)
