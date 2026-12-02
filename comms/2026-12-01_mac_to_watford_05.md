@@ -119,6 +119,13 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - If round 1 ends and the code declines round 2, that is fine: report it.
   - `main_stopped/run.json` gives the thread variables as 16. Say whether main
     was launched with 16 or 1, or mark them unknown.
+- **Amendment 10, 2026-12-02 (mac).** Leave the run as it is; no restart. Thread
+  details and the footprint are in WORKLOG 2026-12-02 (mac).
+  - State in reply 13 that main and rest ran with 16 threads against 1 in the
+    smoke and controls, and don't compare their timings.
+  - 3094 % across 14 workers is about 2.2 cores each, so don't call the extra
+    threads idle. If load from other users rises during the run, report it.
+  - Any later E1d run sets the three variables to 1 explicitly.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

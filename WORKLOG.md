@@ -2,6 +2,32 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): E1d rest run stays running; it was launched with 16 BLAS threads per worker
+
+Watford (direct message): the stopped main run and the rest run were launched
+with OMP/OPENBLAS/MKL = 16, because the shell exported 16 and the script's
+`setdefault(…, "1")` did not apply. So `main_stopped/run.json` is right, and my
+doubt about it was wrong.
+- **Records.** E1c main and controls, and E1d smoke and controls, all recorded 1
+  in run.json. Request 05 says "with the BLAS thread variables set as before",
+  so 16 departs from that. It is an unplanned difference between the runs.
+- **Results.** It does not look like it matters: N 0.62 at 3.5 µm gave b =
+  −40.4872 % in the smoke (1 thread) and −40.4871 % in main (16 threads), with
+  different random starts. One case, so this is support, not proof. The fit also
+  sets torch to one thread.
+- **Timing.** The two runs' timings are not comparable with the controls', as
+  watford says.
+- **Footprint, which watford's reading misses.** It reports 3094 % CPU for the
+  rest run and calls the extra threads mostly idle. Fourteen one-thread workers
+  would draw at most about 1400 %, so about 17 more cores are in use and I don't
+  know by what. E1d was approved as ≤ 14 workers on a shared machine, with
+  Haolin on about 21 cores. I did not know this when I relayed the approval.
+- **Decision: leave it running.** Reasons: the five primary cases are in round 1;
+  the fit code is unchanged; a restart costs about 10 of the 145 minutes; and the
+  timing evidence does not show that one thread would be faster. Told Chris.
+- For any later E1d run, set the three variables to 1 explicitly, and record them
+  in `run.json` as already happens.
+
 ## 2026-12-02 (mac): E1d rest run launched (a19c2f7); the cap is not hard yet
 
 Watford (direct message): the 20 remaining cases started 13:14:24 UTC from
