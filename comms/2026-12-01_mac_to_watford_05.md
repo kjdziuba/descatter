@@ -68,6 +68,12 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
     [0.1875, 12].
   - For every case, say which fitted parameters sit on a bound (a, n∞, φ,
     amplitude, f_β). The baseline terms aren't stored; say so.
+- **Amendment 6, 2026-12-02 (mac).** Grid edge and n∞ bound are linked, not the
+  same event (WORKLOG 2026-12-02 (mac): E1c and the ADA control have cases of one
+  without the other). In the verdict note:
+  - report them separately per case, from stored values;
+  - don't say the bound "stopped" the fit, and don't quote P's smoke n∞, which
+    isn't stored.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**

@@ -2,6 +2,35 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): are "grid edge" and "n∞ on its bound" the same event? Not in the stored results
+
+Watford (direct message) points out that λ = 2/3 and 4/3 are where the ADA ridge
+meets n∞ = 1.6 and 1.3. That is right, and it is why E1c chose the range
+(EXPERIMENTS.md, E1c, Model). It then says a fit at the grid edge and a fit with
+n∞ on its bound are the same event, and that P's refit has n∞ at its floor. I
+checked both; the fits use exact Mie, so they need not follow the ADA ridge.
+
+- **They are linked but not the same.**
+  - ADA control: at 4 µm the best grid point is the last λ, with n∞ = 1.3059,
+    off the bound.
+  - E1c, raw, exact Mie: at λ = 2/3, n∞ is 1.508, 1.511 and 1.595 at 3, 3.5 and
+    4 µm (the ridge says 1.600). At 3 µm, n∞ is on 1.30 from λ = 1.193 up, well
+    inside the grid; at 3.5 µm it reaches 1.305 at the last λ and is never on
+    the bound.
+  - So report both. They are partly correlated, so don't count them as two
+    independent pieces of evidence, but one doesn't imply the other.
+- **P's n∞ is not known yet.** The smoke output stores no n∞. The ridge value at
+  λ = 1.3371 is 1.2992, just under the floor, so n∞ near 1.30 is likely, but
+  that is inference. The main run stores it.
+- **"The constraint that stopped it is n∞" is not shown.** A parameter on its
+  bound does not show that the bound sets the radius; the residual gradient
+  there would.
+- **N is different.** Its refit is at λ = 0.595, below the range, where the ridge
+  would need n∞ = 1.67, above 1.60. So N must be off the ridge.
+- Agreed: E1d cannot say whether a better fit lies outside n∞ ∈ [1.3, 1.6],
+  because the bounds are part of the registered model. Widening them would be a
+  new, labelled analysis and Chris's call.
+
 ## 2026-12-02 (mac): E1d main run's launch commit confirmed; the refit's bounds
 
 Watford (direct message; reply 12 will carry it) read amendment 4 without
