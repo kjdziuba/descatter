@@ -91,6 +91,7 @@ class Run:
         self.data_files: list[dict[str, Any]] = []
         self.notes: dict[str, Any] = {}
         self._t0 = 0.0
+        self._git_start: dict[str, Any] | None = None
 
     def add_data_file(self, path: str | Path, with_hash: bool = True) -> None:
         p = Path(path)
@@ -104,13 +105,28 @@ class Run:
 
     def __enter__(self) -> "Run":
         self._t0 = time.perf_counter()
+        # Captured at the START as well as at the end. A run that records only
+        # its exit state cannot tell code that was edited mid-run from a repo
+        # that merely moved around it: E1d's main run started from 9fdff37 and
+        # exited with HEAD at 7f16934 because other commits and a pull landed
+        # while it ran, and a clean tree at exit actively hides that
+        # (mac, request 05 amendment 4).
+        self._git_start = git_state()
         return self
 
     def __exit__(self, exc_type, exc, tb) -> bool:
+        git_end = git_state()
         payload = {
             "exp": self.exp,
             "run_id": self.run_id,
-            "git": git_state(),
+            "git": git_end,
+            "git_at_start": self._git_start,
+            # True if HEAD moved or the tree's dirtiness changed while running.
+            # When this is True, "git" is NOT the commit the run started from.
+            "git_moved_during_run": bool(
+                self._git_start is not None
+                and (self._git_start.get("commit") != git_end.get("commit")
+                     or self._git_start.get("dirty") != git_end.get("dirty"))),
             "config": self.config,
             "data_files": self.data_files,
             "seeds": self.seeds,

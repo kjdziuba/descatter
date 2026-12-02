@@ -2,15 +2,10 @@
   "exp": "e1d",
   "run_id": "nullgen",
   "git": {
-    "commit": "1e646df434a60fbcd1083c4274ac6bebc829e750",
+    "commit": "73e9592a47157ca015496baf8545080df55d860c",
     "branch": "main",
-    "dirty": true,
-    "dirty_files": [
-      "D  results/e1d/controls/null_generators.json",
-      " M scripts/e1d_misspec.py",
-      "?? results/e1d/main_cases.jsonl",
-      "?? results/e1d/nullgen/"
-    ]
+    "dirty": false,
+    "dirty_files": []
   },
   "config": {
     "purpose": "the null-generator half of E1d's negative control (mac, request 05 amendment 2); amendment 3 asked for a run.json",
@@ -55,7 +50,7 @@
     "OPENBLAS_NUM_THREADS": "16",
     "MKL_NUM_THREADS": "16"
   },
-  "wall_time_s": 10.29,
+  "wall_time_s": 10.438,
   "peak_vram_mib": null,
   "status": "ok",
   "notes": {
