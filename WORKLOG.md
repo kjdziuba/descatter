@@ -49,6 +49,15 @@ averaging, polydispersity, non-sphericity, noise. Any one could close it, and
 it decides whether there is a paper. Layered spheres remain approved and
 outstanding; the exact-Mie arm remains stopped.
 
+## 2026-12-02 (mac): E1d budget raised to 5 h (Chris)
+
+- Chris chose "Raise to 5 h", on ≤ 14 workers, over the 28-worker option.
+- Recorded as a budget amendment in `docs/EXPERIMENTS.md` → E1d, and in
+  request 05's context.
+- The main run may follow the controls if both pass. The 25 % re-projection
+  stop is now at 5 h.
+- Nothing else in the design changes.
+
 ## 2026-12-02 (mac): E1d smoke checked (8d4d159, 5c38ec3); controls go ahead, main run waits on budget
 
 - **The stop was correct.**

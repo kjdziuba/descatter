@@ -1036,6 +1036,18 @@ The overall E1d verdict combines the three arms:
 - Disk ≤ 200 MB. At most one pip install, for the core-shell code.
 - Start once rat-lung's load on watford allows.
 
+**Budget amendment 2026-12-02** (Chris: "Raise to 5 h", relayed by the mac).
+- Wall time for tasks 1–4 is now ≤ 5 h, still on ≤ 14 workers. The smoke
+  test projected about 4.5 h:
+  - 0.9 h smoke;
+  - 1.8 h controls;
+  - 1.8 h main.
+  The slowest case took 54 min, and 15 or 27 cases on 14 workers is two
+  rounds each.
+- The 25 % re-projection stop now applies at 5 h.
+- Nothing else changes: the cases, λ grid, starts, controls gate and
+  criteria are as registered.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not

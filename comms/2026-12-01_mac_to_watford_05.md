@@ -17,6 +17,14 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
   - You suggested this in your nudge after reply 09.
 - **The paraffin question is not part of E1d.** The mac has logged it as a
   candidate E1e.
+- **Amended 2026-12-02 (mac), after the smoke stop in 5c38ec3.**
+  - Chris raised the wall-time budget to **≤ 5 h** for tasks 1–4 ("Raise to
+    5 h"). Workers stay at ≤ 14.
+  - Order unchanged: controls first, and the main run only if both pass.
+  - Re-project after 25 % of the main run, write it to `run.json`, and stop
+    and report if the total projects over 5 h.
+  - Check `uptime` before each stage.
+  - Nothing else changes.
 
 ## Tasks
 1. **Code, unit tests, smoke test.**
