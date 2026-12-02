@@ -920,7 +920,9 @@ it sounds.
 - **The flag fires in all 27 cases**, including the 16 with |b| ≤ 10 % (all 12 C
   cases, two P 5 %, two N 0.4). It says the model is wrong, not that the radius
   is.
-- **The size of δ doesn't separate them either.** The largest δ of all (4.96e5)
+- **The size of δ doesn't separate them either.** The chance that a bad case has
+  the larger δ is 0.84 over all 27, but that comes from C, which is all good and
+  mostly low. Within P and N it is 0.52 (4 good, 11 bad). The largest δ of all (4.96e5)
   is a |b| ≤ 10 % case, and 4 of the 16 such cases have δ above the smallest δ
   of the eleven bad ones. (That case, N 0.4 at 4 µm, has f_β on 0 and amplitude
   on its lower bound, so a small |b| isn't a good fit.)

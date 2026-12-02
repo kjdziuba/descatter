@@ -2,6 +2,20 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (mac): amendment 11 checked; watford's 0.84 ranking figure is an arm effect
+
+- 4925cc4 and b3128eb read: thread variables hard-assigned (spawned workers inherit
+  them), `commit_changed_during_run` added, nothing else changed. Watford reports
+  49 passed, 1 skipped; not re-run here (the mac has no torch). Amendment 11 is done.
+- Both git flags compare `dirty` as true/false, so an edit made during a run whose
+  tree was already dirty fires neither. The file lists show new files only. Start
+  deciding runs from a clean tree, as E1d's rest run did.
+- Watford's P(δ_good < δ_bad) = 0.84 is right over all 27, and is an arm effect:
+  0.52 within P and N (4 good, 11 bad). Added to EXPERIMENTS.md. Its "radius is
+  fine" for N 0.4 at 4 µm (−9.2 %) is one of the four untested second-basin cases
+  and has f_β and amplitude on bounds.
+- No refit started. Chris has been asked.
+
 ## 2026-12-02 (mac): reply 13 reviewed. E1d is complete and MIXED; the flag doesn't tell good radii from bad
 
 Checked reply 13 (c2576b2) against the stored cases.
