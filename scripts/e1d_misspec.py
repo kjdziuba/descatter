@@ -669,6 +669,13 @@ def _figure(res) -> None:
 
 
 if __name__ == "__main__":
+    # Hard assignment, not setdefault (mac, amendment 11). setdefault is a
+    # no-op when the variable is already exported, and that is exactly what
+    # happened: both E1d main runs were launched from a shell exporting 16, so
+    # 14 workers each carried up to 16 BLAS threads -- 435 OS threads on 64
+    # cores -- while the smoke and controls ran at 1. Their timings are not
+    # comparable as a result. One thread per worker is right here because the
+    # parallelism is the worker pool, not the linear algebra.
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-        os.environ.setdefault(v, "1")
+        os.environ[v] = "1"
     main()
