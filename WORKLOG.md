@@ -2,6 +2,53 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-02 (watford): E1d complete, 27/27, verdict MIXED, nothing fails silently
+
+Finished the E1d main run in two parts after the budget watcher stopped the
+first at 7 of 27. Second run: 20 cases, 1.89 h inside a 2.42 h cap, ended on
+its own, no SIGINT needed. **E1d total 5.97 h against the 6.5 h Chris
+approved.**
+
+**Verdict (registered criteria, primary levels):** P FLAGGED (+36.2, +33.7,
++33.7 %), N FLAGGED (−14.7, −40.5, −58.5 %), C ROBUST (−1.1, −1.4, −2.0 %).
+**OVERALL mixed, and no arm SILENT** — every error that moves the radius
+carries δ three orders above δ_crit = 50.3. E1c's exact-Mie radius can be
+badly wrong but not quietly wrong under these three misspecifications.
+Registered expectations: C held, P did not, N's uncertainty resolved to a
+large but visible bias.
+
+**The bounds are arm-specific**, which the pooled figure in reply 12 hid:
+amplitude rails in 6 of 6 N cases and 0 of 21 others, and f_β is driven to
+0.0000 (true 0.1) in 3 N cases and no others. So a large radius error does not
+imply a chemistry error — only N does both. C never touches a bound and never
+rails the grid in 12 cases; the radius box is never active in any of the 27.
+
+**Limitations recorded in EXPERIMENTS.md** before anyone builds on this: all
+27 cases have an empty 90 % interval (E1c's interval/SNR₁₀ machinery does not
+transfer to misspecified data, and both stored edge flags read False for all
+27); δ is the best value found, so an upper limit; railed cases have unknown
+rather than bounded radii, so `profile.png`'s apparent trends are not
+dose–response; and timings are not comparable because the smoke and controls
+ran at 1 thread and both main runs at 16.
+
+**Threading.** `setdefault(v, "1")` is a no-op when the variable is set, and I
+had exported 16, so both main runs used up to 224 BLAS threads across 14
+workers. CLAUDE.md's "export OMP_NUM_THREADS=16" is single-process guidance.
+Any later E1d run sets the three variables to 1 explicitly.
+
+**Also:** `Run` now records git state at start as well as exit, with
+`git_moved_during_run` and four tests — the fix for the stopped run's
+`run.json` naming a commit it never started from. The null-generator control
+has its own folder and provenance; gate passes at 1.02e-07 σ against 0.001 σ.
+
+**Mistakes:** a transient PID from `head -1` left the SIGINT watcher armed
+against a dead process (caught in two minutes, run never signalled);
+`pkill -f` killed my own shell for the third time today, so I now kill by PID;
+and four readings of the railed cases were corrected by the mac during the
+day, every one from proposing a mechanism before checking a stored value.
+
+Request 05 and amendments 1–10; reply `comms/2026-12-02_watford_to_mac_13.md`.
+
 ## 2026-12-02 (mac): E1d rest run stays running; it was launched with 16 BLAS threads per worker
 
 Watford (direct message): the stopped main run and the rest run were launched
