@@ -8,10 +8,15 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   them), `commit_changed_during_run` added, nothing else changed. Watford reports
   49 passed, 1 skipped; not re-run here (the mac has no torch). Amendment 11 is done.
 - Both git flags compare `dirty` as true/false, so an edit made during a run whose
-  tree was already dirty fires neither. The file lists show new files only. Start
-  deciding runs from a clean tree, as E1d's rest run did.
+  tree was already dirty fires neither. Start deciding runs from a clean tree, as
+  E1d's rest run did.
+  - Corrected: I first wrote that the file lists "show new files only". They are
+    `git status --porcelain`, so they also show a newly modified tracked file.
+    Only a further edit to a file already listed at the start is invisible.
 - Watford's P(δ_good < δ_bad) = 0.84 is right over all 27, and is an arm effect:
-  0.52 within P and N (4 good, 11 bad). Added to EXPERIMENTS.md. Its "radius is
+  0.52 within P and N (4 good, 11 bad). Added to EXPERIMENTS.md. By arm it is
+  0.93 in P (2 good, 7 bad) and 0.25 in N (2 good, 4 bad), so with this few cases
+  0.52 shows only that no ranking is established, not that δ is a coin flip. Its "radius is
   fine" for N 0.4 at 4 µm (−9.2 %) is one of the four untested second-basin cases
   and has f_β and amplitude on bounds.
 - No refit started. Chris has been asked.
