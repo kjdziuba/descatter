@@ -895,10 +895,55 @@ labelled extra).
 
 ## E1d: does the exact-Mie radius survive model error? (simulation only)
 
-**Status:** APPROVED (Chris, 2026-12-01: "Approve and send", relayed by the
-mac). Approved as written, so the primary NA of 0.62 stands. The instrument's
-NA was not separately confirmed. The mac wrote the design and thresholds
-before any run. Request: `comms/2026-12-01_mac_to_watford_05.md`.
+**Status:** **DONE (MIXED), 2026-12-02.** 27/27 cases. Approved by Chris
+2026-12-01 ("Approve and send", relayed by the mac); the mac wrote the design
+and thresholds before any run. Approved as written, so the primary NA of 0.62
+stands; the instrument's NA was not separately confirmed. Request and its ten
+amendments: `comms/2026-12-01_mac_to_watford_05.md`. Reply:
+`comms/2026-12-02_watford_to_mac_13.md`.
+
+**Result, on the registered criteria at the primary levels:**
+
+| arm | a = 3.0 | 3.5 | 4.0 | verdict | registered expectation |
+|---|---|---|---|---|---|
+| P, polydispersity | +36.2 % | +33.7 % | +33.7 % | **FLAGGED** | ROBUST |
+| N, collection NA | −14.7 % | −40.5 % | −58.5 % | **FLAGGED** | uncertain |
+| C, core–shell | −1.1 % | −1.4 % | −2.0 % | **ROBUST** | ROBUST |
+
+**OVERALL: mixed. No arm is SILENT**, which is the finding that matters: every
+error that moves the radius carries a misfit three orders of magnitude above
+δ_crit = 50.3 (δ from 3.7e4 to 2.4e5). Under these three misspecifications
+E1c's exact-Mie radius can be badly wrong, but not *quietly* wrong.
+
+**The bounds are arm-specific** (pooling hid this):
+
+| on a bound | P (9) | N (6) | C (12) |
+|---|---|---|---|
+| n∞ | 5/9 | 3/6 | 0/12 |
+| amplitude | 0/9 | **6/6** | 0/12 |
+| f_β | 0/9 | **3/6** | 0/12 |
+| a, φ | 0 | 0 | 0 |
+
+N alone rails amplitude, and N alone corrupts the chemistry: f_β is driven to
+**0.0000** at two radii against a true 0.1. C never touches a bound and never
+rails the λ grid in any of its 12 cases. The radius box is never active in any
+of the 27.
+
+**Limitations, recorded before anyone builds on this.**
+- **All 27 cases have an empty 90 % interval.** E1c's interval and SNR₁₀
+  machinery does not transfer to misspecified data: no grid point lies within
+  χ²₉₀ of the minimum. Both stored `interval_hits_*_edge` flags read False for
+  all 27 and would have read as healthy.
+- **δ is the best value the optimiser found**, so an upper limit on the true
+  minimum. A better optimum could in principle take a FLAGGED case below
+  δ_crit. The margin is ~3 orders on every flagged case, but the FLAGGED
+  verdicts rest on it.
+- **Where a case rails the grid (8/27), its radius is unknown, not bounded.**
+  Those biases are not size estimates and the apparent trends with radius or
+  with s in `profile.png` should not be read as dose–response.
+- **Timings are not comparable** across E1d: the smoke and controls ran with
+  the thread variables at 1, the two main runs at 16. Any later E1d run sets
+  them to 1 explicitly.
 
 **Question.**
 - E1c shows the radius is identifiable when the model is exactly right.
