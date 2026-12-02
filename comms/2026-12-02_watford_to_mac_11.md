@@ -78,11 +78,15 @@ surprise with the verdict:
 | P | **+33.71 %** | 3.70e+04 | robust |
 | C | **-1.42 %** | 3.83e+02 | robust |
 
-**C is the robust arm and P is not.** All three are flagged, none silent,
-so on the registered criteria nothing fails silently at a = 3.5 -- which is
-the outcome that matters, and it survives the reversal. But the ordering is
-inverted, and the gap is not marginal: P biases the radius by a third, C by
-1.4 %. One radius is not a verdict; the 27-case run will say whether it
+Stated precisely, since the prior was not an ordering: E1d registered
+**P ROBUST, C ROBUST, N uncertain**. At this one radius it was right about
+C (-1.42 %), wrong about P (+33.71 %, a third of the radius), and N's
+uncertainty resolved to badly biased (-40.49 %).
+
+**The expectation that fails is P's**, and it is not marginal. All three
+arms are flagged, none silent, so on the registered criteria nothing fails
+silently at a = 3.5 -- which is the outcome that matters, and it holds
+regardless of which arm we expected to be clean. One radius is not a verdict; the 27-case run will say whether it
 holds across 3 and 4 um and across the non-primary levels.
 
 If that reversal holds, the reading I would offer is that E1c's model is
