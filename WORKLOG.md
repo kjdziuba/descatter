@@ -2,6 +2,14 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-03 (mac): E1e Part A approved (Chris: "Approve Part A"); request 07 sent
+
+- Part A only: no fits, seconds of CPU. Part B stays DRAFT and watford is told not to
+  start it.
+- Reading thresholds added before any run (SMALL |s| < 1 cm⁻¹ and r < 2 % of D, LARGE
+  |s| ≥ 5 cm⁻¹). Chris approved the part, not the thresholds.
+- The positive control is E1's stored air shifts; the negative is Δ = 0.
+
 ## 2026-12-03 (mac): E1e (paraffin) registered as a DRAFT; nothing has run
 
 - Chris: "Yes, draft E1e". The plan is in EXPERIMENTS.md → E1e, waiting for Chris's

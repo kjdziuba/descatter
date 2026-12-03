@@ -1263,9 +1263,11 @@ the cap and report the cases finished. Disk negligible.
 
 ## E1e: is the radius identifiable in paraffin? (simulation only)
 
-**Status:** **DRAFT, 2026-12-03** (mac, at Chris's request: "Yes, draft E1e").
-Nothing has run. Nothing runs until Chris marks this APPROVED here, or the mac
-relays his approval. Lines marked **Chris to decide** are open.
+**Status:** **Part A APPROVED** (Chris, 2026-12-03: "Approve Part A", relayed by the
+mac). **Part B DRAFT**: nothing in it runs until Chris approves it. Lines marked
+**Chris to decide** are open. Request for Part A:
+`comms/2026-12-03_mac_to_watford_07.md`. Chris approved Part A, not the reading
+thresholds below, which the mac wrote before any run.
 
 **Why.**
 - PCUK2023 was measured in paraffin, and its medium index is close to the tissue's.
@@ -1322,6 +1324,26 @@ For every Δ above, air (n_m = 1, n∞ 1.40) for comparison, and a_true ∈ {3, 
   `amide_i_position`, using E0's 1649–1659 cm⁻¹ spread as context;
 - ADA against exact Mie, in σ;
 - how the numbers change when the fit window is restored to all 441 points.
+
+f_β is 0.1, as in E1c's truth; f_β = 0 is run as well for the control. Exact Mie
+throughout, ADA beside it.
+
+**Controls** (must hold before any number is read):
+- *Positive (must fire).* Air, f_β = 0, a = 3, 3.5 and 4: the Amide I shift matches
+  `results/e1/ada_vs_mie.json` (`amide_i_shift_mie_cm1` −20.657, −24.851, −32.715) to
+  0.01 cm⁻¹, using the same `_shift` routine.
+- *Negative (must not fire).* Δ = 0 with dn = 0: |A_app − A_abs| ≤ 1e-9 AU and shift
+  ≤ 0.01 cm⁻¹, at every radius.
+
+**Reading rule, per (Δ, a), exact Mie, f_β = 0.1, the 364-point window.** Let s be the
+Amide I peak of A_app minus that of A_abs (both by `amide_i_position`), D = 295σ, and
+r the largest |A_app − A_abs − best straight line| over the window:
+- **SMALL:** |s| < 1 cm⁻¹ and r < 0.02 D;
+- **LARGE:** |s| ≥ 5 cm⁻¹, or the peak has vanished (nan);
+- **MODERATE:** anything else.
+Report per Δ, not pooled. "Low-RMieS at that contrast" only if all three radii are
+SMALL. The thresholds are the mac's: 1 cm⁻¹ is half the grid step, and 5 cm⁻¹ is about
+a fifth of the α/β gap.
 
 Seconds of CPU. Expected: distortion smaller than in air. If it is small enough
 for a straight baseline to remove, PCUK2023 is a poor place to test scatter
