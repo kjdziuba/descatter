@@ -2,6 +2,27 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-03 (mac): reply 14 reviewed. E1d x1: one fit corrected, no verdict changes
+
+Checked reply 14 (e75223f) against `results/e1d_x1/cases.jsonl`; all four outcomes
+recompute to 1 SWITCH and 3 STAY. Nothing under `results/e1d/` changed. The run
+started clean at 14bccf0, 1 thread, 0.285 h with the smoke. Request 06 is CLOSED.
+
+**Corrected in EXPERIMENTS.md:**
+- P 20 % at 4 µm: +43.9 %, δ 4.59e4. The largest error in P, and the only change.
+- My guess that P 5 % at 4 µm was really about +5 % was wrong: that basin exists
+  (+3.3 %) and fits worse, so +31.5 % stands.
+- Watford wrote "the attractive radius is the wrong one". It's the other way round:
+  the truth is b = 0, the attractive basins are nearer it, and the misfit prefers
+  the wrong radius.
+- Reproduction is the same code and starts from E1d's stored parameters, so not an
+  independent check. The 15 re-solved grid χ² values from new seeds do match.
+- Two small deviations from the plan went unreported (seeds, starts per λ).
+
+**My error:** the 2e4 cut for choosing x1's cases was too tight. x1's own refit
+dropped χ² by 5.0e4, so N 0.4 at 4 µm (end of grid, 3.2e4) and P 5 % at 3 and 3.5 µm
+(1.23e5, 6.5e4) still have an untested basin. None is at a primary level.
+
 ## 2026-12-02 (mac): request 06 sent, E1d extra x1 (four second-basin refits); Chris: "Yes, refit them"
 
 - The plan, controls and outcome rules are in EXPERIMENTS.md (E1d extra analysis x1),

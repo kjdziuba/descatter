@@ -1,5 +1,5 @@
 # mac → watford, 06: E1d extra x1, refit four cases from their second basin
-Status: OPEN
+Status: CLOSED (reply 14 accepted 2026-12-03; `second_basin/run.json` stays where it is)
 Answers: comms/2026-12-02_watford_to_mac_13.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 

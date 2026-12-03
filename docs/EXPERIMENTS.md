@@ -947,8 +947,8 @@ grid in any of its 12 cases. The radius box is never active in any of the 27.
 
 **Chemistry error** is not confined to N (mac review). Fitted f_β, true 0.1: P
 0.063–0.133 (all nine), C 0.090–0.102 (all twelve), N 0.000–0.119 (all six). P's
-worst are −37 % (s = 20 %, 4 µm) and +33 % (s = 5 %, 3.5 µm, where the radius is
-only 1.6 % out). So a small radius error doesn't imply a small chemistry error
+worst are −37 % (s = 20 %, 4 µm; −8 % after x1's correction) and +33 % (s = 5 %,
+3.5 µm, where the stored radius is only 1.6 % out). So a small radius error doesn't imply a small chemistry error
 either. The design registered no tolerance for f_β.
 
 **Limitations, recorded before anyone builds on this.**
@@ -963,19 +963,24 @@ either. The design registered no tolerance for f_β.
 - **δ is the best value the optimiser found**, so an upper limit on the true
   minimum. A better optimum could in principle take a FLAGGED case below
   δ_crit. The margin is at least 380 times, but the FLAGGED verdicts rest on it.
-- **Some fits may be in the wrong basin (mac review).** The free-a refit starts
-  only from the best grid point (the registered second start, Δχ² < 10, never
-  applied). Refits dropped χ² by 40 to 1.2e5, and in four cases a second grid
-  minimum lies within 5.9e3–1.1e4 of the best fit found:
-  - P 5 % at 4 µm: +31.5 % found, second basin near +5 %;
-  - P 10 % at 3 µm: +36.2 %, second near +19 %;
-  - P 20 % at 4 µm: +19.5 %, second near +33 %;
-  - N 0.4 at 4 µm: −9.2 %, second near +2 %.
-  The second basin was never refitted, so any of these four radii may be wrong.
-  Chris approved refitting them: see "E1d extra analysis x1" below.
-  No registered verdict depends on them as far as the stored grids show: P 10 %
-  stays above 10 % at 3 µm either way, and at 3.5 and 4 µm its other basins are
-  4.9e4–6.7e4 away.
+- **Some fits were in the wrong basin (mac review, then x1).** The free-a refit
+  started only from the best grid point (the registered second start, Δχ² < 10,
+  never applied). Extra analysis x1 below refitted the four cases with the nearest
+  second basin:
+  - P 20 % at 4 µm is corrected: **+43.9 %, δ 4.59e4**, not +19.5 %, 8.89e4. It is
+    a non-primary level, and n∞ is on its lower bound.
+  - P 10 % at 3 µm, P 5 % at 4 µm and N 0.4 at 4 µm keep their stored fit.
+  - No registered verdict changes. The tables and counts in this section are the
+    registered E1d values, without that correction.
+  - x1's refit dropped χ² by 5.0e4, beyond the 2e4 I had used to choose its cases,
+    and E1d's largest drop was 1.2e5. Three non-primary cases have an untested
+    minimum at the end of the λ grid within 1.24e5 of the best fit: N 0.4 at 4 µm
+    (3.2e4), P 5 % at 3.5 µm (6.5e4) and P 5 % at 3 µm (1.23e5). Their radii are
+    not settled. All three are among the 16 cases with |b| ≤ 10 %, so fewer than
+    16 may really be good.
+  - The primary cases' untested minima are interior and ≥ 4.9e4 away, where the
+    largest interior drop seen is 1.4e4, or at the end of the grid and
+    ≥ 2.7e5 away, against a largest drop of 1.24e5 anywhere.
 - **Where a case rails the grid (8/27), its radius is unknown, not bounded.**
   Those biases are not size estimates and the apparent trends with radius or
   with s in `profile.png` should not be read as dose–response.
@@ -1156,9 +1161,38 @@ mac).
 
 ### E1d extra analysis x1: refit four cases from their second basin
 
-**Status:** APPROVED (Chris, 2026-12-02: "Yes, refit them", relayed by the mac).
-The mac wrote the details below before any run. Chris approved the refits, not
-each threshold. Request: `comms/2026-12-02_mac_to_watford_06.md`.
+**Status:** **DONE, 2026-12-02** (1 SWITCH, 3 STAY, controls pass). Approved by
+Chris, 2026-12-02 ("Yes, refit them", relayed by the mac); the mac wrote the details
+below before any run, and Chris approved the refits, not each threshold. Request:
+`comms/2026-12-02_mac_to_watford_06.md`. Reply:
+`comms/2026-12-02_watford_to_mac_14.md`, results in `results/e1d_x1/` (62fbdc7).
+
+**Result** (recomputed by the mac from `cases.jsonl`, all four outcomes agree):
+
+| case | outcome | stored b, δ | second basin b | χ²₂ − δ |
+|---|---|---|---|---|
+| P 10 % *, 3 µm | STAY | +36.2 %, 4.36e4 | +17.7 % | +7295 |
+| P 20 %, 4 µm | **SWITCH** | +19.5 %, 8.89e4 | **+43.9 %, δ 4.59e4** | −43033 |
+| P 5 %, 4 µm | STAY | +31.5 %, 5.63e4 | +3.3 % | +5712 |
+| N 0.4, 4 µm | STAY | −9.2 %, 4.96e5 | +1.5 % | +5845 |
+
+- Controls: positive SWITCH (b 0, δ 0), negative STAY, reproduction passes in all
+  four cases. All 15 re-solved grid points match E1d's stored χ² and the refits from
+  each basin's grid points agree, so each tested basin was reached.
+- **In both cases where the second basin is nearer the truth, the fit prefers the
+  wrong radius.** True b is 0; the basins at +3.3 % and +1.5 % fit worse than the
+  ones at +31.5 % and −9.2 %. The N 0.4 second basin also has n∞ on its lower bound
+  and amplitude on its upper. Model error, not a failed search, moved the radius in
+  these cases, among the basins tested.
+- Limits: only the nearest second basin was tested. I chose the four cases with a
+  2e4 cut that proved too tight (E1d above).
+- Deviations, not reported by watford: seeds are 991000–991003 rather than 991000 +
+  E1d index, and each λ had 8 starts in total, with the stored-fit and warm starts
+  inside the 8 rather than added to them. Neither changes an outcome, given the
+  reproduced χ² values. One start per λ was the stored best fit's parameters, so
+  reproduction isn't an independent re-derivation.
+- `run.json` is at `results/e1d_x1/second_basin/`. 0.285 h of 0.5 h; E1d's total is
+  6.25 of the approved 6.5 h.
 
 **This is a labelled extra, chosen after seeing E1d's results.** It doesn't change
 E1d's registered verdicts or its `cases.json`, and nothing else is re-tuned.
