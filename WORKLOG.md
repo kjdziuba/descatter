@@ -2,6 +2,22 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-03 (mac): E1e (paraffin) registered as a DRAFT; nothing has run
+
+- Chris: "Yes, draft E1e". The plan is in EXPERIMENTS.md → E1e, waiting for Chris's
+  approval. Request not written.
+- **Part A** (no fits, seconds): how much scatter distortion there is in paraffin at
+  all. **Part B**: whether exact Mie still breaks the size-index ridge, on E1c's
+  criteria, over a sweep of the index contrast Δ.
+- **The contrast is unknown.** Searched PubMed and the web: no measured mid-infrared
+  index for paraffin found; only visible (1.442–1.448, quoted second-hand) and THz
+  values. The primary Δ = +0.06 is a guess.
+- **E1e can close the single-spectrum radius route for PCUK2023 but cannot open it:**
+  E1d showed that exact-model identifiability isn't enough.
+- Lessons from E1d built in: refit from every local minimum including the grid ends,
+  store all parameters, hard cap inside a case, one thread, clean tree.
+- δ_crit for 357 degrees of freedom is 45.8 (E1d's 434 gives 50.3, reproduced).
+
 ## 2026-12-03 (mac): reply 14 reviewed. E1d x1: one fit corrected, no verdict changes
 
 Checked reply 14 (e75223f) against `results/e1d_x1/cases.jsonl`; all four outcomes

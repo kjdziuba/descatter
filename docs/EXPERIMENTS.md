@@ -1261,6 +1261,145 @@ record are then corrected, with the registered values kept.
 would be ≤ 6.47 h of the 6.5 h Chris approved). Expected about 15 minutes. Stop at
 the cap and report the cases finished. Disk negligible.
 
+## E1e: is the radius identifiable in paraffin? (simulation only)
+
+**Status:** **DRAFT, 2026-12-03** (mac, at Chris's request: "Yes, draft E1e").
+Nothing has run. Nothing runs until Chris marks this APPROVED here, or the mac
+relays his approval. Lines marked **Chris to decide** are open.
+
+**Why.**
+- PCUK2023 was measured in paraffin, and its medium index is close to the tissue's.
+  E1c found the radius identifiable in air, at tissue SNR and with the model exactly
+  right. E1d found that known model error biases it by 15–59 % in two of three
+  arms (size spread, collection NA), and that the misfit doesn't tell good radii from bad.
+- In paraffin ADA becomes accurate, and the ridge that exact Mie broke in E1c may
+  come back (E1d's scope note).
+- **What E1e decides.** If the ridge returns, single-spectrum radius is closed for
+  PCUK2023, and E1c and E1d don't describe the project's own data. If it doesn't,
+  that only says the radius is identifiable with an exact model, which E1d has
+  already shown isn't enough. So E1e can close the route and cannot open it.
+- **Part A asks the more useful question first:** how much scatter distortion is
+  there at all in paraffin? That bears on whether PCUK2023 is a good test bed for
+  correction, whatever the radius does.
+
+**Unknown: the index contrast.** In a short search I found no measured mid-infrared
+refractive index for paraffin. The values I found are visible (1.442–1.448, a handbook value quoted
+by a web page, not checked against the source) and THz (1.46–1.50). Tissue in a wax
+block is dehydrated and wax-filled, so its index relative to wax isn't known either,
+and E1's 1.40 is for hydrated cells in air. So the design sweeps the contrast
+Δ = n∞ − n_m instead of assuming one. A measurement, or a paper that has one, would
+replace the sweep; chat could look.
+
+**Model.** E1c's forward model with a medium:
+- Evaluate the existing Mie and ADA code at wavenumber n_m·ν, index n/n_m and k/n_m.
+  n∞ and the KK dispersion dn(ν) are unchanged.
+- n_m = 1.44, real and constant. An absorbing, dispersive wax is out of scope.
+- σ(a) as in E1c: E0's 295 was measured on a core still in paraffin, so it applies
+  directly.
+- **Channels 1340–1490 cm⁻¹ are dropped** (77 of 441 points), the window the group's
+  `remove_wax()` cuts, because real fits can't use them. Δχ² and χ² run on the 364
+  left, so δ_crit is **45.8** (357 degrees of freedom, E1d's rule).
+- Fit: E1c's seven free parameters, `gauge=False`, n∞ in [1.3, 1.6], n_m fixed at
+  the value used in the fit.
+
+**Truth.** f_β 0.1, amplitude 1, φ 0.20, baselines 0, n∞ = 1.44 + Δ, a_true ∈ {3, 3.5,
+4} µm, noise-free.
+
+| Δ | meaning | role |
+|---|---|---|
+| **+0.06 *** | dry tissue above wax | primary. **Chris to decide:** no measurement supports this level; it is the mac's guess |
+| +0.02 | close match | descriptive |
+| +0.10 | stronger contrast | descriptive |
+| −0.04 | E1's 1.40 cell in wax | descriptive, tests the other sign |
+
+### Part A: how much scatter is there in paraffin? (descriptive, no fit, no verdict)
+
+For every Δ above, air (n_m = 1, n∞ 1.40) for comparison, and a_true ∈ {3, 3.5, 4}:
+- the largest |A_app − A_abs| over the window, in AU and σ, with A_abs the model with
+  the sphere index equal to the medium and dn = 0 (E1's absorption-depth rule; k
+  still scatters a little);
+- the apparent Amide I peak shift from the same spectrum, with
+  `amide_i_position`, using E0's 1649–1659 cm⁻¹ spread as context;
+- ADA against exact Mie, in σ;
+- how the numbers change when the fit window is restored to all 441 points.
+
+Seconds of CPU. Expected: distortion smaller than in air. If it is small enough
+for a straight baseline to remove, PCUK2023 is a poor place to test scatter
+correction, and that should be said plainly.
+
+### Part B: does exact Mie still break the ridge?
+
+**Profile.** As E1c, with three changes learned from E1c and E1d:
+- λ grid: 0.4, 0.5, 2/3, 0.75, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.2, 4/3, 1.5, 1.75, 2.
+  Wider than E1c's, because the ridge a·(n∞ − n_m) maps n∞ ∈ [1.3, 1.6] onto a much
+  wider range of a when Δ is small.
+- Starts per λ, 10: the ridge point n∞ = 1.44 + Δ/λ with amplitude 1/λ, **the mirrored
+  ridge n∞ = 1.44 − Δ/λ** (clipped to the box), the truth, the neighbouring λ's
+  solution, and random ones. The ADA phase is even in n∞ − n_m when k is small, so a
+  sign-flipped optimum is expected.
+- **After the grid, a free-a refit from every local minimum of the grid, including
+  the ends, with no Δχ² cut.** E1d refitted only the best grid point, and x1 found one
+  wrong radius and three untested ones because of that.
+- Every fitted parameter at every λ is stored, baselines included, with bound flags.
+  Seeds: 995000 + case index.
+
+**Cases.** 4 Δ × 3 radii = 12. Plus arm **M** (wrong wax index): data at Δ = +0.06 and
+n_m = 1.44, fitted with n_m = 1.42 and 1.46, 3 radii, 6 cases. 18 in all.
+
+**Controls** (first; stop and report if any fails):
+- *Positive (must fire).* Run E1e's code at n_m = 1, n∞ 1.40 and the full 441 points
+  for a = 3, 3.5 and 4. Δχ² at λ = 0.9, 0.95, 1.05 and 1.1 is not above E1c's stored value
+  by more than 0.1 % (a lower value is a better fit; report it), and E1c's verdict (BROKEN) is reproduced.
+- *Negative (must not fire).* ADA for data and fit at Δ = +0.06 and −0.04, n∞ free:
+  Δχ²(λ) < 0.01 at every λ whose ridge point is inside the bounds. (For Δ = +0.10,
+  λ = 0.4 and 0.5 are outside.)
+- *Unit tests:* n_m = 1 reproduces `forward` to 1e-12; with k = 0 and n∞ = n_m,
+  Q_ext = 0 to 1e-9 (a sphere that only differs by k still scatters); halving a small Δ divides Q_sca by 4 ± 5 %.
+
+**Criteria**, judged on the primary Δ = +0.06 at all three radii (E1c's own):
+- **RETURNS:** Δχ² < 2.706 at every λ in [2/3, 4/3]. No radius from one spectrum.
+- **BROKEN:** every λ with Δχ² ≤ 2.706 lies in [0.9, 1.1], and the lowest refit is
+  within 1 % of a_true.
+- **PARTIAL:** anything else. Report per radius.
+- The other Δ are reported the same way, descriptively. If the verdict differs
+  between Δ levels, the finding is that **the answer depends on an index contrast
+  nobody has measured**, and the next step is to measure it, not to fit more.
+- Arm M gets E1d's per-radius classes at |b| ≤ 10 % and δ_crit 45.8: ROBUST, FLAGGED
+  or SILENT.
+- Reported for every case: b, δ, interval, SNR₁₀, fitted n∞, f̂_β − 0.1 and whether a
+  bound is active.
+
+**Mac's expectation, written before any run:**
+- From E1c's SNR₁₀ (0.8–1.7) and a rough ×75 loss in paraffin (WORKLOG 2026-12-01),
+  SNR₁₀ is perhaps 60–130 at |Δ| ≈ 0.06 against 295. I expect BROKEN at +0.06 and
+  +0.10, RETURNS or PARTIAL at +0.02, and I don't know for −0.04.
+- Part A: distortion a few times smaller than in air, not negligible.
+- I expect arm M to be FLAGGED or SILENT: a 0.02 index error is a third of the
+  contrast. E1d's lesson is that "identifiable if exact" isn't "identifiable".
+
+**Scope, stated up front.**
+- Best case on everything but the medium: one homogeneous sphere, known n_m, no wax
+  absorption, no NA, no size spread, raw spectra, no noise draws.
+- Out: polydispersity and NA in paraffin (an E1d-style follow-up only if BROKEN),
+  the preprocessed condition, dispersive wax, real PCUK2023 spectra.
+- Paraffin bands can be handled in silico: Boutegrabet et al. 2021, *Anal. Chem.*
+  93:3750–61, doi:10.1021/acs.analchem.0c03910, use EMSC on FTIR images of undewaxed
+  tissue (checked on PubMed; abstract only). E1e doesn't use their method.
+
+**Budget.** CPU only, ≤ 14 workers, one thread each.
+- Expected about 2–2.5 h: controls about 0.5 h, 12 + 6 cases in two rounds of about
+  40 minutes, refits a few minutes. This extrapolates E1d's 140 s per λ, and E1c
+  and E1d both overran their projections.
+- **Hard cap 3 h, acting inside a case** (between λ solves, as in E1d x1), so `run.json`
+  is always written. Project from a smoke test first; over 3 h means stop and report.
+- Part A first, so its result doesn't wait on Part B. Part B may be dropped if Part A
+  says scatter is negligible. **Chris to decide** whether A alone is enough.
+- Start from a clean tree, report `uptime`, rat-lung has precedence.
+
+**Before approval, Chris to decide:** the primary Δ (+0.06 is a guess); whether Part B
+is worth running given it can only close a route; whether to look for a measured
+paraffin index first.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not
