@@ -82,26 +82,6 @@ def test_polydisperse_quadrature_has_converged(nk):
     assert _rel(a, b) <= 1e-6
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "The plan words this as 'full-sphere collection (NA/n_m -> 1) gives "
-    "miepython's in-medium Q_sca'. NA/n_m = 1 is NOT full-sphere collection: "
-    "qsca_collected sets mu_min = sqrt(1 - NA^2) = 0, which is the forward "
-    "HEMISPHERE. It collects 97.8-99.1 % of Q_sca here, and because "
-    "Q_ext - Q_sca is a small difference of larger numbers that shortfall "
-    "shows up as 9.7e-02 relative. E1d's own test of the same routine "
-    "integrates explicitly to mu = -1 for this reason. Reported BLOCKED to "
-    "the mac; the achievable version of the same check is the next test, "
-    "which passes at 1.8e-07."))
-def test_full_sphere_collection_gives_in_medium_qsca(nk):
-    """The plan's literal test. Kept, failing, rather than reinterpreted."""
-    nu, n, k = nk
-    sel = slice(None, None, 53)
-    nus, ns, ks = nu[sel], n[sel], k[sel]
-    got = qext_na_medium(nus, 3.5, ns, ks, N_M)        # NA/n_m = 1
-    qext, qsca = md.q_mie_medium(nus, 3.5, ns, ks, N_M)
-    assert _rel(got, qext - qsca) <= 1e-6
-
-
 def test_explicit_full_sphere_integral_gives_in_medium_qsca(nk):
     """The same physics by E1d's own route: integrate over the whole sphere.
 
@@ -122,6 +102,55 @@ def test_explicit_full_sphere_integral_gives_in_medium_qsca(nk):
         for i in range(x.size)])
     _, qsca = md.q_mie_medium(nus, 3.5, ns, ks, N_M)
     assert _rel(full, qsca) <= 1e-6
+
+
+
+
+def _cone_integral(nus, ns, ks, a_um, mu_min, n_m):
+    """2*pi * int_{mu_min}^{1} i_unpolarized dmu, in the medium.
+
+    Deliberately written WITHOUT calling `qsca_collected`, so it is an
+    independent check of the generator rather than the same code twice.
+    """
+    import miepython
+
+    x = 2.0 * np.pi * a_um * ph.UM_TO_CM * (n_m * np.asarray(nus))
+    m = np.asarray(ns) / n_m - 1j * np.asarray(ks) / n_m
+    mu = np.linspace(mu_min, 1.0, 4001)
+    return np.array([2.0 * np.pi * np.trapezoid(
+        np.ravel(miepython.i_unpolarized(m[i], float(x[i]), mu, norm="qsca")), mu)
+        for i in range(x.size)])
+
+
+def test_the_paraffin_cone_uses_NA_over_n_m(nk):
+    """The arm N generator must refract the cone: half-angle asin(NA/n_m).
+
+    This is the only generator test that would notice a missing division by
+    n_m. Every other one runs at n_m = 1 or NA = 0, where NA and NA/n_m are
+    the same number or the cone is empty.
+    """
+    nu, n, k = nk
+    sel = slice(None, None, 53)
+    nus, ns, ks = nu[sel], n[sel], k[sel]
+    collected = (md.qext_mie_medium(nus, 3.5, ns, ks, N_M)
+                 - qext_na_medium(nus, 3.5, ns, ks, 0.62))
+    mu_min = float(np.cos(np.arcsin(0.62 / N_M)))
+    assert _rel(collected, _cone_integral(nus, ns, ks, 3.5, mu_min, N_M)) <= 1e-5
+
+
+def test_the_air_cone_is_the_wrong_answer(nk):
+    """The broken variant: forgetting to divide by n_m widens the cone.
+
+    asin(0.62) = 38.3 degrees against asin(0.62/1.44) = 25.5, so the air cone
+    collects more. If this passed, the test above could not tell the two apart.
+    """
+    nu, n, k = nk
+    sel = slice(None, None, 53)
+    nus, ns, ks = nu[sel], n[sel], k[sel]
+    collected = (md.qext_mie_medium(nus, 3.5, ns, ks, N_M)
+                 - qext_na_medium(nus, 3.5, ns, ks, 0.62))
+    mu_air = float(np.cos(np.arcsin(0.62)))
+    assert _rel(collected, _cone_integral(nus, ns, ks, 3.5, mu_air, N_M)) > 1e-5
 
 
 # --------------------------------------------------------------------------
