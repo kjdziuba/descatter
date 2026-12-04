@@ -1,0 +1,185 @@
+{
+  "exp": "e1e_part_c",
+  "run_id": "controls",
+  "git": {
+    "commit": "fab7a985870e0a6cc7ebd1d9e53d0487627ac3db",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_c/controls_cases.jsonl"
+    ]
+  },
+  "git_at_start": {
+    "commit": "fab7a985870e0a6cc7ebd1d9e53d0487627ac3db",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "lambdas": [
+      0.4,
+      0.5,
+      0.6666666666666666,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.2,
+      1.3333333333333333,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "n_starts": 10,
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      0.06,
+      0.1
+    ],
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "s_spread": 0.1,
+    "na": 0.62,
+    "delta_crit": 45.8,
+    "seed_base": 996000,
+    "cap_h": 2.8085,
+    "workers": 18,
+    "refit": "descatter.refit.refit_free_a (least_squares, trf, scaled)",
+    "profile_optimiser": "Part B's L-BFGS-B, unchanged",
+    "jobs": [
+      {
+        "kind": "neg",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "neg_a3.0",
+        "seed": 996900
+      },
+      {
+        "kind": "neg",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "neg_a3.5",
+        "seed": 996901
+      },
+      {
+        "kind": "neg",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "neg_a4.0",
+        "seed": 996902
+      },
+      {
+        "kind": "pos",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "pos_a3.0",
+        "seed": 996950
+      },
+      {
+        "kind": "pos",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "pos_a3.5",
+        "seed": 996951
+      },
+      {
+        "kind": "pos",
+        "arm": "null",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "pos_a4.0",
+        "seed": 996952
+      }
+    ],
+    "projection_before_controls_h": 2.095666666666667,
+    "null_data_check": {
+      "passes": true,
+      "rows": [
+        {
+          "arm": "P",
+          "a_um": 3.0,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        },
+        {
+          "arm": "N",
+          "a_um": 3.0,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        },
+        {
+          "arm": "P",
+          "a_um": 3.5,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        },
+        {
+          "arm": "N",
+          "a_um": 3.5,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        },
+        {
+          "arm": "P",
+          "a_um": 4.0,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        },
+        {
+          "arm": "N",
+          "a_um": 4.0,
+          "max_abs_diff_sigma": 0.0,
+          "passes": true
+        }
+      ],
+      "requires": "each generator at its null (s -> 0, NA -> 0) reproduces Part B's data to <= 0.001 sigma at every point",
+      "exercises": "the generator wiring and the medium reduction inside it",
+      "would_catch": "a generator that changes the data at its null setting, or a wrong n_m passed into the reduction"
+    }
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 3068.49,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 0.8523,
+    "cases": 6
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_c.py",
+    "controls"
+  ]
+}

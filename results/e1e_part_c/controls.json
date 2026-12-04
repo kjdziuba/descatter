@@ -1,0 +1,101 @@
+{
+  "ALL_PASS": true,
+  "null_data_check": {
+    "passes": true,
+    "rows": [
+      {
+        "arm": "P",
+        "a_um": 3.0,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      },
+      {
+        "arm": "N",
+        "a_um": 3.0,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      },
+      {
+        "arm": "P",
+        "a_um": 3.5,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      },
+      {
+        "arm": "N",
+        "a_um": 3.5,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      },
+      {
+        "arm": "P",
+        "a_um": 4.0,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      },
+      {
+        "arm": "N",
+        "a_um": 4.0,
+        "max_abs_diff_sigma": 0.0,
+        "passes": true
+      }
+    ],
+    "requires": "each generator at its null (s -> 0, NA -> 0) reproduces Part B's data to <= 0.001 sigma at every point",
+    "exercises": "the generator wiring and the medium reduction inside it",
+    "would_catch": "a generator that changes the data at its null setting, or a wrong n_m passed into the reduction"
+  },
+  "negative": {
+    "passes": true,
+    "requires": "|b| < 0.5 % and delta < 0.01 at all three radii",
+    "exercises": "the whole pipeline: generators, profile, the fixed refit, delta and the class",
+    "would_catch": "a pipeline that biases the radius, or a refit that pushes a correct fit off. The truth is a start, so it cannot test the search; T1-T2 do",
+    "rows": [
+      {
+        "a_um": 3.0,
+        "bias": 0.0,
+        "delta": 0.0,
+        "n_local_minima": 1
+      },
+      {
+        "a_um": 3.5,
+        "bias": 0.0,
+        "delta": 0.0,
+        "n_local_minima": 1
+      },
+      {
+        "a_um": 4.0,
+        "bias": 0.0,
+        "delta": 0.0,
+        "n_local_minima": 1
+      }
+    ]
+  },
+  "positive_misfit": {
+    "passes": true,
+    "requires": "delta >= delta_crit 45.8 at all three radii",
+    "exercises": "the delta computation and the flag",
+    "would_catch": "a delta measured from the wrong floor, or a fit that absorbs structure it should not",
+    "sine": "1 sigma, period 50.0 cm^-1",
+    "rows": [
+      {
+        "a_um": 3.0,
+        "delta": 174.45026098156168,
+        "delta_ge_crit": true,
+        "bias": 0.3938906212726663
+      },
+      {
+        "a_um": 3.5,
+        "delta": 174.71329921912385,
+        "delta_ge_crit": true,
+        "bias": 0.2700814772955693
+      },
+      {
+        "a_um": 4.0,
+        "delta": 174.94215055991387,
+        "delta_ge_crit": true,
+        "bias": 0.30194342608607494
+      }
+    ]
+  },
+  "wall_h": 0.8523
+}
