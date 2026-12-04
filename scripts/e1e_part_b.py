@@ -48,7 +48,9 @@ M_WRONG_NM = [1.42, 1.46]
 LAMBDAS = [0.4, 0.5, 2 / 3, 0.75, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2,
            4 / 3, 1.5, 1.75, 2.0]
 N_STARTS = 10
-N_WORKERS = 14
+#: Chris chose 18 on 2026-12-04 (request 09 amendment), so main's 18
+#: jobs run in a single round. Nothing else about the design changes.
+N_WORKERS = 18
 SEED_BASE = 995000
 
 CHI2_90 = 2.706
@@ -353,6 +355,24 @@ def _jobs_controls() -> list[dict]:
     return jobs
 
 
+def _spent_h() -> dict:
+    """Hours already charged to the 3 h cap, read from what the runs wrote.
+
+    The smoke's 0.812 h counts against the cap (request 09 amendment), and so
+    do the controls once they have run.
+    """
+    out = {"smoke_h": 0.0, "controls_h": 0.0}
+    sm = OUT / "smoke.json"
+    if sm.exists():
+        out["smoke_h"] = json.loads(sm.read_text())["wall_s"] / 3600.0
+    cj = OUT / "controls" / "run.json"
+    if cj.exists():
+        out["controls_h"] = json.loads(cj.read_text())["notes"].get("wall_h", 0.0)
+    out["total_h"] = out["smoke_h"] + out["controls_h"]
+    out["remaining_h"] = BUDGET_H - out["total_h"]
+    return out
+
+
 def _run(jobs, run_id, cap_h, extra_config=None):
     OUT.mkdir(parents=True, exist_ok=True)
     stream = OUT / f"{run_id}_cases.jsonl"
@@ -450,11 +470,52 @@ def main() -> None:
         return
 
     if args.mode == "controls":
-        res, wall = _run(_jobs_controls(), "controls", args.cap_hours)
+        sp = _spent_h()
+        print(f"budget {BUDGET_H} h; smoke spent {sp['smoke_h']:.3f} h; "
+              f"controls get {sp['remaining_h']:.3f} h")
+        res, wall = _run(_jobs_controls(), "controls", sp["remaining_h"],
+                         {"spent_before_h": sp["smoke_h"]})
         _report_controls(res, wall)
         return
 
-    res, wall = _run(_jobs_main(), "main", args.cap_hours)
+    # main: re-project from the CONTROLS' actual wall time, not the smoke's
+    # (request 09 amendment). The smoke ran alone; 18 cases at once may each
+    # run slower, and that is exactly what the controls measure.
+    sp = _spent_h()
+    if sp["controls_h"] <= 0:
+        raise SystemExit("main needs the controls' run.json; run the controls first")
+    ctrl = [json.loads(l) for l in
+            (OUT / "controls_cases.jsonl").read_text().splitlines() if l.strip()]
+    slowest = max(c["wall_s"] for c in ctrl) / 3600.0
+    n_main = len(_jobs_main())
+    rounds = int(np.ceil(n_main / N_WORKERS))
+    proj_main = rounds * slowest
+    total = sp["total_h"] + proj_main
+    print(f"re-projection from the controls (not the smoke):")
+    print(f"  slowest control case   {slowest:.3f} h")
+    print(f"  main {n_main} jobs / {N_WORKERS} workers = {rounds} round(s) "
+          f"-> {proj_main:.3f} h")
+    print(f"  spent {sp['total_h']:.3f} h (smoke {sp['smoke_h']:.3f} + controls "
+          f"{sp['controls_h']:.3f})")
+    print(f"  TOTAL {total:.3f} h against the {BUDGET_H} h cap")
+    (OUT / "main_projection.json").write_text(json.dumps(
+        {"slowest_control_case_h": slowest, "rounds": rounds,
+         "projected_main_h": proj_main, "spent_h": sp,
+         "projected_total_h": total, "budget_h": BUDGET_H,
+         "over_budget": bool(total > BUDGET_H),
+         "basis": "the controls' actual wall time, as request 09's amendment "
+                  "requires; the smoke ran alone and understates a full round"},
+        indent=2) + "\n")
+    if total > BUDGET_H:
+        raise SystemExit(f"projected total {total:.3f} h over the {BUDGET_H} h cap; "
+                         "stopping WITHOUT starting main, and trimming nothing "
+                         "(request 09 amendment)")
+    print("  within cap, starting main")
+    res, wall = _run(_jobs_main(), "main", sp["remaining_h"],
+                     {"spent_before_h": sp["total_h"],
+                      "reprojection": {"slowest_control_case_h": slowest,
+                                       "projected_main_h": proj_main,
+                                       "projected_total_h": total}})
     _report_main(res, wall)
 
 
