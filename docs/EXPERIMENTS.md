@@ -1265,9 +1265,10 @@ the cap and report the cases finished. Disk negligible.
 
 **Status:** **Part A DONE** (descriptive, no verdict; reply 15, `f2c22c9`, reviewed
 by the mac 2026-12-04: no contrast is low-RMieS, see "Part A result"). Approved by
-Chris 2026-12-03 ("Approve Part A"). **Part B DRAFT**: nothing in it runs until Chris approves it. Lines marked
-**Chris to decide** are open. Request for Part A:
-`comms/2026-12-03_mac_to_watford_07.md`. Chris approved Part A, not the reading
+Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Chris,
+2026-12-04: "do both, cheap checks and expensive runs too", relayed by the mac).
+Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
+`comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
 
 **Why.**
@@ -1423,7 +1424,106 @@ classes (15 cases × 2 windows) match the reading rule.
   `results/e1/ada_vs_mie.json` is missing from `data_files`, so it has no sha256.
   Minor.
 
+### Part A extra x1: what survives EMSC, and what is left at Δ = 0? (registered 2026-12-04, before any run)
+
+A labelled extra analysis, approved by Chris on 2026-12-04 ("do both, cheap checks
+and expensive runs too"). Descriptive: no fits, no verdict. Part A's stored results
+and its reading don't change.
+
+**Questions.**
+1. How much of the paraffin distortion survives a basic EMSC correction when the
+   reference is the true chemistry? This is the best case for EMSC.
+2. What is left at Δ = 0, where only the Kramers–Kronig dispersion dn gives contrast,
+   and at |Δ| = 0.01?
+3. Part A's controls, rebuilt so that they exercise E1e's code.
+
+**Cases.**
+- Δ ∈ {−0.04, −0.01, 0, +0.01, +0.02, +0.06 (primary), +0.10} × a ∈ {3, 3.5, 4} µm,
+  plus air (n_m 1, n∞ 1.40).
+- Exact Mie, f_β 0.1, n_m 1.44, dn on.
+- Read on the 364-point window; the 441-point window is reported as well.
+- A_abs, s and r exactly as in Part A.
+
+**New measures, per case.** Let u = (ν − 1375)/425, so that u runs from −1 to 1 over
+950–1800 cm⁻¹.
+- **EMSC with the oracle reference.**
+  - Least-squares fit over the window: A_app ≈ b·A_abs + c₀ + c₁u + c₂u².
+  - r_E is the largest |residual|, in AU, σ and % of D.
+  - The corrected spectrum is A_corr = (A_app − c₀ − c₁u − c₂u²)/b, and s_E is
+    `amide_i_position`(A_corr) minus `amide_i_position`(A_abs). b is reported.
+- **The same with a quartic** (add c₃u³ + c₄u⁴). Descriptive only: r_E4, s_E4.
+- **Caveat, stated up front.** No real analysis has the true chemistry as its
+  reference, so this is EMSC's best case.
+  - If a case isn't removable even here, basic EMSC can't remove it.
+  - If it is, that only says EMSC could, given a good reference.
+
+**Reading rule** (the mac's, written before any run). Per (Δ, a), 364-point window:
+- **REMOVABLE:** |s_E| < 1 cm⁻¹ and r_E < 0.02 D;
+- **NOT REMOVABLE:** anything else.
+- "Removable by basic EMSC at that contrast" only if all three radii are REMOVABLE.
+- Part A's SMALL / MODERATE / LARGE classes are also given for the new Δ (0, ±0.01).
+
+**Controls.** Each one must say what code it exercises.
+- *Positive 1: E1e's path (must fire).*
+  - Setup: air, f_β 0, a = 3, 3.5 and 4, run through the same function that
+    measures the main cases (n_m = 1).
+  - Requirement: the apparent Amide I position, minus E1's vanishing-scatter
+    reference computed as `_shift` computes it, equals the stored
+    `amide_i_shift_mie_cm1` to 0.01 cm⁻¹.
+  - What it exercises: E1e's A_app path and its peak measurement. It fires because
+    the shifts are −21 to −33 cm⁻¹.
+- *Positive 2: the EMSC measure (must fire).* Air at a = 3.5: r_E ≥ 0.02 D. A scale
+  and a quadratic can't undo a 33 cm⁻¹ band shift, so a fit that reports a small
+  residual here is broken.
+- *Negative (must not fire).* At each wax radius, build a spectrum that differs from
+  the chemistry only by scale and baseline, and run it through the same code as the
+  main cases:
+  - A_neg = 1.2·A_abs + 0.01 + 0.02u + 0.01u² must give r_E ≤ 1e-9 AU and
+    |s_E| ≤ 0.01 cm⁻¹.
+  - A_lin = 1.2·A_abs + 0.01 + 0.02u must give |s| ≤ 0.01 cm⁻¹ through Part A's s.
+  - This is a real change that must not register as distortion, unlike Part A's
+    negative control, which compared a call with itself.
+- *Direction unit test (must catch the broken variants).*
+  - At Δ +0.06 with dn on and a = 3.5, `medium.qext_mie_medium` agrees with an
+    independent in-medium route to 1e-9, relative.
+  - The same comparison with an inverted ratio (n_m/n) and with an unscaled ν must
+    each differ by more than 1e-3, relative. Run both broken variants and report
+    the numbers.
+  - The independent route: miepython's own medium argument, if the installed
+    version has one. Otherwise, a hand-written ADA with phase 4πaν(n − n_m) and
+    absorption 4πaνk, checked against `qext_ada_medium`, with the same broken
+    variants. Say which route was used.
+
+**Mac's expectation, written before any run.**
+- At Δ +0.06, EMSC removes most of r (the band scaling and the curved baseline) but
+  not the shift. So NOT REMOVABLE, because of s_E.
+- At Δ = 0 the distortion isn't zero, because dn still gives contrast.
+- I don't know whether Δ = 0 and ±0.01 are REMOVABLE.
+
+**Budget.**
+- CPU: seconds, one process, one thread. At most 0.25 h in total, including tests.
+- Outputs: `results/e1e_part_a_x1/result.json`, its `run.json`, and one PNG under 1 MB
+  showing A_app, A_abs and A_corr at 3.5 µm for Δ = 0, +0.02 and +0.06.
+- `data_files` lists every stored file read, with its sha256.
+
 ### Part B: does exact Mie still break the ridge?
+
+**Approved** by Chris, 2026-12-04 ("do both, cheap checks and expensive runs too").
+The open points are settled as follows:
+- **Worth running:** yes, Chris's decision.
+- **A measured index first:** a second, wider search (PubMed, Consensus, the web) on
+  2026-12-04 found no measured mid-infrared index in 1000–1800 cm⁻¹, either for
+  paraffin or for dried or embedded tissue.
+  - The 1.1–1.5 range often quoted for tissue is the search range of RMieS-EMSC's
+    fit, not a measurement.
+  - One lead remains unchecked: the PNNL n/k database (PNNL-39005).
+- **The primary Δ stays +0.06, as a guess.** Chris didn't pick another value. All
+  four Δ are reported in any case, and Part A shows the distortion depends strongly
+  on Δ.
+
+**Gate.** Part B starts only after x1's direction unit test and x1's controls pass,
+because Part B rests on the same medium reduction. It does not wait for the mac's
+review of x1.
 
 **Profile.** As E1c, with three changes learned from E1c and E1d:
 - λ grid: 0.4, 0.5, 2/3, 0.75, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.2, 4/3, 1.5, 1.75, 2.
@@ -1451,6 +1551,14 @@ n_m = 1.44, fitted with n_m = 1.42 and 1.46, 3 radii, 6 cases. 18 in all.
   λ = 0.4 and 0.5 are outside.)
 - *Unit tests:* n_m = 1 reproduces `forward` to 1e-12; with k = 0 and n∞ = n_m,
   Q_ext = 0 to 1e-9 (a sphere that only differs by k still scatters); halving a small Δ divides Q_sca by 4 ± 5 %.
+  Also x1's direction test, including both broken variants.
+- *For every control, the reply says what code it exercises and what failure it
+  would catch.* Where it claims a test would catch a fault, it runs the broken
+  variant. Learned from Part A, whose two controls did not exercise E1e's code.
+  - The positive control exercises the fit and profile machinery at n_m = 1, not the
+    medium reduction.
+  - The negative control exercises the medium ADA path and the optimiser's ability
+    to find the exact ADA ridge at n_m = 1.44.
 
 **Criteria**, judged on the primary Δ = +0.06 at all three radii (E1c's own):
 - **RETURNS:** Δχ² < 2.706 at every λ in [2/3, 4/3]. No radius from one spectrum.
@@ -1488,13 +1596,8 @@ n_m = 1.44, fitted with n_m = 1.42 and 1.46, 3 radii, 6 cases. 18 in all.
   and E1d both overran their projections.
 - **Hard cap 3 h, acting inside a case** (between λ solves, as in E1d x1), so `run.json`
   is always written. Project from a smoke test first; over 3 h means stop and report.
-- Part A first, so its result doesn't wait on Part B. Part B may be dropped if Part A
-  says scatter is negligible. **Chris to decide** whether A alone is enough.
+- Part A came first and is done. x1 runs before Part B (see the gate above).
 - Start from a clean tree, report `uptime`, rat-lung has precedence.
-
-**Before approval, Chris to decide:** the primary Δ (+0.06 is a guess); whether Part B
-is worth running given it can only close a route; whether to look for a measured
-paraffin index first.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

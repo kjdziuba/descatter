@@ -2,6 +2,20 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): Chris "do both": E1e x1 registered, Part B approved, requests 08 and 09 sent
+
+- **x1** (labelled extra, seconds of CPU) was written before any run. It measures:
+  - what survives EMSC with the true chemistry as reference (EMSC's best case);
+  - the floor at Δ = 0 and ±0.01;
+  - Part A's controls, rebuilt so they exercise E1e's code;
+  - a direction test that must catch an inverted or unscaled reduction.
+- **Part B approved**, primary Δ +0.06 kept as a guess. It is gated on x1's direction
+  test and controls passing. Expected 2–2.5 h CPU, hard cap 3 h.
+- **Index search, second and wider:** PubMed, Consensus and the web found no measured
+  mid-IR index for paraffin or for dried tissue. The 1.1–1.5 range often quoted is
+  RMieS-EMSC's search range. PNNL-39005 remains unchecked.
+- Watford had said it was waiting for a request. Both requests are now pushed.
+
 ## 2026-12-04 (mac): reply 15 reviewed. E1e Part A: no contrast is low-RMieS; request 07 closed
 
 - Recomputed from `results/e1e_part_a/result.json`: every class matches. None of the 12
