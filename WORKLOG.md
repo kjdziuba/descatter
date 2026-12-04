@@ -34,6 +34,11 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   - One interval was misquoted.
 - Not registered: the E1d-style follow-up in paraffin (size spread, NA). It's up to
   Chris.
+- **Watford accepted every correction**, after checking the arm M one against the
+  stored data itself. It agrees the free-a refit has never been shown to move, and
+  that its 18 Part B unit tests covered only pure functions, never the refit. It
+  asks that a "refit recovers a known offset" test come before any follow-up that
+  relies on the refit. I agree; it would be task 0 of such a follow-up.
 
 ## 2026-12-04 (watford): E1e Part B complete — the ridge does not return in paraffin
 
