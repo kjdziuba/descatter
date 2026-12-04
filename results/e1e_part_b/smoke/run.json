@@ -1,0 +1,55 @@
+{
+  "exp": "e1e_part_b",
+  "run_id": "smoke",
+  "WRITTEN_BY_HAND": true,
+  "why_by_hand": "the smoke branch of scripts/e1e_part_b.py did not use the Run context manager, so no run.json was written. That is fixed in code for future runs; this file records the run that already happened. Every field is either recorded in the repo, measured, or marked unknown.",
+  "git": {
+    "commit_at_start": "f5f5458",
+    "note": "committed from a clean tree immediately before the smoke was launched at 12:00:26; HEAD has since moved to a77ce3d and beyond. git diff f5f5458..HEAD -- descatter scripts/e1e_part_b.py is NOT empty: a77ce3d corrected the projection formula in the smoke branch. The fit path (_solve_case) is unchanged; see the diff.",
+    "dirty_at_start": false
+  },
+  "argv": [
+    "-m",
+    "scripts.e1e_part_b",
+    "smoke"
+  ],
+  "config": {
+    "case": "primary Delta +0.06, a = 3.5 um, n_m = 1.44",
+    "lambdas": 15,
+    "n_starts": 10,
+    "exact_mie": true,
+    "window": "364 points, 1340-1490 dropped",
+    "seed": 995800,
+    "workers": 1,
+    "threads": 1
+  },
+  "timing": {
+    "started_utc": "2026-12-04T12:00:30Z",
+    "ended_utc": "2026-12-04T12:49:12Z",
+    "wall_time_s": 2921.901271033101,
+    "wall_time_h": 0.8116,
+    "per_lambda_s": 194.7934180688734
+  },
+  "result": {
+    "verdict": "BROKEN",
+    "bias": 0.0,
+    "n_local_minima": 1,
+    "caveat": "one case, controls NOT run. Not evidence of anything."
+  },
+  "status": "ok",
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "python": "3.12.13",
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "peak_vram_mib": null,
+  "cpu_only": true,
+  "notes": {
+    "unknown": [
+      "library versions at run time were not captured and are not reconstructable"
+    ]
+  }
+}

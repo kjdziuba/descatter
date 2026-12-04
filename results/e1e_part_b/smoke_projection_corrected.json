@@ -1,0 +1,23 @@
+{
+  "WRITTEN_BY_HAND": true,
+  "corrects": "results/e1e_part_b/smoke.json",
+  "why_separate": "outputs come from code; corrections go beside them, not into them (mac, 2026-12-04). I had edited smoke.json in place after the run, which left no file that was purely what the code produced.",
+  "restoration_note": "smoke.json has been restored to the code's output. No pristine copy existed in git -- my edit preceded the only commit of that file (a77ce3d) -- so it was reconstructed. Every value is preserved verbatim from the edited file except 'within_budget', which the code computed as projected_h <= budget_h, i.e. 1.623 <= 3.0, so True. I had overwritten it with False.",
+  "the_script_projection_is_wrong": {
+    "value_h": 1.6232784839072782,
+    "why": "it lumps all 23 jobs into ceil(23/14) = 2 rounds, but request 09 requires the controls to pass BEFORE main starts, so they run as separate pools and cannot share a round. It also ignores the smoke's own cost, which the 3 h cap explicitly covers.",
+    "fixed_in_code": "a77ce3d"
+  },
+  "corrected_projection": {
+    "one_case_h": 0.8116,
+    "smoke_already_spent_h": 0.8116,
+    "controls_h": 0.8116,
+    "controls_note": "5 jobs in 1 round; the 3 positive controls use exact Mie on 441 points and dominate, the 2 ADA negatives are much cheaper",
+    "main_h": 1.6233,
+    "main_note": "18 jobs on 14 workers = 2 rounds; each round costs one case",
+    "total_h": 3.2466,
+    "budget_h": 3.0,
+    "OVER_BUDGET": true,
+    "lower_bound": "this assumes every case costs what the smoke cost and that extra refits are free. The smoke found 1 local minimum; cases with more will cost more, so the true total is higher."
+  }
+}

@@ -398,9 +398,25 @@ def main() -> None:
         job = {"kind": "case", "label": "smoke", "seed": SEED_BASE + 800,
                "a_um": 3.5, "n_m_data": N_M, "n_m_fit": N_M,
                "n_inf_true": N_M + PRIMARY_DELTA}
+        OUT.mkdir(parents=True, exist_ok=True)
+        # the smoke writes a run.json like every other run (mac, 2026-12-04):
+        # it was the one branch here that did not, so the 0.81 h it costs had
+        # no provenance of its own
         t0 = time.perf_counter()
-        r = _solve_case(job)
-        wall = time.perf_counter() - t0
+        with Run("e1e_part_b", "smoke", config={
+                "purpose": "time one case at the primary contrast and project "
+                           "the whole run (request 09, task 2)",
+                "case": {k: v for k, v in job.items()},
+                "lambdas": LAMBDAS, "n_starts": N_STARTS,
+                "window": "364 points, 1340-1490 dropped",
+                "workers": 1, "threads_per_worker": 1,
+                "budget_h": BUDGET_H}) as smoke_run:
+            r = _solve_case(job)
+            wall = time.perf_counter() - t0
+            smoke_run.notes["wall_s"] = round(wall, 1)
+            smoke_run.notes["verdict"] = r["verdict"]
+            smoke_run.notes["bias"] = r.get("bias")
+            smoke_run.notes["n_local_minima"] = r["n_local_minima"]
         # The control gate in request 09 means controls must PASS before main
         # starts, so they run as separate pools and cannot share a round. The
         # 3 h cap also covers the smoke itself. An earlier version of this
@@ -411,7 +427,6 @@ def main() -> None:
         rounds_main = int(np.ceil(n_main / N_WORKERS))
         rounds = rounds_ctrl + rounds_main
         proj = (1 + rounds) * wall / 3600          # +1 for the smoke already spent
-        OUT.mkdir(parents=True, exist_ok=True)
         (OUT / "smoke.json").write_text(json.dumps(
             {"wall_s": wall, "per_lambda_s": wall / max(1, len(r["lambdas"])),
              "n_controls": n_ctrl, "n_main": n_main,

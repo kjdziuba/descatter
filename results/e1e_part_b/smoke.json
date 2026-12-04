@@ -5,24 +5,8 @@
   "rounds": 2,
   "projected_h": 1.6232784839072782,
   "budget_h": 3.0,
-  "within_budget": false,
+  "within_budget": true,
   "verdict": "BROKEN",
   "n_local_minima": 1,
-  "bias": 0.0,
-  "projection_in_script_IS_WRONG": {
-    "value_h": 1.6232784839072782,
-    "why": "it lumps all 23 jobs into ceil(23/14) = 2 rounds, but request 09 requires the controls to pass BEFORE main starts, so they run as separate pools and cannot share a round. It also ignores the smoke's own cost, which the 3 h cap explicitly covers."
-  },
-  "projection_corrected": {
-    "one_case_h": 0.8116,
-    "smoke_already_spent_h": 0.8116,
-    "controls_h": 0.8116,
-    "controls_note": "5 jobs in 1 round; the 3 positive controls use exact Mie on 441 points and dominate, the 2 ADA negatives are much cheaper",
-    "main_h": 1.6233,
-    "main_note": "18 jobs on 14 workers = 2 rounds; each round costs one case",
-    "total_h": 3.2466,
-    "budget_h": 3.0,
-    "OVER_BUDGET": true,
-    "lower_bound": "this assumes every case costs what the smoke cost and that extra refits are free. The smoke found 1 local minimum; cases with more will cost more, so the true total is higher."
-  }
+  "bias": 0.0
 }
