@@ -1,0 +1,118 @@
+{
+  "exp": "e1e_part_a_x1",
+  "run_id": "x1",
+  "git": {
+    "commit": "8310996c3ad8b2a06f3c7ef69daca6a1d00defe4",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_a_x1/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "8310996c3ad8b2a06f3c7ef69daca6a1d00defe4",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "E1e Part A extra x1: what survives basic EMSC with an oracle reference, what is left at Delta = 0, and Part A's controls rebuilt to exercise E1e's code",
+    "labelled_extra": true,
+    "runs_fits": false,
+    "changes_part_a": false,
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      -0.01,
+      0.0,
+      0.01,
+      0.02,
+      0.06,
+      0.1
+    ],
+    "primary_delta": 0.06,
+    "radii_um": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "f_beta": 0.1,
+    "emsc": "A_app ~ b*A_abs + c0 + c1 u + c2 u^2, u = (nu-1375)/425, oracle reference (the true chemistry); quartic reported too",
+    "removable_rule": "|s_E| < 1 cm^-1 and r_E < 0.02 D",
+    "caveat": "no real analysis has the true chemistry as its reference, so this is EMSC's best case"
+  },
+  "data_files": [
+    {
+      "path": "/home/u37314kd/Projects/descatter/results/e1/ada_vs_mie.json",
+      "bytes": 8602,
+      "sha256": "c13fe03b017771a8305410e9250d74a131f4bad53eb1bf185aedfe5066ca69e8"
+    }
+  ],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 2.898,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "CONTROLS_PASS": true,
+    "per_delta": {
+      "-0.04": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "-0.01": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "+0.00": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "+0.01": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "+0.02": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "+0.06": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ],
+      "+0.10": [
+        "NOT REMOVABLE",
+        "NOT REMOVABLE",
+        "NOT REMOVABLE"
+      ]
+    }
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_a_x1.py"
+  ]
+}
