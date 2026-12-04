@@ -1,0 +1,242 @@
+{
+  "exp": "e1e_part_c",
+  "run_id": "main",
+  "git": {
+    "commit": "625bc8015ab3741428ab8a14892f5901d01817af",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_c/main_cases.jsonl",
+      "?? results/e1e_part_c/main_projection.json"
+    ]
+  },
+  "git_at_start": {
+    "commit": "625bc8015ab3741428ab8a14892f5901d01817af",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_c/main_projection.json"
+    ]
+  },
+  "git_moved_during_run": false,
+  "commit_changed_during_run": false,
+  "config": {
+    "lambdas": [
+      0.4,
+      0.5,
+      0.6666666666666666,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.2,
+      1.3333333333333333,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "n_starts": 10,
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      0.06,
+      0.1
+    ],
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "s_spread": 0.1,
+    "na": 0.62,
+    "delta_crit": 45.8,
+    "seed_base": 996000,
+    "cap_h": 1.9562,
+    "workers": 18,
+    "refit": "descatter.refit.refit_free_a (least_squares, trf, scaled)",
+    "profile_optimiser": "Part B's L-BFGS-B, unchanged",
+    "jobs": [
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": -0.04,
+        "a_um": 3.0,
+        "label": "PD-0.04a3.0",
+        "seed": 996000
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": -0.04,
+        "a_um": 3.5,
+        "label": "PD-0.04a3.5",
+        "seed": 996001
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": -0.04,
+        "a_um": 4.0,
+        "label": "PD-0.04a4.0",
+        "seed": 996002
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "PD+0.06a3.0",
+        "seed": 996003
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "PD+0.06a3.5",
+        "seed": 996004
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "PD+0.06a4.0",
+        "seed": 996005
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.1,
+        "a_um": 3.0,
+        "label": "PD+0.10a3.0",
+        "seed": 996006
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.1,
+        "a_um": 3.5,
+        "label": "PD+0.10a3.5",
+        "seed": 996007
+      },
+      {
+        "kind": "case",
+        "arm": "P",
+        "delta": 0.1,
+        "a_um": 4.0,
+        "label": "PD+0.10a4.0",
+        "seed": 996008
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": -0.04,
+        "a_um": 3.0,
+        "label": "ND-0.04a3.0",
+        "seed": 996009
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": -0.04,
+        "a_um": 3.5,
+        "label": "ND-0.04a3.5",
+        "seed": 996010
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": -0.04,
+        "a_um": 4.0,
+        "label": "ND-0.04a4.0",
+        "seed": 996011
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "ND+0.06a3.0",
+        "seed": 996012
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "ND+0.06a3.5",
+        "seed": 996013
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "ND+0.06a4.0",
+        "seed": 996014
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.1,
+        "a_um": 3.0,
+        "label": "ND+0.10a3.0",
+        "seed": 996015
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.1,
+        "a_um": 3.5,
+        "label": "ND+0.10a3.5",
+        "seed": 996016
+      },
+      {
+        "kind": "case",
+        "arm": "N",
+        "delta": 0.1,
+        "a_um": 4.0,
+        "label": "ND+0.10a4.0",
+        "seed": 996017
+      }
+    ],
+    "reprojection": {
+      "gate_total_h": 1.9958833333333335
+    }
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 3225.142,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 0.8956,
+    "cases": 18
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_c.py",
+    "main"
+  ]
+}

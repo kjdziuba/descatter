@@ -1,0 +1,16 @@
+{
+  "slowest_control_case_h": 0.8519722222222222,
+  "part_b_case_h": 0.9520833333333333,
+  "rounds": 1,
+  "control_based_total_h": 1.8957722222222224,
+  "part_b_based_total_h": 1.9958833333333335,
+  "gate_total_h": 1.9958833333333335,
+  "budget_h": 3.0,
+  "spent": {
+    "task0_h": 0.1915,
+    "controls_h": 0.8523,
+    "total_h": 1.0438,
+    "remaining_h": 1.9562
+  },
+  "over_budget": false
+}
