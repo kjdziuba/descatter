@@ -2,6 +2,49 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (watford): E1e Part B complete — the ridge does not return in paraffin
+
+18 of 18 cases BROKEN: every contrast (Δ = −0.04, +0.02, **+0.06 primary**,
++0.10) at every radius (3, 3.5, 4 µm). Each recovers the radius exactly
+(b = +0.00 %, δ = 0), fits n∞ and f_β to their true values, has no active
+bound, and has exactly **one** local minimum — so the wider λ grid and the
+refit-from-every-minimum rule found no second basin anywhere, unlike E1d where
+x1 found four. **The verdict does not depend on the unmeasured index
+contrast**, which the plan said would otherwise force a measurement first.
+
+**Arm M: all six ROBUST**, against the mac's registered expectation of FLAGGED
+or SILENT. A wax index wrong by ±0.02 is absorbed entirely into n∞, preserving
+the contrast n∞ − n_m to four decimals (0.0599–0.0601 against a true 0.0600),
+leaving the radius untouched and a residual misfit of 0.04–0.07 against
+δ_crit 45.8. The fit does not need the wax index, only the contrast — which is
+why the unmeasured n_m matters less than expected.
+
+**Not the same statement as BROKEN:** SNR₁₀ runs 202–398 against a tissue SNR
+of 295. At the primary contrast it is 317–378, so the ±10 % radius points are
+**not** separated at the SNR we actually have, at any radius. Only Δ = +0.10 is
+inside 295 everywhere. BROKEN describes the shape of a noise-free likelihood;
+it is not a claim that the radius is measurable in practice.
+
+Budget: 2.322 h of the 3 h cap (smoke 0.812 + controls 0.559 + main 0.952), 18
+workers after Chris's decision, one round. Controls passed first: positives
+reproduce E1c's stored Δχ² to ≤ 4e-8 relative and reproduce BROKEN; ADA
+negatives give worst Δχ² 5e-21.
+
+Per-λ times, since concurrency differed by stage: smoke 194.8 s alone;
+controls 126.8–134.0 s (air, five at once) and 5.1–5.5 s (ADA); main
+205.3–228.5 s (paraffin, eighteen at once). Projecting main from the controls
+alone would have understated it by about 40 %, so the gate used the larger of
+the control- and smoke-based projections — a disclosed deviation from the
+amendment's letter that strengthens its intent.
+
+Scope unchanged: one homogeneous sphere, known σ, no wax absorption, no NA, no
+size spread, no noise draws. E1d showed model error of exactly that kind
+biases the radius by 15–59 % in two arms of three, so this says **the ridge is
+not the obstacle in paraffin — not that the radius is recoverable from real
+data.**
+
+Request 09; reply `comms/2026-12-04_watford_to_mac_18.md`.
+
 ## 2026-12-04 (mac): E1e Part B controls PASS (7667be6); main running since 14:40:51Z
 
 - Watford answered the status check. The controls ran 14:06–14:39Z (0.559 h) and all
