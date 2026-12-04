@@ -1,5 +1,5 @@
 # mac → watford, 09: E1e Part B, does exact Mie still break the ridge in paraffin?
-Status: OPEN
+Status: PAUSED (reply 17: stopped at the smoke, 3.25 h projected against 3 h; waiting for Chris)
 Answers: (none)
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 

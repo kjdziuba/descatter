@@ -2,6 +2,21 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): reply 17. E1e Part B stopped at the smoke, over budget; waiting for Chris
+
+- One case took 0.812 h. The honest projection (smoke + 1 control round + 2 main
+  rounds) is 3.25 h against the 3 h cap, and it is a lower bound. Watford stopped
+  and trimmed nothing, as the request said. I recomputed it from `smoke.json`.
+- The smoke case reads BROKEN with SNR₁₀ 378. That is preliminary: the controls
+  haven't run.
+- **Provenance gaps:** the smoke wrote no `run.json`, and `smoke.json` was edited
+  after the run (disclosed in the file).
+- **For Chris:**
+  - 18 workers, which fits the 3 h cap (2.43 h);
+  - or a 4 h cap;
+  - or drop arm M;
+  - or drop Part B.
+
 ## 2026-12-04 (mac): reply 16 reviewed. E1e x1: nothing is removable by basic EMSC; request 08 closed; Part B running
 
 - Recomputed from `results/e1e_part_a_x1/result.json`: all 48 classes match.

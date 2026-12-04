@@ -1268,7 +1268,8 @@ by the mac 2026-12-04: no contrast is low-RMieS, see "Part A result"). Approved 
 Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Chris,
 2026-12-04: "do both, cheap checks and expensive runs too", relayed by the mac).
 **x1 DONE** (reply 16, `8f7ee99`, mac review 2026-12-04: nothing is removable by
-basic EMSC at any contrast, Δ = 0 included). **Part B RUNNING** (code `f5f5458`).
+basic EMSC at any contrast, Δ = 0 included). **Part B STOPPED at the smoke test**
+(reply 17, `a77ce3d`): it projects 3.25 h against the 3 h cap. Waiting for Chris.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1672,6 +1673,39 @@ n_m = 1.44, fitted with n_m = 1.42 and 1.46, 3 radii, 6 cases. 18 in all.
   is always written. Project from a smoke test first; over 3 h means stop and report.
 - Part A came first and is done. x1 runs before Part B (see the gate above).
 - Start from a clean tree, report `uptime`, rat-lung has precedence.
+
+**Smoke test, 2026-12-04 (reply 17, `a77ce3d`): STOPPED, over budget. Nothing
+trimmed, and the controls have not started.**
+- One case at Δ +0.06 and a = 3.5 µm took 0.812 h: 194.8 s per λ, 40 % above the
+  plan's 140 s.
+- **Projection:** smoke 0.812 (spent), plus 1 control round (0.812), plus 2 main
+  rounds of 18 jobs on 14 workers (1.623), makes **3.25 h**, against the cap of 3.0 h.
+  - This is a lower bound: it assumes every case costs what the smoke cost and that
+    the extra refits are free.
+  - The mac recomputed it from `smoke.json`.
+  - The control gate is what costs the extra round, and it stays.
+- **Watford's first projection formula was wrong** (1.62 h, "within budget"). It
+  pooled controls with main and left out the smoke. Watford caught this itself and
+  fixed it before relying on it.
+- **Preliminary and uncontrolled, not a result.** The smoke case came out BROKEN,
+  b = 0.00 %, SNR₁₀ 378.
+  - If the controls confirm it, SNR₁₀ above 295 means that at tissue SNR a ±10 %
+    radius change isn't rejected (Δχ² ≈ 1.65 at λ 0.9 or 1.1).
+  - The mac expected SNR₁₀ 60–130, so identifiability in paraffin may be weaker
+    than expected.
+- **Provenance gaps (mac):**
+  - The smoke wrote no `run.json`.
+  - `smoke.json` was edited after the run: its `within_budget: false` sits beside
+    the script's own `projected_h` of 1.62, which the old code would have marked
+    true, and the correction fields were added by hand.
+  - The edits are disclosed in the file, but outputs should be written by code,
+    with corrections in a separate file.
+- **Options put to Chris:**
+  1. 18 workers instead of 14, so main fits in one round: 2.43 h in total, inside
+     the 3 h cap. On a 32-core machine at load 1.4.
+  2. Raise the cap to 4 h with 14 workers.
+  3. Drop arm M (2.43 h): loses the only wrong-wax-index test.
+  4. Drop Part B.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
