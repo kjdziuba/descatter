@@ -1274,7 +1274,8 @@ depend on the unmeasured contrast. At tissue SNR the radius is pinned to about
 ±10–15 % at the primary contrast in the best-case model. **Arm M ROBUST**: a wrong
 wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
-18 workers.)
+18 workers.) **Part C DRAFT** (mac, 2026-12-04): model error (size spread and
+aperture) in paraffin, starting with a fix and test for the refit. Not approved.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1850,6 +1851,170 @@ reply 18 gives.**
   - So the ADA ridge is not the obstacle in paraffin.
   - Whether the radius survives model error in paraffin is untested. That is the
     follow-up this plan names if BROKEN; it isn't registered.
+
+### Part C: does the radius survive model error in paraffin? (DRAFT)
+
+**Status: DRAFT** (mac, 2026-12-04, at Chris's request: "Draft it"). Nothing runs
+until Chris marks it APPROVED. The mac wrote the design, thresholds and
+expectations below before any run.
+
+**Question.** Part B shows that in paraffin, with the ideal model, one spectrum
+pins the radius to about ±10–15 %. In air, E1d found that two real-world model
+errors bias the radius badly: a spread of sizes (+34–36 %) and the microscope's
+collection aperture (−15 to −59 %). Do they still do so in paraffin, where the
+distortion is about 11× milder (Part A)? And if the radius is wrong, does the fit
+warn you?
+
+**Task 0, first: make the free-a refit move, and prove it.** Part B's refit never
+left its start (see "Part B result"). Everything below leans on the refit, so
+nothing else runs until this passes.
+- Watford diagnoses why the refit stalled and chooses the fix. Possible fixes:
+  `scipy.optimize.least_squares` on the residual vector with parameter scaling, a
+  better finite-difference step, or a polish step. The profile solves keep Part B's
+  optimiser, so the profiles stay comparable with Part B.
+- Store the optimiser's exit status, message and evaluation count for every solve.
+- **Refit tests** (each must pass at all three radii, with the refit started from
+  the λ = 1 profile solution, as in Part B):
+  - *T1, a known small offset.* Part B's arm M data, fitted with n_m = 1.42 and 1.46.
+    By the exact symmetry, the answer is b = +1.408 % and −1.370 %, with χ² = 0.
+    Required: |b − predicted| ≤ 0.1 points and χ² ≤ 0.001.
+  - *T2, a known large offset.* Part B's primary data generated at 1.07·a_true and
+    labelled a_true; the exact answer is b = +7.0 % with χ² = 0. 1.07 is not a grid
+    point. Required: |b − 7.0| ≤ 0.1 points and χ² ≤ 0.001.
+  - *T3, no offset.* Part B's primary data at a_true. Required: |b| ≤ 0.1 points and
+    χ² ≤ 1e-6. This checks that the fix doesn't push a correct fit off.
+  - *The broken variant:* Part B's own refit must **fail** T1. We know it does, so if
+    it passes, the test is wrong.
+- What these exercise: the refit routine alone, not the profile or the generators.
+  They would catch a refit that stalls, stops early, or drifts from a correct start.
+- **T1 also corrects the record:** its b values replace the stalled arm M values in
+  "Part B result", labelled as a correction.
+
+**Fit model.** Part B's, unchanged:
+- one homogeneous sphere, exact in-medium Mie, n_m = 1.44, known σ;
+- 364 points (1340–1490 cm⁻¹ dropped), seven free parameters, n∞ in [1.3, 1.6].
+
+**Data.** Noise-free, Part B's truth (f_β 0.1, φ 0.2, amplitude 1, baselines 0),
+with one model error per case. a_true ∈ {3, 3.5, 4} µm.
+- The model error enters where the in-medium Q is computed.
+- E1d's generators in `descatter/misspec.py` are reused through the medium reduction.
+  In-medium Mie is vacuum Mie at (n_m·ν, n/n_m, k/n_m), so call them with those
+  arguments. Don't edit `misspec.py`.
+
+| arm | what the data contain | level |
+|---|---|---|
+| P, size spread | E1d's: Gaussian radii, mean a_true, relative SD s, cut at ±3 SD, area-weighted ⟨a²Q_ext⟩/⟨a²⟩, 21 nodes | s = 10 % (E1d's primary) |
+| N, collection aperture | E1d's: Q_app = Q_ext − Q_sca collected within a cone. In paraffin the cone's half-angle in the medium is asin(NA/n_m), refracted at a flat paraffin–air surface, so call `qext_na` with NA/n_m. Fresnel losses ignored | NA = 0.62 (E1d's primary; the Cary 620's 15× objective, never separately confirmed) |
+
+**Cases: 2 arms × 3 contrasts (Δ = −0.04, +0.06 primary, +0.10) × 3 radii = 18.**
+That is one round on 18 workers.
+- **Contrasts instead of E1d's extra levels.** In E1d the non-primary levels gave
+  no usable dose–response (cases that hit the edge of the λ grid). The open variable
+  now is the unmeasured contrast.
+- −0.04 covers the negative side; +0.10 is the strongest scattering, where model
+  error should bite hardest.
+- +0.02 is dropped: in Part B it behaved like +0.06, and it scatters least.
+- Core–shell (arm C) is dropped: it was ROBUST in air (−1 to −2 %), and in paraffin
+  the core should be absorbed into n∞ even more easily.
+
+**Per case.** Part B's procedure:
+- the 15-point λ grid with 10 starts per λ (ridge, mirrored ridge, truth, the
+  neighbouring λ's solution, random ones);
+- then the **fixed** refit from every local minimum, the ends included, with no
+  cut;
+- every fitted parameter stored at every λ, with bound flags. Seeds 996000 + case
+  index.
+- The global best fit defines b = â/a_true − 1 and δ = min χ².
+
+**Controls** (after task 0 passes; stop and report if any fails):
+- *Negative (must not fire).*
+  - Each generator at its null setting (s → 0, NA → 0) reproduces Part B's data to
+    ≤ 0.001σ at every point.
+  - The full case procedure on those data gives |b| < 0.5 % and δ < 0.01 at all
+    three radii, at Δ = +0.06.
+  - Exercises the generator wiring and the whole pipeline. It would catch a
+    generator that changes the data at its null, or a pipeline that biases the
+    radius. The truth is one of the starts, so it can't test the search; T1–T2 do.
+- *Positive, misfit (must fire).*
+  - Part B's primary data plus a sinusoid of amplitude 1σ and period 50 cm⁻¹ across
+    the window. Nothing in the model oscillates on that scale, so expect
+    δ ≈ N/2 ≈ 180.
+  - Required: δ ≥ δ_crit at all three radii.
+  - Exercises the δ computation and the flag. It would catch a δ measured from the
+    wrong floor, or a fit that absorbs structure it shouldn't.
+- *Positive, bias:* T2 in task 0 already requires the procedure to find a known
+  +7 % offset.
+- *Generator unit tests:*
+  - at n_m = 1, each in-medium generator reproduces E1d's to ≤ 1e-10 relative;
+  - s → 0 and NA → 0 reproduce `qext_mie_medium` to ≤ 1e-8;
+  - doubling the P nodes changes Q by ≤ 1e-6;
+  - full-sphere collection (NA/n_m → 1) gives miepython's in-medium Q_sca to ≤ 1e-6.
+- For every control and test, the reply says what it exercises and what it would
+  catch. Where it claims a test would catch a fault, it runs the broken variant.
+
+**Pre-registered criteria.** E1d's, per arm, judged at Δ = +0.06 on the three radii,
+with δ_crit = 45.8 (N − p = 357, as Part B):
+- **ROBUST:** |b| ≤ 10 % at all three radii.
+- **FLAGGED:** not robust, but every radius with |b| > 10 % has δ ≥ δ_crit.
+- **SILENT:** at least one radius with |b| > 10 % and δ < δ_crit.
+- Overall: **survives** if both arms are ROBUST, **fails silently** if either is
+  SILENT, **mixed** otherwise.
+- Δ = −0.04 and +0.10 are classed the same way. If an arm's class differs between
+  contrasts, the finding is that the answer depends on the unmeasured contrast (Part
+  B's rule).
+- Note that 10 % is about the ideal model's own resolution at tissue SNR (Part B).
+  So ROBUST means the model error is no bigger than the noise already allows.
+- Reported for every case: b, δ, the Δχ²(λ) curve relative to the global minimum,
+  the interval, SNR₁₀, fitted n∞, f̂_β − 0.1 (does scatter error leak into
+  chemistry?), active bounds, the number of local minima, every refit with its
+  exit status, and the largest residual in σ.
+- **δ is reported for the good cases too.** In E1d the flag fired in all 27 cases,
+  good ones included, so it said "the model is wrong", not "the radius is wrong".
+
+**Mac's expectation, written before any run** (my last three were partly wrong):
+- **P: ROBUST at every contrast.** Area weighting makes the effective radius about
+  2 % larger at s = 10 %. Air's +34 % came from a rugged landscape with several
+  basins, and Part B found one basin everywhere in paraffin.
+- **N: uncertain.**
+  - The cone in paraffin is narrower (25.5° against 38.3° in air), and scattering
+    is weaker.
+  - But n∞ is free, so the fit may explain the lost scatter by lowering the
+    contrast rather than the radius. That would leave the radius right and n∞
+    wrong.
+  - I lean ROBUST at −0.04 and +0.06, with the largest bias at +0.10.
+- **The flag:** I expect δ < δ_crit in many cases, because the distortion is mild.
+  So any case that isn't ROBUST risks being SILENT.
+
+**Scope, stated up front.**
+- Out: core–shell; non-sphericity; wax absorption; noise draws; fitting a richer
+  model (size spread or aperture inside the fit); Δ = +0.02; E1d's non-primary
+  levels; real PCUK2023 spectra.
+- **The aperture model is first-order.** A Cassegrain collects over an annulus, not
+  a full cone, and the real section geometry (substrate, thickness, and whether
+  PCUK2023 was measured in transmission or transflection) is not confirmed. So arm
+  N probably overstates the effect at a given NA.
+- One model error at a time. In real tissue they come together.
+
+**Budget.** CPU only, ≤ 18 workers, one thread each.
+- Expected about 2.2 h in total:
+  - task 0 about 0.3 h;
+  - the controls, one round of 9 profile jobs, about 0.9 h;
+  - main, one round of 18, about 1.0 h, at Part B main's 205–229 s per λ.
+- **Hard cap 3 h for everything**, acting between λ solves, so `run.json` is always
+  written. A case the cap stops is reported as CAPPED, with no verdict.
+- **Before main, re-project** from the controls' wall time and from Part B main's
+  rate, and gate on the larger (watford's improvement in Part B). Over 3 h: stop and
+  report without starting main, and trim nothing.
+- Disk under 2 GB in `~/descatter_runs/`, under 5 MB committed. No installs.
+- Start from a clean tree and report `uptime`. Rat-lung has precedence.
+
+**What it decides.**
+- If P and N are both ROBUST across the contrasts, single-spectrum radius fitting
+  in paraffin survives the two errors that broke it in air. The next step would be
+  real PCUK2023 spectra.
+- If either is SILENT, this route is closed in this form for paraffin data, as E1d
+  closed it for air unless the model is richer.
+- FLAGGED keeps it open only with a richer fit model.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

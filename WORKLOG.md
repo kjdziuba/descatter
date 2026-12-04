@@ -2,6 +2,26 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): E1e Part C drafted (model error in paraffin); waiting for Chris's approval
+
+- Chris: "Draft it". The draft is in `docs/EXPERIMENTS.md` → E1e → "Part C". Status
+  DRAFT; nothing is sent to watford until Chris approves.
+- **Task 0 comes first:** fix the free-a refit and prove it moves, with three tests.
+  - T1: arm M's exact symmetry offset of ±1.4 %. This also corrects Part B's record.
+  - T2: a known +7 % offset off the grid.
+  - T3: no offset.
+  - Part B's own refit must fail T1.
+- **Main:** arms P (s = 10 %) and N (NA = 0.62, cone asin(NA/n_m) in paraffin) ×
+  Δ −0.04, +0.06, +0.10 × 3 radii = 18 cases, one round. E1d's criteria, δ_crit 45.8.
+  - Core–shell, Δ +0.02 and E1d's non-primary levels are dropped, with reasons
+    given.
+- **Controls:** null generators with the full procedure, and a 1σ sinusoid that must
+  flag. Generator unit tests link back to E1d's code.
+- Budget: about 2.2 h expected, 3 h hard cap, 18 workers, the re-projection gate as
+  in Part B.
+- **My expectation:** P ROBUST everywhere; N uncertain, with the largest bias at
+  +0.10; δ is often below δ_crit, so any failure risks SILENT.
+
 ## 2026-12-04 (mac): reply 18 reviewed. E1e Part B DONE: BROKEN everywhere; arm M ROBUST by an exact symmetry; the refit stalls
 
 - Every verdict, interval, SNR₁₀ and arm M class recomputes from `main_cases.jsonl`.
