@@ -1268,12 +1268,15 @@ by the mac 2026-12-04: no contrast is low-RMieS, see "Part A result"). Approved 
 Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Chris,
 2026-12-04: "do both, cheap checks and expensive runs too", relayed by the mac).
 **x1 DONE** (reply 16, `8f7ee99`, mac review 2026-12-04: nothing is removable by
-basic EMSC at any contrast, Δ = 0 included). **Part B STOPPED at the smoke test**
-(reply 17, `a77ce3d`): it projects 3.25 h against the 3 h cap. **Resumed** after
-Chris chose 18 workers (2026-12-04), with the 3 h cap unchanged. **Controls PASS**
-(`7667be6`, 0.559 h); main started 14:40:51Z, 18 jobs in one round.
+basic EMSC at any contrast, Δ = 0 included). **Part B DONE** (reply 18, `436c720`,
+mac review 2026-12-04): **BROKEN at every Δ and radius**, so the verdict doesn't
+depend on the unmeasured contrast. At tissue SNR the radius is pinned to about
+±10–15 % at the primary contrast in the best-case model. **Arm M ROBUST**: a wrong
+wax index rescales the radius by the same fraction, by an exact symmetry. See
+"Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
+18 workers.)
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
-`comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
+`comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
 
 **Why.**
@@ -1742,6 +1745,111 @@ trimmed, and the controls have not started.**
     a near-degenerate ridge) is untested.
   - 1.63 h remained after the controls, so main hits the cap only if it runs twice
     as slowly as the smoke.
+
+### Part B result (DONE, 2026-12-04)
+
+Reply 18; results in `436c720`, code at `7667be6` per `main/run.json`. The mac
+recomputed every verdict, interval, SNR₁₀ and arm M class from `main_cases.jsonl`,
+and all match. **Primary Δ = +0.06: BROKEN at all three radii. Every other Δ:
+BROKEN at all three radii.** Under the registered rule, the answer does not depend on
+the unmeasured contrast.
+
+Notation:
+- Δχ² is on the tissue-SNR scale (σ = D/295). It is an expected value: the data are
+  noise-free, with no noise draws.
+- "Interval" means the λ with Δχ² ≤ 2.706.
+- Values are listed for a = 3.0 / 3.5 / 4.0 µm.
+
+| Δ | intervals | Δχ²(0.85) | Δχ²(1.2) | SNR₁₀ |
+|---|---|---|---|---|
+| −0.04 | [0.95, 1.1] / [0.95, 1.05] / [0.95, 1.05] | 10.9 / 10.5 / 16.2 | 9.4 / 11.5 / 13.2 | 326 / 242 / 263 |
+| +0.02 | [0.9, 1.1] at all three | 4.7 / 5.9 / 6.4 | 5.1 / 5.4 / 6.2 | 398 / 378 / 364 |
+| **+0.06** | [0.95, 1.1] / [0.9, 1.1] / [0.9, 1.1] | 7.7 / 7.0 / 5.4 | 5.9 / 4.6 / 5.3 | 317 / 378 / 375 |
+| +0.10 | [1.0, 1.05] / [0.95, 1.05] / [0.95, 1.05] | 32.6 / 14.9 / 10.4 | 11.8 / 7.8 / 8.3 | 202 / 245 / 262 |
+
+**Reading.**
+- **At the primary contrast, one spectrum pins the radius to about ±10–15 %.** This is
+  at tissue SNR, in the best-case model. λ 0.85 and 1.2 are excluded (Δχ² 4.6–7.7);
+  λ 0.9 and 1.1 mostly are not (SNR₁₀ 317–378, above 295). The radius is pinned to
+  about ±5 % at Δ = +0.10, and mostly at −0.04.
+- **Correction to reply 18.** It calls BROKEN "a noise-free statement about the shape
+  of the likelihood", not a claim about measurability. That undersells it: the Δχ²
+  are on the tissue-SNR scale, so BROKEN is a statement at the SNR we have.
+  - What BROKEN leaves out is model error and noise draws.
+  - Model error is the caveat that counts. In air, E1d found size spread and NA bias
+    the radius by 15–59 %.
+- **Uninformative by construction.** In the 12 main cases, b = 0, δ = 0 and the exact
+  n∞ and f_β were bound to come out:
+  - the data are noise-free;
+  - the fit model is the generator;
+  - the truth is a start at λ = 1, so it is the global χ² = 0 minimum.
+
+  Only the profile's shape and the count of its local minima carry information. That
+  count is one in every case: no second basin on the grid, mirrored-ridge starts
+  included.
+- SNR₁₀ is not monotonic in |Δ|: +0.02 is about as weak as +0.06, although scattering
+  goes as Δ². Noted, not chased.
+- **The mac's expectations, written before the run:**
+  - BROKEN at +0.06 and +0.10: right.
+  - RETURNS or PARTIAL at +0.02: wrong, it is BROKEN.
+  - −0.04: no expectation given; it is BROKEN.
+  - SNR₁₀ 60–130: wrong. It is 317–378 at the primary contrast, so resolving ±10 %
+    needs 3–4× more SNR than guessed, though the case is still BROKEN.
+  - Arm M FLAGGED or SILENT: wrong (below).
+
+**Arm M (n_m wrong by ±0.02): ROBUST at every radius, for a different reason than
+reply 18 gives.**
+- **The class is secure.** The λ grid alone bounds |b| < 5 %, because Δχ² at 0.95 and
+  1.05 both exceed the λ = 1 value.
+- **The mechanism is an exact symmetry.** Exact in-medium Mie depends only on
+  x = 2πa·n_m·ν and m = (n + ik)/n_m. Rescaling n_m → n_m/s, a → a·s, and n∞ and the
+  oscillator amplitude → ·1/s leaves both unchanged, so A_app is identical.
+  - So a wrong n_m cannot be detected even in principle.
+  - The best fit has zero misfit, with the radius biased by exactly
+    n_m,true/n_m,fit − 1: +1.41 % at 1.42 and −1.37 % at 1.46.
+  - The stored profiles agree. A parabola through λ 0.95/1/1.05 puts the minimum at
+    1.014–1.015 for 1.42 and 0.986–0.988 for 1.46, against the predicted 1.0141 and
+    0.9863, with χ² ≈ 0 there (−0.009 to +0.022).
+- **The free-a refits didn't reach that point.** They stayed at their start,
+  a = a_true: four exactly, two moved by under 1e-6 relative. χ² stayed at the
+  grid's 0.04–0.07.
+  - Reply 18's "radius untouched, contrast preserved to four decimals" describes
+    where the refit stalled, not the optimum.
+  - My own expectation missed this symmetry. I could have seen it from the medium
+    reduction written into this plan.
+- **Consequence: the refit hasn't been shown to move.**
+  - In the 12 main cases it couldn't move: its start was the global minimum.
+  - In arm M, where it should have moved 1.4 %, it didn't.
+  - The profile solves (10 starts each) are not implicated: near λ = 1 their χ² land
+    on the predicted point.
+  - Any follow-up that relies on the refit to find a bias, such as an E1d-style
+    misspecification arm in paraffin, must first show the refit recovers a known
+    offset.
+  - Causes are untested: the finite-difference step (eps 1e-7) or an L-BFGS-B
+    line-search stop are candidates. The optimiser's exit status isn't stored.
+- **In practice:** an index error of 0.02 shifts the radius by 1.4 %, an order of
+  magnitude below the ±10 % resolution.
+
+**Smaller corrections and checks.**
+- `profiles.png` is on a log axis, so the exact zero at λ = 1 becomes a 10⁻¹² spike.
+  The well looks far deeper than it is. Don't show it as is: the numbers that matter
+  are Δχ² of 1.6–3.7 at λ 0.9 and 1.1 at the primary contrast. A linear-axis
+  version is not requested.
+- Reply 18 gives [0.95, 1.05] for Δ = +0.10, but at a = 3.0 the interval is
+  [1.0, 1.05].
+- Reply 18 cites `5a19cdf`, which doesn't exist (rebased away). The results commit is
+  `436c720`.
+- **Provenance, checked:**
+  - `main/run.json` is dirty at start only because `main_projection.json` was
+    untracked, written by the same invocation; the commit is unchanged at both ends.
+  - Wall time 2.323 h of 3 h: smoke 0.812, controls 0.559, main 0.953.
+  - Main ran on 18 workers at 205–229 s per λ, 1.05–1.17× the smoke's rate alone.
+  - No case was capped.
+- **Scope, unchanged:** one homogeneous sphere, known σ, no wax absorption, no NA, no
+  size spread, raw spectra, no noise draws.
+  - So the ADA ridge is not the obstacle in paraffin.
+  - Whether the radius survives model error in paraffin is untested. That is the
+    follow-up this plan names if BROKEN; it isn't registered.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

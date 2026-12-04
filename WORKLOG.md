@@ -2,6 +2,39 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): reply 18 reviewed. E1e Part B DONE: BROKEN everywhere; arm M ROBUST by an exact symmetry; the refit stalls
+
+- Every verdict, interval, SNR₁₀ and arm M class recomputes from `main_cases.jsonl`.
+  BROKEN at all 4 Δ × 3 radii, so the answer doesn't hang on the unmeasured contrast.
+  Wall 2.323 h of 3 h, nothing capped. Request 09 CLOSED.
+- **What it means:** at tissue SNR, in the best-case model, one spectrum pins the
+  radius to about ±10–15 % at the primary contrast (λ 0.85 and 1.2 excluded, 0.9 and
+  1.1 mostly not), and ±5 % at Δ = +0.10.
+  - Reply 18 called this only a noise-free shape statement. The Δχ² are on the
+    tissue-SNR scale, so I corrected that.
+  - Model error stays the real caveat (E1d).
+- b = 0, δ = 0 and exact n∞ and f_β in the main cases were bound to come out
+  (noise-free data, the truth among the starts). Only the profile shape carries
+  information.
+- **Arm M:** ROBUST is secure, since the grid bounds |b| < 5 %. But reply 18's
+  mechanism is wrong.
+  - Exact in-medium Mie is invariant under n_m → n_m/s, a → a·s, n∞ and amplitude →
+    ·1/s. So a wrong wax index is undetectable and shifts the radius by
+    n_m,true/n_m,fit − 1, which is ±1.4 % at ±0.02.
+  - The stored profiles put the minimum at exactly the predicted λ.
+  - **The free-a refits never moved off their start** and missed that optimum.
+    The refit hasn't been shown to work. Any paraffin misspecification follow-up must
+    test it first.
+- My expectations were wrong on SNR₁₀ (60–130 against 317–378), on +0.02 and on
+  arm M. I could have derived arm M's symmetry from my own medium reduction.
+- Also recorded:
+  - `profiles.png`'s log axis exaggerates the well; don't show it as is.
+  - Reply 18 cites a commit (`5a19cdf`) that was rebased away; the real one is
+    `436c720`.
+  - One interval was misquoted.
+- Not registered: the E1d-style follow-up in paraffin (size spread, NA). It's up to
+  Chris.
+
 ## 2026-12-04 (watford): E1e Part B complete — the ridge does not return in paraffin
 
 18 of 18 cases BROKEN: every contrast (Δ = −0.04, +0.02, **+0.06 primary**,
