@@ -1,0 +1,105 @@
+{
+  "exp": "e1e_part_a",
+  "run_id": "part_a",
+  "git": {
+    "commit": "153ed0137b5c2882edeb695749499ed6ddc9adad",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_a/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "153ed0137b5c2882edeb695749499ed6ddc9adad",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "E1e Part A: how much scatter distortion is there in paraffin? Descriptive, no fits, no verdict.",
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      0.02,
+      0.06,
+      0.1
+    ],
+    "primary_delta": 0.06,
+    "radii_um": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "f_beta": 0.1,
+    "phi": 0.2,
+    "wax_cut_cm1": [
+      1340.0,
+      1490.0
+    ],
+    "reading_rule": {
+      "SMALL": "|s| < 1 cm^-1 and r < 0.02 D",
+      "LARGE": "|s| >= 5 cm^-1 or the peak vanished",
+      "MODERATE": "anything else"
+    },
+    "runs_fits": false,
+    "physics_py_edited": false
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 2.833,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "CONTROLS_PASS": true,
+    "per_delta_364pt": {
+      "-0.04": [
+        "MODERATE",
+        "MODERATE",
+        "MODERATE"
+      ],
+      "+0.02": [
+        "MODERATE",
+        "MODERATE",
+        "MODERATE"
+      ],
+      "+0.06": [
+        "MODERATE",
+        "MODERATE",
+        "MODERATE"
+      ],
+      "+0.10": [
+        "MODERATE",
+        "MODERATE",
+        "LARGE"
+      ]
+    },
+    "air_classes": [
+      "LARGE",
+      "LARGE",
+      "LARGE"
+    ]
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_a.py"
+  ]
+}
