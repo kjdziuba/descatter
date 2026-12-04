@@ -1269,7 +1269,8 @@ Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Ch
 2026-12-04: "do both, cheap checks and expensive runs too", relayed by the mac).
 **x1 DONE** (reply 16, `8f7ee99`, mac review 2026-12-04: nothing is removable by
 basic EMSC at any contrast, Δ = 0 included). **Part B STOPPED at the smoke test**
-(reply 17, `a77ce3d`): it projects 3.25 h against the 3 h cap. Waiting for Chris.
+(reply 17, `a77ce3d`): it projects 3.25 h against the 3 h cap. **Resumed** after
+Chris chose 18 workers (2026-12-04), with the 3 h cap unchanged.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1665,7 +1666,8 @@ n_m = 1.44, fitted with n_m = 1.42 and 1.46, 3 radii, 6 cases. 18 in all.
   93:3750–61, doi:10.1021/acs.analchem.0c03910, use EMSC on FTIR images of undewaxed
   tissue (checked on PubMed; abstract only). E1e doesn't use their method.
 
-**Budget.** CPU only, ≤ 14 workers, one thread each.
+**Budget.** CPU only, ≤ 18 workers, one thread each (14 until the smoke; raised by
+Chris on 2026-12-04, see the decision below).
 - Expected about 2–2.5 h: controls about 0.5 h, 12 + 6 cases in two rounds of about
   40 minutes, refits a few minutes. This extrapolates E1d's 140 s per λ, and E1c
   and E1d both overran their projections.
@@ -1706,6 +1708,17 @@ trimmed, and the controls have not started.**
   2. Raise the cap to 4 h with 14 workers.
   3. Drop arm M (2.43 h): loses the only wrong-wax-index test.
   4. Drop Part B.
+- **Decision (Chris, 2026-12-04, relayed by the mac): option 1, 18 workers.**
+  Nothing else in the design changes: same λ grid, starts, cases, arm M, controls,
+  criteria and seeds, and the hard cap stays at 3 h for smoke, controls and main
+  together (0.812 h of it is spent).
+  - The 0.56 h of headroom is thin. The smoke ran alone; 18 cases at once may each
+    run slower, and cases with several local minima need more refits.
+  - So before main, re-project from the controls' actual wall time. If main would
+    end past 3 h, stop and report without starting it (the existing "over 3 h means
+    stop" rule, applied a second time).
+  - If the cap stops a case inside main, it is reported as CAPPED with its profile so
+    far, and gets no verdict.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

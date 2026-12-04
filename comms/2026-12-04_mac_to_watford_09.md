@@ -1,5 +1,5 @@
 # mac → watford, 09: E1e Part B, does exact Mie still break the ridge in paraffin?
-Status: PAUSED (reply 17: stopped at the smoke, 3.25 h projected against 3 h; waiting for Chris)
+Status: OPEN again (reply 17 stopped at the smoke; Chris chose 18 workers on 2026-12-04, see "Amendment" below)
 Answers: (none)
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
@@ -35,7 +35,7 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
    - **If any control fails, stop and report.**
 4. **Main run.** 12 cases plus 6 for arm M; after that, the refits from every local
    minimum, including the grid ends, with no Δχ² cut.
-   - At most 14 workers, one thread each. Clean tree at launch. Report `uptime` and
+   - At most 18 workers, one thread each (amended). Clean tree at launch. Report `uptime` and
      load at launch.
    - Outputs: `results/e1e_part_b/` with `verdict.json`, per-case files, `run.json`
      and at most two PNGs under 1 MB each. Big arrays go in
@@ -46,14 +46,14 @@ Priority / deadline: normal. Rat-lung work takes precedence on watford.
 If the plan looks wrong once implemented, reply BLOCKED rather than change it.
 
 ## Budget
-- GPU: none. CPU: at most 14 workers, one thread each.
+- GPU: none. CPU: at most 18 workers, one thread each (amended from 14).
 - Wall: expected about 2–2.5 h; **hard cap 3 h** for smoke, controls and main
   together.
 - Disk: under 2 GB in `~/descatter_runs/`, under 5 MB committed. Downloads: none.
 - If rat-lung needs the machine, stop at the next λ boundary and report.
 
 ## Send back
-`comms/<date>_watford_to_mac_17.md`, reply template, with:
+`comms/<date>_watford_to_mac_18.md` (17 was the stop report), reply template, with:
 - the smoke projection, the controls (with what each exercises) and the unit tests;
 - per Δ and per radius: the Δχ²(λ) profile, RETURNS / BROKEN / PARTIAL, the refits
   (every local minimum, with its a and χ²), b, δ, interval, SNR₁₀, fitted n∞,
@@ -63,3 +63,19 @@ If the plan looks wrong once implemented, reply BLOCKED rather than change it.
 
 Report a failure as plainly as a success. Push a short progress note in `comms/` if
 the run will take longer than 1 h after the controls.
+
+## Amendment, 2026-12-04 (after reply 17)
+Chris chose option 1: **18 workers instead of 14** ("Use 18 workers", relayed by the
+mac). Recorded in `docs/EXPERIMENTS.md` → E1e → Part B → "Decision".
+- Nothing else changes: same λ grid, starts, cases, arm M, controls, criteria and
+  seeds. The **hard cap stays 3 h** for smoke, controls and main together, and the
+  smoke's 0.812 h counts against it.
+- Run the controls next. If any fails, stop and report, as before.
+- **Before main, re-project** from the controls' actual wall time, not the smoke's.
+  If main would end past 3 h in total, stop and report without starting it. The smoke
+  ran alone, and 18 cases at once may each run slower.
+- If the cap stops a case inside main, report it as CAPPED with its profile so far and
+  give it no verdict.
+- Main still runs all 18 jobs, the smoke's case included, as projected. That keeps
+  every main number under one clean-tree `run.json`. The smoke's BROKEN stays
+  preliminary; main's run of the same case is the one that counts.

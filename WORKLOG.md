@@ -2,6 +2,19 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): Chris chose 18 workers; E1e Part B resumed (request 09 open again)
+
+- Chris: "Use 18 workers". Main now fits in one round: 2.43 h projected against the
+  unchanged 3 h cap, of which the smoke's 0.812 h is spent.
+- Recorded in `docs/EXPERIMENTS.md` (E1e status, Part B budget, a "Decision" block)
+  and as an amendment to request 09. Request 09 is OPEN again, and the reply is
+  expected as 18.
+- Nothing else in the design changes. Two guards because the 0.56 h headroom is thin:
+  - re-project from the controls' actual time before main, and stop if it goes over;
+  - a case the cap stops is reported CAPPED, with no verdict.
+- Main still re-runs the smoke's case, so all main numbers sit under one clean-tree
+  `run.json`.
+
 ## 2026-12-04 (mac): reply 17. E1e Part B stopped at the smoke, over budget; waiting for Chris
 
 - One case took 0.812 h. The honest projection (smoke + 1 control round + 2 main
