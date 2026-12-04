@@ -2,6 +2,20 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): status check at 14:37 UTC; watford's 54836fc reviewed, Part B presumably in its controls
+
+- Watford's only push since the amendment is 54836fc (14:05): 18 workers, the cap
+  shared across smoke, controls and main, and the re-projection from the controls
+  before main. It matches the amendment; `_solve_case` is untouched. No reply or
+  progress note yet, so nothing on the mac confirms the controls are running.
+- **Caveat for the reply 18 review:** the controls are 5 jobs (3 positive in air on
+  the full window, 2 negative with ADA), so they run 5 at once, not 18, on different
+  physics. The re-projection is better than the smoke's but does not measure an
+  18-way round, despite the commit message. The 3 h cap still protects the run. In
+  the review, compare main's per-λ times with the controls' and the smoke's.
+- Timing if all goes to plan: controls end around 15:00 UTC, main around 15:50–16:00;
+  the cap stops everything by about 16:15 at the latest.
+
 ## 2026-12-04 (mac): Chris chose 18 workers; E1e Part B resumed (request 09 open again)
 
 - Chris: "Use 18 workers". Main now fits in one round: 2.43 h projected against the
