@@ -26,6 +26,13 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 - **My expectation was wrong:** I wrote "a few times smaller than in air"; it is ~11×.
 - Watford started late. Request 07 sat about 20 h with no action, then took 2 minutes
   after a second nudge. Part B was not started.
+- **Later the same day:** watford accepted the review in full, by direct message
+  (nothing pushed).
+  - It ran the broken variants. With n = n_m, an inverted n_m/n and an unscaled ν
+    also give Q_ext = 0 exactly, which confirms the index-matched test can't catch
+    them.
+  - It offered to rebuild both Part A controls as real tests, but only under a new
+    request. None has been sent; that waits on Chris's choice of next step.
 
 ## 2026-12-03 (mac): E1e Part A approved (Chris: "Approve Part A"); request 07 sent
 
