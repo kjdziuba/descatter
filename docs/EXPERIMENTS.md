@@ -1274,8 +1274,9 @@ depend on the unmeasured contrast. At tissue SNR the radius is pinned to about
 ±10–15 % at the primary contrast in the best-case model. **Arm M ROBUST**: a wrong
 wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
-18 workers.) **Part C DRAFT** (mac, 2026-12-04): model error (size spread and
-aperture) in paraffin, starting with a fix and test for the refit. Not approved.
+18 workers.) **Part C APPROVED** (Chris, 2026-12-04: "Approve Part C", relayed by
+the mac): model error (size spread and aperture) in paraffin, starting with a fix
+and test for the refit. Request `comms/2026-12-04_mac_to_watford_10.md`.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1852,11 +1853,12 @@ reply 18 gives.**
   - Whether the radius survives model error in paraffin is untested. That is the
     follow-up this plan names if BROKEN; it isn't registered.
 
-### Part C: does the radius survive model error in paraffin? (DRAFT)
+### Part C: does the radius survive model error in paraffin?
 
-**Status: DRAFT** (mac, 2026-12-04, at Chris's request: "Draft it"). Nothing runs
-until Chris marks it APPROVED. The mac wrote the design, thresholds and
-expectations below before any run.
+**Status: APPROVED** (Chris, 2026-12-04: "Approve Part C", relayed by the mac), as
+drafted the same day at his request ("Draft it"). The mac wrote the design,
+thresholds and expectations below before any run. Request:
+`comms/2026-12-04_mac_to_watford_10.md`.
 
 **Question.** Part B shows that in paraffin, with the ideal model, one spectrum
 pins the radius to about ±10–15 %. In air, E1d found that two real-world model

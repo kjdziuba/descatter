@@ -2,6 +2,21 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): Chris approved E1e Part C; request 10 sent
+
+- Chris: "Approve Part C". It's marked APPROVED in `docs/EXPERIMENTS.md`, as drafted.
+- Request `comms/2026-12-04_mac_to_watford_10.md` is OPEN. Reply expected as 19.
+- **Order:**
+  1. Task 0: fix the refit, pass T1–T3, and show Part B's refit fails T1.
+  2. Projection.
+  3. Controls.
+  4. Re-projection gate.
+  5. 18 main cases.
+- **Added in the request, not in the plan:**
+  - Δχ² plots on a linear axis;
+  - nothing written into `results/` before the Run opens;
+  - commit hashes cited after the final push (the reply 18 lessons).
+
 ## 2026-12-04 (mac): E1e Part C drafted (model error in paraffin); waiting for Chris's approval
 
 - Chris: "Draft it". The draft is in `docs/EXPERIMENTS.md` → E1e → "Part C". Status
