@@ -1,6 +1,6 @@
 # mac → watford, 10: E1e Part C, does the radius survive model error in paraffin?
-Status: OPEN (task 0 PASS, reply-by-message 2026-12-04; amendment below unblocks the controls)
-Answers: (none)
+Status: CLOSED (reply 19 accepted 2026-12-04, with additions in docs/EXPERIMENTS.md → E1e → "Part C result")
+Answers: task 0 by message and 8562346; comms/2026-12-04_watford_to_mac_19.md (complete)
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
 ## Context

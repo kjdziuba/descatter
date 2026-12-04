@@ -1274,9 +1274,9 @@ depend on the unmeasured contrast. At tissue SNR the radius is pinned to about
 ±10–15 % at the primary contrast in the best-case model. **Arm M ROBUST**: a wrong
 wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
-18 workers.) **Part C APPROVED** (Chris, 2026-12-04: "Approve Part C", relayed by
-the mac): model error (size spread and aperture) in paraffin, starting with a fix
-and test for the refit. Request `comms/2026-12-04_mac_to_watford_10.md`.
+18 workers.) **Part C DONE, MIXED** (reply 19, `e3b5f01`, mac review 2026-12-04):
+size spread ROBUST, the modelled aperture FLAGGED at every contrast, nothing SILENT.
+See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED).
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -2052,6 +2052,105 @@ with δ_crit = 45.8 (N − p = 357, as Part B):
 - If either is SILENT, this route is closed in this form for paraffin data, as E1d
   closed it for air unless the model is richer.
 - FLAGGED keeps it open only with a richer fit model.
+
+### Part C result (DONE, 2026-12-04)
+
+Reply 19. Results in `e3b5f01`. Controls ran at `fab7a98` and main at `625bc80`;
+the code is identical in the two. The mac recomputed every b, δ and class from
+`main_cases.jsonl`, and all match.
+
+**At the primary Δ = +0.06: P ROBUST, N FLAGGED. Overall MIXED, nothing SILENT.**
+Neither arm's class changes between contrasts, so under the registered rule the
+answer does not depend on the unmeasured contrast.
+
+| arm | Δ | b at a = 3.0 / 3.5 / 4.0 | δ | class |
+|---|---|---|---|---|
+| P, s = 10 % | −0.04 | +1.8 / +1.6 / +0.9 % | 0.022 / 0.012 / 0.027 | ROBUST |
+| | **+0.06** | **+3.1 / +4.4 / +5.1 %** | 0.26 / 0.18 / 0.084 | **ROBUST** |
+| | +0.10 | +1.7 / +4.5 / +4.9 % | 1.8 / 0.96 / 0.55 | ROBUST |
+| N, NA = 0.62 | −0.04 | −39.2 / −46.3 / −51.3 % | 1.1e3 / 1.9e3 / 2.8e3 | FLAGGED |
+| | **+0.06** | **−19.1 / −32.3 / −41.9 %** | 8.3e2 / 1.4e3 / 2.2e3 | **FLAGGED** |
+| | +0.10 | −16.1 / −29.4 / −38.9 % | 1.2e3 / 1.9e3 / 2.7e3 | FLAGGED |
+
+- Every best fit came from the fixed refit, which converged on its xtol or ftol
+  criterion in 21–55 evaluations.
+- One local minimum per case. No active bounds.
+- Wall 1.939 h of 3 h: task 0 0.192, controls 0.852, main 0.896. The gate projected
+  2.00 h.
+
+**Controls: all pass.**
+- Null generators reproduce Part B's data exactly (0σ).
+- Negative: b = 0 and δ = 0 at all three radii. It can't test the search, because
+  the truth is a start.
+- Misfit: δ = 174.5–174.9 against a predicted ≈ 182, at or above δ_crit everywhere.
+- Generator tests pass, including the new paraffin-cone test, whose broken air-cone
+  variant fails as required.
+
+**Reading.**
+- **The size spread is harmless in paraffin.** b is +1 to +5 %, inside the ideal
+  model's own ±10–15 %. f_β is right to 6e-4 and the residual is ≤ 0.14σ.
+- **The modelled aperture is not.** b is −16 to −51 % at every contrast and radius.
+  It also leaks into everything else; reply 18 reported only part of this:
+  - n∞ is wrong: 1.485 against 1.500 at the primary contrast. At −0.04 the fitted
+    contrast is −0.013 to +0.007 against a true −0.04, so at 4 µm **its sign
+    flips**.
+  - f_β is low by 0.004–0.015, which is 4–15 % of its true 0.1.
+  - **The amplitude is 1.5–2.6× its true value, and φ is 0.13–0.15 against 0.20.**
+    The fit trades the radius for absorption strength. Reply 19 didn't report this.
+- **The flag separates good from bad here, unlike in E1d:** all 9 P cases have
+  δ ≤ 1.8, and all 9 N cases have δ ≥ 830. But δ's size doesn't track how wrong the
+  radius is (reply 19). And on real data δ will be large anyway (E1d's point), so
+  this does not make the flag useful in practice.
+- **A small unmodelled ripple moves the radius a lot.** In the misfit control, a
+  1σ sinusoid moved b by +27 to +39 %, at δ ≈ 175. Part B's clean profile puts
+  Δχ² at only about 10 at +33 %.
+  - So structure the model lacks, at the noise level, can pull the radius by about
+    a third.
+  - Real spectra will have far more than 1σ of unmodelled structure.
+  - This is descriptive: one perturbation, not registered. But it is the sharpest
+    warning so far for real data.
+
+**What the result does not show.**
+- **"Paraffin rescues the sample's error but not the instrument's" (reply 19) is
+  confounded.** E1d's air numbers (P +34–36 %, N −15 to −59 %) came from the old
+  L-BFGS-B refit, the same method that stalled in Part B. Part C changed the medium
+  and the optimiser together.
+  - How much of P's improvement is paraffin, and how much is a refit that can now
+    move, is untested.
+  - E1d's own air numbers may not stand under the fixed refit either.
+  - Possible check: refit E1d's primary P and N cases from their stored best fits
+    with `descatter/refit.py`. E1d's `cases.json` stores every parameter except the
+    baselines. Not registered.
+- **"The weakest contrast bites hardest" (reply 19) is confounded with sign.**
+  - −0.04 is the only negative contrast and the worst by 9–20 points.
+  - Between the positive contrasts, +0.06 is worse than +0.10 by only about
+    3 points.
+  - So the ordering can't be pinned on |Δ| alone.
+- **The aperture model is first-order, and probably an overstatement.**
+  - It uses plane-wave light and collects over a full cone.
+  - A Cassegrain both illuminates and collects over an annulus, so its central
+    obscuration excludes the near-forward scatter the cone counts.
+  - NA 0.62 has never been confirmed for the instrument. Neither has transmission
+    as the measurement mode.
+  - So arm N shows that this modelled aperture breaks the radius. The real
+    instrument's effect is untested.
+- **The aperture is a property of the instrument.** Unlike the sample's size
+  spread, it can be measured once and put into the forward model. Whether a fit
+  that includes it recovers the radius, and how sensitive that is to getting the NA
+  or the obscuration wrong, is the next question. Not registered.
+
+**The mac's expectations, written before the run:**
+- P ROBUST at every contrast: right.
+- N ROBUST at −0.04 and +0.06, with its worst bias at +0.10: wrong. N is FLAGGED
+  everywhere, with its smallest bias at +0.10.
+- "Any failure risks SILENT": wrong. N's misfit is large.
+
+**Provenance.**
+- `main/run.json` is dirty at start because `main_projection.json` was written
+  before the Run opened, despite the amendment. Watford reported this itself; the
+  code is unchanged at both ends.
+- `controls/run.json` is clean at start.
+- `task0/run.json` ran from uncommitted code (recorded above).
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

@@ -2,6 +2,33 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): reply 19 reviewed. E1e Part C DONE, MIXED: size spread ROBUST, aperture FLAGGED; request 10 closed
+
+- Every b, δ and class recomputes from `main_cases.jsonl`. Controls pass. The code
+  is identical between controls (fab7a98) and main (625bc80). 1.939 h of 3 h.
+- **P (s = 10 %): ROBUST at all three contrasts**, b +1 to +5 %, chemistry intact.
+- **N (NA = 0.62): FLAGGED at all three**, b −16 to −51 %, δ ≥ 830. It also leaks
+  into everything else:
+  - n∞ wrong; the contrast's sign flips at −0.04, 4 µm;
+  - f_β low by 4–15 %;
+  - **amplitude 1.5–2.6× true and φ low**, which reply 19 didn't report.
+- **Added by me:**
+  - The air comparison is confounded: E1d used the old L-BFGS-B refit, the one that
+    stalled. Paraffin and the optimiser changed together, and E1d's air numbers
+    themselves are unchecked under the fixed refit.
+  - "Weakest contrast worst" is confounded with sign.
+  - The full-cone aperture model probably overstates a Cassegrain's effect.
+  - The misfit control's 1σ sinusoid moved the radius +27–39 %. Structure the model
+    lacks, even at noise level, pulls the radius by about a third. That is the
+    sharpest warning yet for real data.
+- My expectation on N was wrong (I leaned ROBUST, with the worst bias at +0.10).
+- Process: main's `run.json` was dirty at start again (projection written before
+  the Run opened), despite the amendment; watford self-reported. Code unchanged.
+- Candidate next steps, none registered:
+  - refit E1d's primary air cases with the fixed refit;
+  - an aperture-aware fit model, with sensitivity to the NA and the obscuration;
+  - confirm the Cary 620 objective's NA and obscuration.
+
 ## 2026-12-04 (mac): E1e Part C task 0 PASS; a blocked unit test withdrawn and replaced; controls unblocked
 
 - **Task 0 checked from `task0.json` (8562346):**
