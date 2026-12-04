@@ -1,0 +1,286 @@
+{
+  "exp": "e1e_part_b",
+  "run_id": "main",
+  "git": {
+    "commit": "7667be60f0de1569cb20fedfd93459889a201089",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_b/main_cases.jsonl",
+      "?? results/e1e_part_b/main_projection.json"
+    ]
+  },
+  "git_at_start": {
+    "commit": "7667be60f0de1569cb20fedfd93459889a201089",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_b/main_projection.json"
+    ]
+  },
+  "git_moved_during_run": false,
+  "commit_changed_during_run": false,
+  "config": {
+    "lambdas": [
+      0.4,
+      0.5,
+      0.6666666666666666,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.2,
+      1.3333333333333333,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "n_starts": 10,
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      0.02,
+      0.06,
+      0.1
+    ],
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "arm_m_wrong_nm": [
+      1.42,
+      1.46
+    ],
+    "delta_crit": 45.8,
+    "window": "364 points, 1340-1490 dropped",
+    "seed_base": 995000,
+    "cap_h": 1.629760758046361,
+    "workers": 18,
+    "refit": "free-a from every local minimum, ends included, no cut",
+    "jobs": [
+      {
+        "kind": "case",
+        "label": "D-0.04a3.0",
+        "seed": 995000,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.4
+      },
+      {
+        "kind": "case",
+        "label": "D-0.04a3.5",
+        "seed": 995001,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.4
+      },
+      {
+        "kind": "case",
+        "label": "D-0.04a4.0",
+        "seed": 995002,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.4
+      },
+      {
+        "kind": "case",
+        "label": "D+0.02a3.0",
+        "seed": 995003,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.46
+      },
+      {
+        "kind": "case",
+        "label": "D+0.02a3.5",
+        "seed": 995004,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.46
+      },
+      {
+        "kind": "case",
+        "label": "D+0.02a4.0",
+        "seed": 995005,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.46
+      },
+      {
+        "kind": "case",
+        "label": "D+0.06a3.0",
+        "seed": 995006,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "case",
+        "label": "D+0.06a3.5",
+        "seed": 995007,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "case",
+        "label": "D+0.06a4.0",
+        "seed": 995008,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "case",
+        "label": "D+0.10a3.0",
+        "seed": 995009,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.54
+      },
+      {
+        "kind": "case",
+        "label": "D+0.10a3.5",
+        "seed": 995010,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.54
+      },
+      {
+        "kind": "case",
+        "label": "D+0.10a4.0",
+        "seed": 995011,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.54
+      },
+      {
+        "kind": "armM",
+        "label": "M1.42a3.0",
+        "seed": 995012,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.42,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "armM",
+        "label": "M1.42a3.5",
+        "seed": 995013,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.42,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "armM",
+        "label": "M1.42a4.0",
+        "seed": 995014,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.42,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "armM",
+        "label": "M1.46a3.0",
+        "seed": 995015,
+        "a_um": 3.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.46,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "armM",
+        "label": "M1.46a3.5",
+        "seed": 995016,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.46,
+        "n_inf_true": 1.5
+      },
+      {
+        "kind": "armM",
+        "label": "M1.46a4.0",
+        "seed": 995017,
+        "a_um": 4.0,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.46,
+        "n_inf_true": 1.5
+      }
+    ],
+    "spent_before_h": 1.370239241953639,
+    "reprojection": {
+      "slowest_control_case_h": 0.5582777777777778,
+      "projected_main_h": 0.5582777777777778,
+      "projected_total_h": 1.9285170197314168
+    }
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 3429.449,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 0.9522,
+    "cases": 18,
+    "verdicts": {
+      "D+0.10a3.0": "BROKEN",
+      "M1.42a4.0": "BROKEN",
+      "D+0.10a4.0": "BROKEN",
+      "D+0.06a3.5": "BROKEN",
+      "D+0.10a3.5": "BROKEN",
+      "M1.42a3.0": "BROKEN",
+      "M1.46a3.5": "BROKEN",
+      "D+0.06a3.0": "BROKEN",
+      "M1.46a4.0": "BROKEN",
+      "D-0.04a4.0": "BROKEN",
+      "D+0.06a4.0": "BROKEN",
+      "D-0.04a3.5": "BROKEN",
+      "M1.42a3.5": "BROKEN",
+      "D+0.02a3.5": "BROKEN",
+      "D-0.04a3.0": "BROKEN",
+      "D+0.02a3.0": "BROKEN",
+      "D+0.02a4.0": "BROKEN",
+      "M1.46a3.0": "BROKEN"
+    }
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_b.py",
+    "main"
+  ]
+}

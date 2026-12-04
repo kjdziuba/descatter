@@ -410,9 +410,13 @@ def main() -> None:
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[v] = "1"
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["smoke", "controls", "main"])
+    ap.add_argument("mode", choices=["smoke", "controls", "main", "figure"])
     ap.add_argument("--cap-hours", type=float, default=BUDGET_H)
     args = ap.parse_args()
+
+    if args.mode == "figure":
+        _figure()
+        return
 
     if args.mode == "smoke":
         job = {"kind": "case", "label": "smoke", "seed": SEED_BASE + 800,
@@ -607,6 +611,45 @@ def _report_controls(res, wall) -> None:
               f"{'ok' if row['passes'] else 'FAIL'}")
     if not rep["ALL_PASS"]:
         raise SystemExit("E1e Part B: a control FAILED; stopping")
+
+
+def _figure() -> None:
+    """The registered profiles: Delta chi^2(lambda) per contrast, and arm M."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rows = [json.loads(l) for l in
+            (OUT / "main_cases.jsonl").read_text().splitlines() if l.strip()]
+    cases = [r for r in rows if r["kind"] == "case"]
+    armm = [r for r in rows if r["kind"] == "armM"]
+    fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.4), constrained_layout=True)
+    colours = {3.0: "tab:blue", 3.5: "tab:orange", 4.0: "tab:green"}
+    styles = {-0.04: ":", 0.02: "-.", 0.06: "-", 0.10: "--"}
+    for r in sorted(cases, key=lambda r: (r["delta"], r["a_um"])):
+        ax[0].semilogy(r["lambdas"], np.maximum(r["dchi2"], 1e-12),
+                       color=colours[r["a_um"]], ls=styles[round(r["delta"], 2)],
+                       lw=1.1,
+                       label=f"Δ{r['delta']:+.2f}, a={r['a_um']}" if r["a_um"] == 3.5 else None)
+    for r in sorted(armm, key=lambda r: (r["n_m_fit"], r["a_um"])):
+        ax[1].semilogy(r["lambdas"], np.maximum(r["dchi2"], 1e-12),
+                       color=colours[r["a_um"]],
+                       ls="-" if r["n_m_fit"] < 1.44 else "--", lw=1.1,
+                       label=f"n_m fit {r['n_m_fit']}, a={r['a_um']}")
+    for a, title in zip(ax, ("12 cases: 4 contrasts x 3 radii",
+                             "arm M: wrong wax index (true n_m = 1.44)")):
+        a.axhline(CHI2_90, color="k", lw=0.8, ls="-")
+        a.axvspan(0.9, 1.1, color="0.9", zorder=0)
+        a.set_xlabel("λ  =  a / a$_{true}$")
+        a.set_title(title, fontsize=10)
+        a.legend(fontsize=7, frameon=False, ncol=2)
+    ax[0].set_ylabel("Δχ²")
+    ax[0].text(0.42, CHI2_90 * 1.6, "Δχ² = 2.706", fontsize=8)
+    fig.suptitle("E1e Part B: the size-index ridge in paraffin. Grey band = [0.9, 1.1]; "
+                 "every case is BROKEN.", fontsize=10)
+    fig.savefig(OUT / "profiles.png", dpi=110)
+    plt.close(fig)
+    print(f"wrote {OUT / 'profiles.png'}")
 
 
 def _report_main(res, wall) -> None:

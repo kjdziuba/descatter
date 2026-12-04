@@ -1,0 +1,19 @@
+{
+  "slowest_control_case_h": 0.5582777777777778,
+  "rounds": 1,
+  "projected_main_h": 0.5582777777777778,
+  "spent_h": {
+    "smoke_h": 0.8116392419536391,
+    "controls_h": 0.5586,
+    "total_h": 1.370239241953639,
+    "remaining_h": 1.629760758046361
+  },
+  "projected_total_h": 1.9285170197314168,
+  "budget_h": 3.0,
+  "smoke_based_projected_main_h": 0.8116392419536391,
+  "smoke_based_projected_total_h": 2.181878483907278,
+  "gate_total_h": 2.181878483907278,
+  "gate_basis": "the larger of the two. The controls are air (positives) and ADA (negatives); main's cases are paraffin exact Mie, which is the smoke's type, so a control-only projection can understate main.",
+  "over_budget": false,
+  "basis": "the controls' actual wall time, as request 09's amendment requires; the smoke ran alone and understates a full round"
+}
