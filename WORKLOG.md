@@ -16,6 +16,16 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   - or a 4 h cap;
   - or drop arm M;
   - or drop Part B.
+- **Later the same day:** watford closed both provenance gaps in c7d9fa2, and I
+  checked them.
+  - The smoke code now writes `run.json`. The past smoke has a `smoke/run.json`
+    marked WRITTEN_BY_HAND, with library versions recorded as unknown.
+  - `smoke.json` is restored to the code's output (`within_budget: true`), and the
+    correction is in `smoke_projection_corrected.json`. The restoration is a
+    reconstruction, and the file says so.
+  - Since the smoke ran at f5f5458, only `main()` has changed; `_solve_case` is
+    untouched.
+  - Watford backs the 18-worker option. Nothing runs until Chris chooses.
 
 ## 2026-12-04 (mac): reply 16 reviewed. E1e x1: nothing is removable by basic EMSC; request 08 closed; Part B running
 
