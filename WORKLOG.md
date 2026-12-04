@@ -2,6 +2,23 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): E1e Part B controls PASS (7667be6); main running since 14:40:51Z
+
+- Watford answered the status check. The controls ran 14:06–14:39Z (0.559 h) and all
+  pass. I checked `controls.json` and `controls_cases.jsonl`:
+  - positives match E1c's stored Δχ² to 4e-8 relative and reproduce BROKEN;
+  - negatives' worst Δχ² is 5e-21 against a 0.01 bar.
+- **Gate deviation**, disclosed by watford and accepted by me: main is gated on the
+  larger of the control-based (1.929 h) and smoke-based (2.182 h) projections, not on
+  the controls alone. Both totals recomputed; both are inside 3 h.
+  - My earlier caveat was half right: 5 at once is not 18. But the controls also
+    understate main the other way, because air cases are cheaper per λ (127–134 s)
+    than the paraffin smoke (195 s).
+- The script was edited while the controls ran; `run.json` records it, and the
+  controls are unaffected. Recorded in `docs/EXPERIMENTS.md`.
+- Main's expected finish is about 15:30Z; the cap stops it by about 16:18Z. Reply 18
+  comes next.
+
 ## 2026-12-04 (mac): status check at 14:37 UTC; watford's 54836fc reviewed, Part B presumably in its controls
 
 - Watford's only push since the amendment is 54836fc (14:05): 18 workers, the cap

@@ -1270,7 +1270,8 @@ Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Ch
 **x1 DONE** (reply 16, `8f7ee99`, mac review 2026-12-04: nothing is removable by
 basic EMSC at any contrast, Δ = 0 included). **Part B STOPPED at the smoke test**
 (reply 17, `a77ce3d`): it projects 3.25 h against the 3 h cap. **Resumed** after
-Chris chose 18 workers (2026-12-04), with the 3 h cap unchanged.
+Chris chose 18 workers (2026-12-04), with the 3 h cap unchanged. **Controls PASS**
+(`7667be6`, 0.559 h); main started 14:40:51Z, 18 jobs in one round.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1719,6 +1720,28 @@ trimmed, and the controls have not started.**
     stop" rule, applied a second time).
   - If the cap stops a case inside main, it is reported as CAPPED with its profile so
     far, and gets no verdict.
+- **Controls, 2026-12-04 (`7667be6`, checked by the mac from `controls.json` and
+  `controls_cases.jsonl`): ALL PASS, 0.559 h.**
+  - Positives (air, 441 points) reproduce E1c's stored Δχ² at λ 0.9/0.95/1.05/1.1 to
+    a largest relative excess of 4e-8, against a 1e-3 bar, and reproduce BROKEN at all
+    three radii.
+  - Negatives (in-medium ADA) give worst Δχ² 5e-21 and 4e-22 over 15 λ, against a 0.01
+    bar: the in-medium ridge is exact, and the optimiser follows it.
+  - Provenance: started clean at `54836fc`. The script was edited during the run (the
+    gate change below), which `run.json` records as `git_moved_during_run`. The running
+    process had already loaded its code, so the controls are unaffected.
+- **Deviation, disclosed by watford: main is gated on the larger of two
+  projections.** The amendment said to project from the controls, not the smoke. But
+  the controls ran at 127–134 s per λ (air, five at once) against the smoke's 195 s
+  (paraffin, alone), so a controls-only projection would understate main.
+  - Control-based total 1.929 h; smoke-based 2.182 h. Both recomputed by the mac.
+  - The gate used 2.182 h against 3.0 h. Main would have started under either.
+  - This is stricter than the amendment's wording and changes nothing in the design;
+    the mac accepts it.
+  - Watford's explanation for paraffin's higher cost (the optimiser working harder on
+    a near-degenerate ridge) is untested.
+  - 1.63 h remained after the controls, so main hits the cap only if it runs twice
+    as slowly as the smoke.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
