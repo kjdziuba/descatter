@@ -1,0 +1,154 @@
+{
+  "exp": "e1e_part_b",
+  "run_id": "controls",
+  "git": {
+    "commit": "54836fccb6b2211c48d87075ea6e20f642cc9482",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "M scripts/e1e_part_b.py",
+      "?? results/e1e_part_b/controls_cases.jsonl"
+    ]
+  },
+  "git_at_start": {
+    "commit": "54836fccb6b2211c48d87075ea6e20f642cc9482",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "lambdas": [
+      0.4,
+      0.5,
+      0.6666666666666666,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.2,
+      1.3333333333333333,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "n_starts": 10,
+    "n_m": 1.44,
+    "deltas": [
+      -0.04,
+      0.02,
+      0.06,
+      0.1
+    ],
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "arm_m_wrong_nm": [
+      1.42,
+      1.46
+    ],
+    "delta_crit": 45.8,
+    "window": "364 points, 1340-1490 dropped",
+    "seed_base": 995000,
+    "cap_h": 2.188360758046361,
+    "workers": 18,
+    "refit": "free-a from every local minimum, ends included, no cut",
+    "jobs": [
+      {
+        "kind": "pos",
+        "label": "pos_a3.0",
+        "seed": 995900,
+        "a_um": 3.0,
+        "n_m_data": 1.0,
+        "n_m_fit": 1.0,
+        "n_inf_true": 1.4,
+        "full_window": true
+      },
+      {
+        "kind": "pos",
+        "label": "pos_a3.5",
+        "seed": 995901,
+        "a_um": 3.5,
+        "n_m_data": 1.0,
+        "n_m_fit": 1.0,
+        "n_inf_true": 1.4,
+        "full_window": true
+      },
+      {
+        "kind": "pos",
+        "label": "pos_a4.0",
+        "seed": 995902,
+        "a_um": 4.0,
+        "n_m_data": 1.0,
+        "n_m_fit": 1.0,
+        "n_inf_true": 1.4,
+        "full_window": true
+      },
+      {
+        "kind": "neg",
+        "label": "neg_D+0.06",
+        "seed": 995950,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.5,
+        "exact_mie": false
+      },
+      {
+        "kind": "neg",
+        "label": "neg_D-0.04",
+        "seed": 995951,
+        "a_um": 3.5,
+        "n_m_data": 1.44,
+        "n_m_fit": 1.44,
+        "n_inf_true": 1.4,
+        "exact_mie": false
+      }
+    ],
+    "spent_before_h": 0.8116392419536391
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 2012.2,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 0.5586,
+    "cases": 5,
+    "verdicts": {
+      "neg_D-0.04": "RETURNS",
+      "neg_D+0.06": "RETURNS",
+      "pos_a3.0": "BROKEN",
+      "pos_a3.5": "BROKEN",
+      "pos_a4.0": "BROKEN"
+    }
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_b.py",
+    "controls"
+  ]
+}

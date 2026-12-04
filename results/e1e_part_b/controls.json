@@ -1,0 +1,137 @@
+{
+  "ALL_PASS": true,
+  "wall_h": 0.5586,
+  "positive": {
+    "requires": "at n_m = 1, 441 points: dchi2 at 0.9/0.95/1.05/1.1 not above E1c's stored value by more than 0.1 %, and E1c's BROKEN reproduced",
+    "exercises": "the fit and profile machinery at n_m = 1, not the medium reduction",
+    "would_catch": "a broken profile, optimiser or verdict rule, or a forward model that no longer reduces to E1c's in air",
+    "passes": true,
+    "rows": [
+      {
+        "a_um": 3.0,
+        "verdict": "BROKEN",
+        "per_lambda": [
+          {
+            "lambda": 0.9,
+            "got": 277830.3243529132,
+            "e1c": 277830.3243529132,
+            "relative_excess": 0.0,
+            "passes": true
+          },
+          {
+            "lambda": 0.95,
+            "got": 52819.053008385985,
+            "e1c": 52819.052462005035,
+            "relative_excess": 1.034439136611591e-08,
+            "passes": true
+          },
+          {
+            "lambda": 1.05,
+            "got": 27616.859878265746,
+            "e1c": 27616.859878265746,
+            "relative_excess": 0.0,
+            "passes": true
+          },
+          {
+            "lambda": 1.1,
+            "got": 82288.30411203532,
+            "e1c": 82288.30346272327,
+            "relative_excess": 7.89069671024772e-09,
+            "passes": true
+          }
+        ],
+        "reproduces_BROKEN": true
+      },
+      {
+        "a_um": 3.5,
+        "verdict": "BROKEN",
+        "per_lambda": [
+          {
+            "lambda": 0.9,
+            "got": 487400.99399122293,
+            "e1c": 487401.00350338704,
+            "relative_excess": -1.951609462794381e-08,
+            "passes": true
+          },
+          {
+            "lambda": 0.95,
+            "got": 132908.94030871347,
+            "e1c": 132908.9409146283,
+            "relative_excess": -4.558871847870806e-09,
+            "passes": true
+          },
+          {
+            "lambda": 1.05,
+            "got": 129948.35823276849,
+            "e1c": 129948.35636801602,
+            "relative_excess": 1.4349950414161655e-08,
+            "passes": true
+          },
+          {
+            "lambda": 1.1,
+            "got": 377804.4213857409,
+            "e1c": 377804.4166464248,
+            "relative_excess": 1.2544363997142235e-08,
+            "passes": true
+          }
+        ],
+        "reproduces_BROKEN": true
+      },
+      {
+        "a_um": 4.0,
+        "verdict": "BROKEN",
+        "per_lambda": [
+          {
+            "lambda": 0.9,
+            "got": 663035.3055404054,
+            "e1c": 663035.310595529,
+            "relative_excess": -7.624214744044024e-09,
+            "passes": true
+          },
+          {
+            "lambda": 0.95,
+            "got": 289549.55711851036,
+            "e1c": 289549.56863791385,
+            "relative_excess": -3.978387376675658e-08,
+            "passes": true
+          },
+          {
+            "lambda": 1.05,
+            "got": 118194.29365383988,
+            "e1c": 118194.29365383988,
+            "relative_excess": 0.0,
+            "passes": true
+          },
+          {
+            "lambda": 1.1,
+            "got": 335208.49845259305,
+            "e1c": 335208.4929054065,
+            "relative_excess": 1.6548466556757274e-08,
+            "passes": true
+          }
+        ],
+        "reproduces_BROKEN": true
+      }
+    ]
+  },
+  "negative": {
+    "requires": "ADA for data and fit: dchi2 < 0.01 at every lambda whose ridge point is inside the bounds",
+    "exercises": "the medium ADA path and the optimiser's ability to find the exact in-medium ridge",
+    "would_catch": "a medium ADA that does not have the exact ridge, or an optimiser that cannot follow it",
+    "passes": true,
+    "rows": [
+      {
+        "delta": -0.04,
+        "n_lambdas_inside": 15,
+        "worst_dchi2": 4.9915948587975556e-21,
+        "passes": true
+      },
+      {
+        "delta": 0.06,
+        "n_lambdas_inside": 15,
+        "worst_dchi2": 3.98773531817156e-22,
+        "passes": true
+      }
+    ]
+  }
+}
