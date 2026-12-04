@@ -2,6 +2,31 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): reply 15 reviewed. E1e Part A: no contrast is low-RMieS; request 07 closed
+
+- Recomputed from `results/e1e_part_a/result.json`: every class matches. None of the 12
+  wax cases is SMALL. At the guessed Δ +0.06 the Amide I shift is −2.6 to −3.4 cm⁻¹,
+  and 12–16 % of D survives a straight line. Paraffin is about 11× milder than air
+  there (6.4–39× over the sweep).
+- **Limits, recorded in EXPERIMENTS.md:**
+  - r is after a straight line only. Much of the distortion looks like band scaling
+    plus a curved baseline, which EMSC is built to remove, so "survives correction"
+    wasn't tested.
+  - Nothing with |Δ| below 0.02 was run, and Δ isn't measured.
+- **My control design was weak.**
+  - The positive control ran E1's own code, not E1e's.
+  - The negative control (Δ = 0, dn = 0) is A_abs's definition, so it tests nothing.
+  - The unit tests do check the new code. No test pins the direction of the medium
+    reduction; I read the code instead, and it is correct.
+- **Corrected from reply 15:**
+  - The ratio ranges.
+  - "a baseline will not take it out".
+  - "index matching alone will not rescue it".
+  - The index-matched test doesn't catch an inverted ratio.
+- **My expectation was wrong:** I wrote "a few times smaller than in air"; it is ~11×.
+- Watford started late. Request 07 sat about 20 h with no action, then took 2 minutes
+  after a second nudge. Part B was not started.
+
 ## 2026-12-03 (mac): E1e Part A approved (Chris: "Approve Part A"); request 07 sent
 
 - Part A only: no fits, seconds of CPU. Part B stays DRAFT and watford is told not to

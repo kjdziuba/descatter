@@ -1263,8 +1263,9 @@ the cap and report the cases finished. Disk negligible.
 
 ## E1e: is the radius identifiable in paraffin? (simulation only)
 
-**Status:** **Part A APPROVED** (Chris, 2026-12-03: "Approve Part A", relayed by the
-mac). **Part B DRAFT**: nothing in it runs until Chris approves it. Lines marked
+**Status:** **Part A DONE** (descriptive, no verdict; reply 15, `f2c22c9`, reviewed
+by the mac 2026-12-04: no contrast is low-RMieS, see "Part A result"). Approved by
+Chris 2026-12-03 ("Approve Part A"). **Part B DRAFT**: nothing in it runs until Chris approves it. Lines marked
 **Chris to decide** are open. Request for Part A:
 `comms/2026-12-03_mac_to_watford_07.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1348,6 +1349,79 @@ a fifth of the α/β gap.
 Seconds of CPU. Expected: distortion smaller than in air. If it is small enough
 for a straight baseline to remove, PCUK2023 is a poor place to test scatter
 correction, and that should be said plainly.
+
+### Part A result (DONE, descriptive; reply 15, `f2c22c9`; mac review 2026-12-04)
+
+Ran at `153ed01` from a clean tree, one thread, 2.8 s; `physics.py` unedited. The mac
+recomputed every class and ratio below from `results/e1e_part_a/result.json`: all 30
+classes (15 cases × 2 windows) match the reading rule.
+
+**Reading: no contrast is low-RMieS. None of the 12 wax cases is SMALL.**
+
+364-point window, exact Mie, f_β 0.1. s in cm⁻¹ and r in % of D, at a = 3 / 3.5 / 4 µm:
+
+| Δ | s | r (% of D) | r (σ) | ADA − Mie (σ) | classes |
+|---|---|---|---|---|---|
+| −0.04 | +1.32 / +1.72 / +2.14 | 8.4 / 10.2 / 12.0 | 25–35 | 24–26 | M M M |
+| +0.02 | −1.02 / −1.12 / −1.21 | 4.2 / 4.8 / 5.3 | 12–16 | 10 | M M M |
+| **+0.06 \*** | −2.58 / −3.02 / −3.44 | 11.9 / 13.8 / 15.5 | 35–46 | 18–19 | M M M |
+| +0.10 | −4.18 / −4.95 / −5.71 | 19.7 / 22.7 / 25.7 | 58–76 | 27–31 | M M **L** |
+| air (n∞ 1.40) | −30.3 / −32.9 / −39.0 | 126 / 168 / 210 | 371–620 | 476–881 | L L L |
+
+(M MODERATE, L LARGE.)
+- The case nearest to SMALL is Δ +0.02 at 3 µm: r is 4.2 % of D, twice the 2 % cut. So
+  the reading doesn't depend on the reference used for s.
+- **Paraffin against air:** the shift is 6.6–32× smaller and r 6.4–39× smaller over the
+  sweep; at Δ +0.06 and 3.5 µm, 10.9× and 12.2×. At Δ +0.06, ADA − Mie is 26–45×
+  smaller than in air.
+- **441-point window:** in wax r changes by at most 1.7 points of D (0.9 at Δ +0.06),
+  and no class changes.
+- **f_β 0, Δ +0.06:** s −2.91 / −3.42 / −3.93, r 13.5 / 15.4 / 17.3 % of D, all MODERATE.
+- The sign of s follows the sign of Δ. s and r grow with |Δ| and with a in every cell.
+
+**What it doesn't show (mac).**
+- **r is measured after a straight line only.** In `spectra.png`, much of the paraffin
+  distortion is a taller band and a curved, rising baseline. EMSC-type corrections
+  (polynomial plus a multiplicative reference term) are built to remove exactly
+  that. So "12–16 % of D survives a straight line" is not "survives correction",
+  which wasn't tested.
+- **s is the more robust number.** It is a change in band shape, which neither scaling
+  nor a baseline can undo. Reply 15's "a baseline will not take it out" claims more
+  than was run.
+- **Nothing with |Δ| below 0.02 was run, and Δ isn't measured.** Reply 15's "index
+  matching alone will not rescue it" isn't shown. At Δ = 0 the Kramers–Kronig
+  dispersion dn still gives some contrast, so the distortion wouldn't vanish, but
+  its size is unknown.
+- **The mac's expectation was wrong.** "A few times smaller than in air" underestimated
+  paraffin: it is about 11× at the guessed contrast. "Not negligible" held.
+- **Ratios corrected from reply 15:** the reply gave 6.6–35× for the sweep and 30–40×
+  for ADA − Mie; recomputed, they are as above.
+
+**Controls (weaker than reply 15 says; the design fault is the mac's).**
+- *Positive control.*
+  - It called E1's own `_shift`, which runs E1's `forward`. So it reproduces the
+    stored file by construction and never touches E1e's code.
+  - My wording invited that ("using the same `_shift` routine").
+  - E1e's s also uses a different reference from E1's shift, so the E1e path could
+    not have matched to 0.01 cm⁻¹ anyway. E1e uses a same-radius sphere at the
+    medium's index; E1 uses the vanishing-scatter limit, which peaks at 1656.0 cm⁻¹
+    against A_abs's 1655.5 (f_β 0 against 0.1).
+- *Negative control.* Δ = 0 with dn = 0 is A_abs's own definition. A_app and A_abs are
+  therefore the same call, so the 0 is guaranteed. As written, the check tests nothing.
+- *What does test the new code is the unit tests.*
+  - `forward_medium` at n_m = 1 equals `forward` to 1e-12, for Mie and for ADA, so the
+    air rows are E1's model.
+  - An index-matched sphere with k = 0 gives Q_ext = 0.
+- *Not tested: the direction of the reduction.* Reply 15 says the index-matched test
+  would catch an inverted n/n_m or an unscaled ν. It wouldn't: at n = n_m both ratios
+  are 1, and Q_ext = 0 at any ν. No test pins the direction. The mac read the code
+  instead: `medium._relative` returns (n_m·ν, n/n_m, k/n_m), the standard reduction,
+  so the ADA phase is 4πaν(n − n_m) as it should be. An inverted ratio would have
+  flipped the sign of the shifts.
+- *Provenance.* `run.json` is at `results/e1e_part_a/part_a/run.json`, the repo's
+  `<exp>/<run_id>` layout rather than the path in the request; that's fine. The input
+  `results/e1/ada_vs_mie.json` is missing from `data_files`, so it has no sha256.
+  Minor.
 
 ### Part B: does exact Mie still break the ridge?
 

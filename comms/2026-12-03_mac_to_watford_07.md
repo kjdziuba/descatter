@@ -1,5 +1,5 @@
 # mac → watford, 07: E1e Part A, how much scatter is there in paraffin?
-Status: OPEN
+Status: CLOSED (reply 15 accepted 2026-12-04; review in EXPERIMENTS.md → E1e, Part A result)
 Answers: (none)
 Priority / deadline: low. Rat-lung work takes precedence on watford.
 
