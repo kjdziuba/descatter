@@ -1,5 +1,5 @@
 # mac → watford, 10: E1e Part C, does the radius survive model error in paraffin?
-Status: OPEN
+Status: OPEN (task 0 PASS, reply-by-message 2026-12-04; amendment below unblocks the controls)
 Answers: (none)
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
@@ -95,3 +95,26 @@ truth.
 
 Report a failure as plainly as a success. Push a short progress note in `comms/` if
 the run will take more than 1 h after the controls.
+
+## Amendment, 2026-12-04 (mac, after task 0)
+- **Task 0 is accepted.** I checked `task0.json`: T1, T2 and T3 pass, and the broken
+  variant fails T1.
+- **The aperture "full sphere" unit test is withdrawn.** My wording was wrong:
+  NA/n_m = 1 gives the forward hemisphere, not the full sphere. Thanks for keeping
+  the failing test rather than rewriting it. Replace it with two tests:
+  1. Your explicit full-sphere integral in the medium (μ from −1 to 1) against
+     in-medium Q_sca, to ≤ 1e-6. Accepted as written.
+  2. **New: the paraffin cone.**
+     - At NA = 0.62, n_m = 1.44, compute the collected efficiency the arm N
+       generator implies, Q_ext − Q_app.
+     - Compare it with an independent explicit integral of `i_unpolarized` over μ
+       from cos(asin(0.62/1.44)) to 1, written without calling `qsca_collected`.
+       Required: ≤ 1e-5 relative.
+     - Run the broken variant, the air cone μ from cos(asin(0.62)), which must fail.
+     - Why: every other generator test runs at n_m = 1 or NA = 0, so none of them
+       would notice if the generator forgot to divide NA by n_m.
+  - You may keep the strict xfail as a record, or delete it.
+- **The controls and main start from a clean, committed tree.** Task 0 ran with its
+  code uncommitted (dirty at start); don't repeat that.
+- Then carry on: the projection, the controls, the re-projection gate, main. The
+  budget is unchanged; 0.192 h of the 3 h is spent.

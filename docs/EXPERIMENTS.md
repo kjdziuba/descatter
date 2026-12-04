@@ -1831,6 +1831,11 @@ reply 18 gives.**
     line-search stop are candidates. The optimiser's exit status isn't stored.
 - **In practice:** an index error of 0.02 shifts the radius by 1.4 %, an order of
   magnitude below the ±10 % resolution.
+- **Correction from Part C task 0 (`8562346`):** the fixed refit, started from the
+  same λ = 1 solutions, reaches **b = +1.408 % at n_m 1.42 and −1.370 % at 1.46**, at
+  all three radii, with χ² of 3e-16 to 3e-15. That is the predicted symmetry point to
+  three decimals. These replace the stalled b = 0.000 % values above. The class
+  stays ROBUST.
 
 **Smaller corrections and checks.**
 - `profiles.png` is on a log axis, so the exact zero at λ = 1 becomes a 10⁻¹² spike.
@@ -1859,6 +1864,26 @@ reply 18 gives.**
 drafted the same day at his request ("Draft it"). The mac wrote the design,
 thresholds and expectations below before any run. Request:
 `comms/2026-12-04_mac_to_watford_10.md`.
+
+**Task 0 DONE, PASS (`8562346`, 0.192 h; checked by the mac from `task0.json`).**
+- Diagnosis (watford): the arm M optimum needs a coordinated move in a, n∞ and the
+  amplitude together. Moving a alone takes χ² from 0.043 to 1357, so a quasi-Newton
+  method minimising χ² as a single number sees no way down from the start.
+- Fix: `descatter/refit.py`, `least_squares` on the residual vector (trf, 2-point
+  Jacobian, scaled by the bound spans, relative step).
+- Results:
+  - **T1 6/6:** b matches the prediction to < 1e-6 points, χ² ≤ 3.4e-15.
+  - **T2 3/3:** b = +7.000 %, χ² ≤ 3.2e-16.
+  - **T3 3/3:** b = 0, χ² = 0, after 1 evaluation.
+  - **Broken variant (Part B's refit) fails T1 3/3**, staying at b = 0.000 % with
+    χ² 0.037–0.069.
+- Provenance gap: task 0 ran from new code that was not yet committed. `run.json`
+  flags it as dirty, and the code was committed afterwards in `8562346`. The T1–T3
+  unit tests pass on the committed code, so the outcome is reproduced, though the
+  exact numbers aren't re-derived. The controls and main must start from a clean,
+  committed tree.
+- One generator unit test was BLOCKED as unachievable; the mac withdrew and
+  replaced it (see the controls below).
 
 **Question.** Part B shows that in paraffin, with the ideal model, one spectrum
 pins the radius to about ±10–15 %. In air, E1d found that two real-world model
@@ -1950,7 +1975,17 @@ That is one round on 18 workers.
   - at n_m = 1, each in-medium generator reproduces E1d's to ≤ 1e-10 relative;
   - s → 0 and NA → 0 reproduce `qext_mie_medium` to ≤ 1e-8;
   - doubling the P nodes changes Q by ≤ 1e-6;
-  - full-sphere collection (NA/n_m → 1) gives miepython's in-medium Q_sca to ≤ 1e-6.
+  - ~~full-sphere collection (NA/n_m → 1) gives miepython's in-medium Q_sca to
+    ≤ 1e-6~~. **Withdrawn (mac's error, 2026-12-04):** NA = 1 means a cone of 90°,
+    the forward hemisphere, not the full sphere, so the test cannot pass (watford,
+    BLOCKED). Replaced by:
+    - an explicit full-sphere integral in the medium, μ from −1 to 1, reproduces
+      in-medium Q_sca to ≤ 1e-6 (checks the integrand and its normalisation);
+    - **at NA = 0.62, the collected efficiency Q_ext − Q_app from the arm N
+      generator matches an independent explicit integral over the paraffin cone,
+      μ from cos(asin(0.62/1.44)) to 1, to ≤ 1e-5 relative.** The broken variant,
+      the air cone asin(0.62), must fail it. Without this, nothing tests that the
+      generator divides NA by n_m: every other test passes at n_m = 1 or NA = 0.
 - For every control and test, the reply says what it exercises and what it would
   catch. Where it claims a test would catch a fault, it runs the broken variant.
 

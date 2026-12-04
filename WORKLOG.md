@@ -2,6 +2,28 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): E1e Part C task 0 PASS; a blocked unit test withdrawn and replaced; controls unblocked
+
+- **Task 0 checked from `task0.json` (8562346):**
+  - T1 6/6: b = +1.408 % and −1.370 %, χ² ≤ 3e-15. T2 3/3 (+7.000 %). T3 3/3.
+  - Part B's old refit fails T1 3/3, as required.
+- **Why Part B's refit stalled:** the optimum needs a coordinated move in a, n∞ and
+  the amplitude. A quasi-Newton method on χ² as a single number sees no way down.
+  `least_squares` on the residual vector follows the valley.
+- **Part B's arm M record is corrected** to b = +1.408 % and −1.370 %. Still ROBUST.
+- **BLOCKED test:** my spec "NA/n_m → 1 gives full-sphere Q_sca" was wrong, because
+  NA = 1 is the forward hemisphere. Watford kept it as a failing test rather than
+  rewriting it.
+  - Withdrawn and replaced by its explicit full-sphere integral (passes at 1.8e-7)
+    and a new paraffin-cone test at NA 0.62. The new test needs a broken variant:
+    the air cone.
+  - I noticed none of the existing generator tests checks that NA is divided by
+    n_m: they all run at n_m = 1 or NA = 0.
+- **Provenance gap:** task 0 ran from uncommitted code (flagged as dirty). The
+  controls and main must start from a clean tree.
+- 0.192 h of the 3 h is spent. Request 10 is amended, and watford proceeds to the
+  controls.
+
 ## 2026-12-04 (mac): Chris approved E1e Part C; request 10 sent
 
 - Chris: "Approve Part C". It's marked APPROVED in `docs/EXPERIMENTS.md`, as drafted.
