@@ -401,13 +401,22 @@ def main() -> None:
         t0 = time.perf_counter()
         r = _solve_case(job)
         wall = time.perf_counter() - t0
-        n_jobs = len(_jobs_main()) + len(_jobs_controls())
-        rounds = int(np.ceil(n_jobs / N_WORKERS))
-        proj = rounds * wall / 3600
+        # The control gate in request 09 means controls must PASS before main
+        # starts, so they run as separate pools and cannot share a round. The
+        # 3 h cap also covers the smoke itself. An earlier version of this
+        # lumped all 23 jobs into ceil(23/14) = 2 rounds and ignored the
+        # smoke, which understated the total by about half.
+        n_ctrl, n_main = len(_jobs_controls()), len(_jobs_main())
+        rounds_ctrl = int(np.ceil(n_ctrl / N_WORKERS))
+        rounds_main = int(np.ceil(n_main / N_WORKERS))
+        rounds = rounds_ctrl + rounds_main
+        proj = (1 + rounds) * wall / 3600          # +1 for the smoke already spent
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / "smoke.json").write_text(json.dumps(
             {"wall_s": wall, "per_lambda_s": wall / max(1, len(r["lambdas"])),
-             "n_jobs": n_jobs, "rounds": rounds, "projected_h": proj,
+             "n_controls": n_ctrl, "n_main": n_main,
+             "rounds_controls": rounds_ctrl, "rounds_main": rounds_main,
+             "rounds_total": rounds, "projected_h": proj,
              "budget_h": BUDGET_H, "within_budget": bool(proj <= BUDGET_H),
              "verdict": r["verdict"], "n_local_minima": r["n_local_minima"],
              "bias": r.get("bias")}, indent=2) + "\n")
@@ -415,8 +424,10 @@ def main() -> None:
               f"in {wall:.1f} s ({wall/len(r['lambdas']):.1f} s per lambda)")
         print(f"  verdict {r['verdict']}, b {100*r.get('bias', float('nan')):+.2f} %, "
               f"SNR10 {r.get('SNR10')}")
-        print(f"  {n_jobs} jobs, {rounds} round(s) of {N_WORKERS} "
-              f"-> PROJECTION {proj:.2f} h against {BUDGET_H} h")
+        print(f"  {n_ctrl} controls in {rounds_ctrl} round(s) + {n_main} main in "
+              f"{rounds_main} round(s), on {N_WORKERS} workers")
+        print(f"  PROJECTION {proj:.2f} h (smoke {wall/3600:.2f} + "
+              f"{rounds} x {wall/3600:.2f}) against {BUDGET_H} h")
         if proj > BUDGET_H:
             raise SystemExit(f"projected {proj:.2f} h over the {BUDGET_H} h cap; "
                              "stopping and reporting (request 09, task 2)")
