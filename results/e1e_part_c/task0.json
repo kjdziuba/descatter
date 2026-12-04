@@ -1,0 +1,159 @@
+{
+  "T1": [
+    {
+      "n_m_fit": 1.42,
+      "a_um": 3.0,
+      "b_pct": 1.4084505481350762,
+      "predicted_pct": 1.4084507042253502,
+      "chi2": 9.395833797078292e-16,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 33,
+      "passes": true
+    },
+    {
+      "n_m_fit": 1.42,
+      "a_um": 3.5,
+      "b_pct": 1.4084506809764807,
+      "predicted_pct": 1.4084507042253502,
+      "chi2": 9.293867361511722e-16,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 26,
+      "passes": true
+    },
+    {
+      "n_m_fit": 1.42,
+      "a_um": 4.0,
+      "b_pct": 1.4084505310600237,
+      "predicted_pct": 1.4084507042253502,
+      "chi2": 6.831774966073332e-16,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 28,
+      "passes": true
+    },
+    {
+      "n_m_fit": 1.46,
+      "a_um": 3.0,
+      "b_pct": -1.3698629921372163,
+      "predicted_pct": -1.3698630136986356,
+      "chi2": 3.4131810958195834e-16,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 30,
+      "passes": true
+    },
+    {
+      "n_m_fit": 1.46,
+      "a_um": 3.5,
+      "b_pct": -1.3698630644280563,
+      "predicted_pct": -1.3698630136986356,
+      "chi2": 1.0115351266319126e-15,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 24,
+      "passes": true
+    },
+    {
+      "n_m_fit": 1.46,
+      "a_um": 4.0,
+      "b_pct": -1.3698627454492684,
+      "predicted_pct": -1.3698630136986356,
+      "chi2": 3.3920683590298796e-15,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 22,
+      "passes": true
+    }
+  ],
+  "T2": [
+    {
+      "a_um": 3.0,
+      "b_pct": 6.999999982905725,
+      "predicted_pct": 7.0,
+      "chi2": 1.0483017955576582e-17,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 77,
+      "passes": true
+    },
+    {
+      "a_um": 3.5,
+      "b_pct": 6.9999998807717345,
+      "predicted_pct": 7.0,
+      "chi2": 3.1875102766853985e-16,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 52,
+      "passes": true
+    },
+    {
+      "a_um": 4.0,
+      "b_pct": 6.9999999875015595,
+      "predicted_pct": 7.0,
+      "chi2": 5.046918450642796e-17,
+      "exit_status": 3,
+      "message": "`xtol` termination condition is satisfied.",
+      "nfev": 101,
+      "passes": true
+    }
+  ],
+  "T3": [
+    {
+      "a_um": 3.0,
+      "b_pct": 0.0,
+      "chi2": 0.0,
+      "exit_status": 1,
+      "message": "`gtol` termination condition is satisfied.",
+      "nfev": 1,
+      "passes": true
+    },
+    {
+      "a_um": 3.5,
+      "b_pct": 0.0,
+      "chi2": 0.0,
+      "exit_status": 1,
+      "message": "`gtol` termination condition is satisfied.",
+      "nfev": 1,
+      "passes": true
+    },
+    {
+      "a_um": 4.0,
+      "b_pct": 0.0,
+      "chi2": 0.0,
+      "exit_status": 1,
+      "message": "`gtol` termination condition is satisfied.",
+      "nfev": 1,
+      "passes": true
+    }
+  ],
+  "broken_T1": [
+    {
+      "a_um": 3.0,
+      "b_pct": 0.0,
+      "chi2": 0.0691584719987624,
+      "nfev": 152,
+      "message": "ABNORMAL: ",
+      "passes_T1": false
+    },
+    {
+      "a_um": 3.5,
+      "b_pct": 0.0,
+      "chi2": 0.04333234967527763,
+      "nfev": 128,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "passes_T1": false
+    },
+    {
+      "a_um": 4.0,
+      "b_pct": 0.0,
+      "chi2": 0.037169279256039967,
+      "nfev": 168,
+      "message": "ABNORMAL: ",
+      "passes_T1": false
+    }
+  ],
+  "ALL_PASS": true,
+  "wall_h": 0.1915
+}

@@ -1,0 +1,81 @@
+{
+  "exp": "e1e_part_c",
+  "run_id": "task0",
+  "git": {
+    "commit": "0f714480260034bb21a176d394c6c0d2caed2d6b",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? descatter/refit.py",
+      "?? results/e1e_part_c/",
+      "?? scripts/_e1e_c_task0.py",
+      "?? scripts/e1e_part_c.py",
+      "?? tests/test_e1e_part_c.py"
+    ]
+  },
+  "git_at_start": {
+    "commit": "0f714480260034bb21a176d394c6c0d2caed2d6b",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? descatter/refit.py",
+      "?? scripts/_e1e_c_task0.py",
+      "?? scripts/e1e_part_c.py"
+    ]
+  },
+  "git_moved_during_run": false,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "prove the fixed refit moves (request 10, task 0)",
+    "fix": "descatter.refit.refit_free_a: least_squares on the residual vector, trf, 2-point Jacobian, x_scale from the bound spans, relative diff_step 1e-6",
+    "diagnosis": "Part B's refit did not stall on step size. The optimum under a wrong n_m is an exact symmetry point requiring a coordinated move in a, n_inf and amplitude; moving a alone raises chi^2 from 0.043 to 1357, and in the pure-a coordinate the start is already a minimum. A scalar quasi-Newton therefore sees nothing to do.",
+    "thresholds": {
+      "b_points": 0.1,
+      "T1_T2_chi2": 0.001,
+      "T3_chi2": 1e-06
+    },
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "t2_factor": 1.07
+  },
+  "data_files": [
+    {
+      "path": "/home/u37314kd/Projects/descatter/results/e1e_part_b/main_cases.jsonl",
+      "bytes": 131434,
+      "sha256": "75ff94525251ff6aa9a57a80f69760df7ac45267271819ad5b4696f736fef4f0"
+    }
+  ],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 689.762,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "ALL_PASS": true,
+    "wall_h": 0.1915
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_c.py",
+    "task0"
+  ]
+}
