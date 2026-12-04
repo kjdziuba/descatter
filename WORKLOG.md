@@ -2,6 +2,32 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-04 (mac): reply 16 reviewed. E1e x1: nothing is removable by basic EMSC; request 08 closed; Part B running
+
+- Recomputed from `results/e1e_part_a_x1/result.json`: all 48 classes match.
+  - No contrast is removable by a scale plus a quadratic, even with the true
+    chemistry as reference, and Δ = 0 included.
+  - Oracle EMSC removes only 2.3–12.9 % of r.
+  - Near the match (Δ = 0, ±0.01) the shift is under 1 cm⁻¹, but r_E is 2.4–5.8 % of
+    D against the 2 % cut.
+- **The controls are real this time.** The direction test agrees with miepython's own
+  medium route to 1.7e-14. Both broken variants were run and caught (0.18, 0.54).
+  The positive controls fire, and the negative recovers a scale-and-baseline copy
+  exactly.
+- **My errors:**
+  - The Part A review said the paraffin distortion was mostly scale and curved
+    baseline, which EMSC removes. With the true reference, basic EMSC removes at
+    most 13 %.
+  - s_E ≈ s was guaranteed by my design, so it isn't a finding.
+  - Half of my x1 expectation was wrong.
+- **Corrected from reply 16:** the reduction range, the near-match miss range, and
+  "s changes sign with radius at Δ = 0" (it doesn't).
+- **Not tested:** ME-EMSC and RMieS-EMSC, which carry a Mie basis. Reply 16 says so
+  too.
+- **Part B started at `f5f5458`.** The smoke test was slow, and watford counts smoke
+  + 1 control round + 2 main rounds. It will stop and report if the projection is
+  over 3 h.
+
 ## 2026-12-04 (mac): Chris "do both": E1e x1 registered, Part B approved, requests 08 and 09 sent
 
 - **x1** (labelled extra, seconds of CPU) was written before any run. It measures:

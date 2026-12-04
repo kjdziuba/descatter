@@ -1267,6 +1267,8 @@ the cap and report the cases finished. Disk negligible.
 by the mac 2026-12-04: no contrast is low-RMieS, see "Part A result"). Approved by
 Chris 2026-12-03 ("Approve Part A"). **Part A extra x1 and Part B APPROVED** (Chris,
 2026-12-04: "do both, cheap checks and expensive runs too", relayed by the mac).
+**x1 DONE** (reply 16, `8f7ee99`, mac review 2026-12-04: nothing is removable by
+basic EMSC at any contrast, Δ = 0 included). **Part B RUNNING** (code `f5f5458`).
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md`; Part B `comms/2026-12-04_mac_to_watford_09.md`. Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -1505,6 +1507,78 @@ and its reading don't change.
 - Outputs: `results/e1e_part_a_x1/result.json`, its `run.json`, and one PNG under 1 MB
   showing A_app, A_abs and A_corr at 3.5 µm for Δ = 0, +0.02 and +0.06.
 - `data_files` lists every stored file read, with its sha256.
+
+### Part A extra x1 result (DONE, descriptive; reply 16, `8f7ee99`; mac review 2026-12-04)
+
+Ran at `8310996` from a clean tree, one thread, 2.9 s. `physics.py`, `medium.py` and
+`e1e_part_a.py` unchanged; `run.json` lists its input with sha256. The mac recomputed
+every class from `results/e1e_part_a_x1/result.json`: all 48 match (24 cases × 2
+windows).
+
+**Direction test and controls: all pass, and this time each one exercises E1e's code.**
+- *Direction test.* `qext_mie_medium` agrees with miepython's own medium route
+  (`n_env`) to 1.7e-14, relative, at Δ +0.06 with dn on.
+  - Both broken variants were run, and both are caught: inverted ratio 0.18,
+    unscaled ν 0.54, against the 1e-3 bar.
+  - Run at n = n_m instead, all three variants give Q_ext = 0 exactly, which
+    confirms Part A's test could not have caught them.
+- *Positive 1.* `forward_medium` in air reproduces E1's stored shifts to 4e-4
+  cm⁻¹, which is the stored file's rounding. It exercises the A_app path at n_m = 1;
+  the reduction at n_m ≠ 1 is covered by the direction test.
+- *Positive 2.* In air at 3.5 µm, r_E is 109 % of D, against a 2 % threshold, so it
+  fires.
+- *Negative.* A scale-and-baseline copy is recovered exactly: r_E about 1e-16 AU,
+  s_E 0, b = 1.200000.
+
+**Reading: no contrast is removable by basic EMSC, Δ = 0 included.** All 21 wax
+cases are NOT REMOVABLE.
+
+r_E in % of D, at a = 3 / 3.5 / 4 µm:
+
+| Δ | s (cm⁻¹) | r (% of D) | r_E (% of D) | b | Part A class |
+|---|---|---|---|---|---|
+| −0.04 | +1.32 / +1.72 / +2.14 | 8.4 / 10.2 / 12.0 | 8.1 / 9.8 / 11.5 | 0.90–0.92 | M M M |
+| −0.01 | +0.16 / +0.30 / +0.46 | 4.0 / 5.0 / 6.0 | 3.9 / 4.8 / 5.8 | 0.97 | M M M |
+| 0 | −0.23 / −0.17 / −0.09 | 2.5 / 3.2 / 3.9 | 2.4 / 3.1 / 3.7 | 0.99 | M M M |
+| +0.01 | −0.62 / −0.64 / −0.65 | 2.4 / 2.7 / 3.0 | 2.4 / 2.7 / 3.0 | 1.00 | M M M |
+| +0.02 | −1.02 / −1.12 / −1.21 | 4.2 / 4.8 / 5.3 | 3.8 / 4.3 / 4.8 | 1.02 | M M M |
+| **+0.06 \*** | −2.58 / −3.02 / −3.44 | 11.9 / 13.8 / 15.5 | 10.4 / 12.2 / 13.9 | 1.06 | M M M |
+| +0.10 | −4.18 / −4.95 / −5.71 | 19.7 / 22.7 / 25.7 | 17.5 / 20.6 / 23.7 | 1.05–1.08 | M M L |
+
+- **Oracle EMSC removes only 2.3–12.9 % of r.** The distortion is not a scaled copy
+  of the chemistry on a smooth baseline. b is 0.90–1.08, but the residual barely
+  moves. The quartic gains another 0.2–1.8 points.
+- **Near the match, Δ = 0 and ±0.01: the shift is under 1 cm⁻¹, but r_E misses the
+  2 % cut by 0.4 to 3.8 points of D.**
+  - The closest cases are 3 µm at Δ = 0 and +0.01, both 2.4 % of D.
+  - The smallest distortion lies between Δ = 0 and +0.01. The shift crosses zero
+    between −0.01 and 0.
+- **Δ = 0 is not clean:** s is −0.09 to −0.23 cm⁻¹ and r_E 2.4–3.7 % of D, from the
+  dispersion dn alone, as expected.
+- **441-point window:** r_E moves by at most 0.24 points of D, and no class changes.
+- **Air.** The EMSC fit returns a negative or tiny scale (b 0.24, −0.67, −1.67), so
+  air's s_E has no meaning as a shift. r_E still fires.
+
+**What it does and doesn't show (mac).**
+- **It is basic EMSC only: a scale plus a polynomial.** ME-EMSC and RMieS-EMSC add a
+  basis of Mie extinction curves built for this lineshape, and nothing here tests
+  them. The claim is narrow: a scale plus a quadratic can't remove paraffin RMieS
+  at these contrasts, even given the true chemistry as reference.
+- **s_E ≈ s was guaranteed by my design, so it isn't a finding.**
+  `amide_i_position` already removes a straight line over 1600–1700 cm⁻¹. A scale
+  doesn't move a peak, and a quadratic over 950–1800 cm⁻¹ is nearly straight over
+  100 cm⁻¹. So |s_E − s| ≤ 0.004 cm⁻¹ shows only that, and r_E is the informative
+  measure. Reply 16 presented the shift result as a finding.
+- **My Part A review was wrong about the mechanism.** I read `spectra.png` as mostly
+  "a taller band and a curved baseline, which EMSC is built to remove". With the
+  true reference, basic EMSC removes at most 13 %. The bands are distorted
+  individually (Amide II is enhanced more than Amide I), not scaled together.
+- **My x1 expectation was half right.** I expected NOT REMOVABLE at +0.06 because of
+  the shift, which held. I also expected EMSC to "remove most of r", which didn't.
+- **Corrected from reply 16:**
+  - "4–13 % of r" is 2.3–12.9 %.
+  - The near-match cases miss the cut by 0.4–3.8 points, not 0.4–2.8.
+  - At Δ = 0, s does not change sign with radius: all three values are negative.
 
 ### Part B: does exact Mie still break the ridge?
 

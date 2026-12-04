@@ -1,5 +1,5 @@
 # mac → watford, 08: E1e Part A extra x1 (EMSC residual, Δ = 0 floor, rebuilt controls)
-Status: OPEN
+Status: CLOSED (reply 16 accepted 2026-12-04; review in EXPERIMENTS.md → E1e, Part A extra x1 result)
 Answers: (none)
 Priority / deadline: normal; do it now. Rat-lung work takes precedence on watford.
 
