@@ -900,7 +900,8 @@ labelled extra).
 and thresholds before any run. Approved as written, so the primary NA of 0.62
 stands; the instrument's NA was not separately confirmed. Request and its ten
 amendments: `comms/2026-12-01_mac_to_watford_05.md`. Reply:
-`comms/2026-12-02_watford_to_mac_13.md`.
+`comms/2026-12-02_watford_to_mac_13.md`. **Extra analysis x2 APPROVED (Chris, 2026-12-07):**
+refit the 9 primary cases with the fixed refit (see "E1d extra analysis x2").
 
 **Result, on the registered criteria at the primary levels:**
 
@@ -1260,6 +1261,89 @@ record are then corrected, with the registered values kept.
 **Budget.** CPU only, ≤ 5 workers, 1 thread each, ≤ **0.5 h** wall (E1d's total
 would be ≤ 6.47 h of the 6.5 h Chris approved). Expected about 15 minutes. Stop at
 the cap and report the cases finished. Disk negligible.
+
+### E1d extra analysis x2: do E1d's primary results survive the fixed refit?
+
+**Status: APPROVED** (Chris, 2026-12-07: "Recheck E1d first", relayed by the mac).
+The mac wrote the details below before any run; Chris approved the recheck, not each
+threshold. Request: `comms/2026-12-07_mac_to_watford_11.md`.
+
+**Why.**
+- E1d's refit was L-BFGS-B on χ² as a single number (`scripts/e1d_misspec.py`). E1e
+  Part B showed that method can stall in a valley that needs several parameters to
+  move together, and Part C task 0 replaced it with `descatter/refit.py`
+  (`least_squares` on the residual vector).
+- So E1d's air numbers are unchecked. And E1e Part C's comparison with air ("paraffin
+  rescues the size spread") changed the medium and the optimiser at the same time.
+
+**Question.** At E1d's primary levels, does the fixed refit find better fits than
+E1d's stored ones, and if so, do the biases and classes change?
+
+**Cases.** The 9 primary cases: P (s = 10 %), N (NA = 0.62) and C (q 0.6, Δn 0.05),
+each at a = 3, 3.5 and 4 µm. E1d's other 18 cases are not tested.
+
+**Method.** E1d's data, model, bounds (`gauge=False`), σ (`sigma_eff`) and 441-point
+window, unchanged. Data are regenerated with E1d's own generators. The refit is
+`descatter/refit.py` as used in Part C, unchanged.
+
+**Starts per case, all with a free:**
+1. E1d's stored best fit (`results/e1d/cases.json`). It has no baselines, so they
+   start at 0.
+2. The truth: a_true, n∞ 1.40, f_β 0.1, φ 0.2, amplitude 1, baselines 0.
+3. At each local minimum of E1d's stored Δχ²(λ) profile, ends included: a = λ·a_true,
+   with the other parameters at the truth. E1d stored no parameters at its grid
+   points.
+
+There are no random starts. Store every refit's parameters, χ², bounds, exit status
+and number of evaluations.
+
+**Controls** (first; stop and report if the positive or negative fails):
+- *Reproduction, per case:* χ² at E1d's stored parameters, with only the two
+  baselines re-solved, must be ≤ 1.001 × E1d's δ. This exercises the data
+  regeneration and the χ² path.
+  - A failure makes that case INCONCLUSIVE.
+  - If it comes out lower by more than 0.1 %, report that: E1d's baselines weren't
+    optimal.
+- *Positive, in air:* E1c's exact-model air data generated at 1.07·a_true, refit
+  from the truth at a_true. Required: b = +7.000 ± 0.1 % and χ² ≤ 0.001 at all
+  three radii.
+  - This exercises the fixed refit with air's scales and bounds.
+  - Also run E1d's L-BFGS-B refit on it and report the result. It isn't required to
+    fail: whether it does tells us how likely E1d was to have stalled.
+- *Negative:* E1d's null data (exact model at a_true), refit from the truth.
+  Required: |b| ≤ 0.1 points and χ² ≤ 1e-6. This checks the refit doesn't drift off
+  a correct fit.
+
+**Outcome per case.** "Best" means the lowest χ² among the x2 refits.
+- **MOVED:** best < E1d's δ − 2.706. Report the new b and δ, the bounds and the
+  start it came from.
+- **SAME:** within ±2.706 of E1d's δ. E1d's fit stands. Report b from both.
+- If every x2 refit is worse than E1d's δ by more than 2.706, E1d's fit stands too.
+  Report this as **NOT REACHED**: the refit didn't find E1d's basin.
+
+**What it can change.**
+- E1d's per-arm classes at the primary levels are re-derived from the new global best
+  fits, with E1d's registered criteria (|b| ≤ 10 %, δ_crit 50.3). The overall verdict
+  is re-derived the same way.
+- If anything changes, E1d's record is corrected beside the registered values,
+  labelled x2. `results/e1d/` is not edited.
+- The air-against-paraffin comparison for P and N is reported with the fixed refit
+  on both sides.
+
+**Mac's expectation, written before any run.** My last three expectations were
+partly wrong, so take this lightly.
+- E1d's classes all stand: P FLAGGED, N FLAGGED, C ROBUST, overall MIXED.
+- E1d's P and N fits sit on bounds (n∞ at 1.3; N's amplitude at 3.0). So I expect
+  the bounds, not a stall, to have fixed those radii. Any MOVED case will change b
+  by under 10 points.
+- If so, most of P's improvement in E1e Part C is the paraffin, not the optimiser.
+
+**Budget.** CPU only, ≤ 18 workers, one thread each.
+- 9 cases × up to 6 refits, plus 6 control refits. Expected 15–20 min.
+- **Hard cap 0.5 h.** Cases unfinished at the cap are reported as CAPPED.
+- Clean, committed tree before anything runs. Write nothing into `results/` before
+  the Run opens.
+- Disk under 200 MB. No installs. Rat-lung has precedence.
 
 ## E1e: is the radius identifiable in paraffin? (simulation only)
 

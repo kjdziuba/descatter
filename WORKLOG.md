@@ -2,6 +2,26 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
+
+- Chris: "Recheck E1d first". Registered in `docs/EXPERIMENTS.md` → E1d → "E1d extra
+  analysis x2" and marked APPROVED. Chris approved the recheck, not each threshold.
+  Request `comms/2026-12-07_mac_to_watford_11.md`; the reply is expected as 20.
+- **What it does:** E1d's 9 primary cases (P 10 %, N 0.62, C 0.6/0.05 × 3 radii) are
+  refitted with `descatter/refit.py`. Starts per case:
+  - E1d's stored best fit;
+  - the truth;
+  - each local minimum of E1d's stored profile.
+- **Outcomes:** MOVED, SAME or NOT REACHED. The classes and the overall verdict are
+  re-derived with E1d's registered criteria.
+- **Controls:** a reproduction check per case, an air +7 % positive (with E1d's old
+  L-BFGS-B refit run beside it, for information) and the null negative.
+- Budget: hard cap 0.5 h, 18 workers. The code is committed before the run, and
+  nothing is written before the Run opens.
+- **My expectation:** E1d's classes stand. E1d's P and N fits sit on bounds, so I
+  expect the bounds, not a stall, to have fixed those radii. Then Part C's
+  improvement for P is mostly the paraffin.
+
 ## 2026-12-04 (mac): reply 19 reviewed. E1e Part C DONE, MIXED: size spread ROBUST, aperture FLAGGED; request 10 closed
 
 - Every b, δ and class recomputes from `main_cases.jsonl`. Controls pass. The code
