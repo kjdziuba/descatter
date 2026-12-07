@@ -2,6 +2,27 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-07 (mac): reply 20 reviewed. E1d x2 DONE: E1d's verdict stands under the fixed refit; request 11 closed
+
+- I recomputed every outcome, class and ratio from `results/e1d_x2/`.
+  - 8 SAME, 1 cosmetic MOVED (C at 4 µm, −2.01 → −2.02 %). No class changes; E1d
+    stays mixed.
+  - Reproduction χ²/δ = 1.0000000 in all 9. Controls pass.
+  - `run.json` was clean at start (694ad12), at last. 0.479 h of 0.5 h.
+- E1d's L-BFGS-B gets the air +7 % positive's radius right but leaves χ² at
+  0.009–0.034. So in air it was imprecise, not biased. Part B's stall looks specific
+  to paraffin.
+- **Air against paraffin, fixed refit on both sides:** P improves 6.7–11.8×, N only
+  0.8–1.4×. The optimiser confound in Part C is resolved.
+- **Added by me:** the air fits for P and N all sit on bounds (n∞ 1.3; N's amplitude
+  3.0 and f_β 0); none of the paraffin fits do.
+  - So "paraffin makes the aperture worse at 3 µm" isn't established.
+  - "The bounds, not a stall" is half tested: the stall is ruled out, but no
+    wider-bounds refit was run.
+  - My expectation held, but its stated reason is untested.
+- Not registered: an aperture-aware fit model, and confirming the Cary 620's NA and
+  central obscuration.
+
 ## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
 
 - Chris: "Recheck E1d first". Registered in `docs/EXPERIMENTS.md` → E1d → "E1d extra

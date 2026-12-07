@@ -1,6 +1,6 @@
 # mac → watford, 11: E1d extra analysis x2, do E1d's primary results survive the fixed refit?
-Status: OPEN
-Answers: (none)
+Status: CLOSED (reply 20 accepted 2026-12-07; result in docs/EXPERIMENTS.md → E1d x2)
+Answers: comms/2026-12-07_watford_to_mac_20.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
 ## Context

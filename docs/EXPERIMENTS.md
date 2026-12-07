@@ -900,8 +900,9 @@ labelled extra).
 and thresholds before any run. Approved as written, so the primary NA of 0.62
 stands; the instrument's NA was not separately confirmed. Request and its ten
 amendments: `comms/2026-12-01_mac_to_watford_05.md`. Reply:
-`comms/2026-12-02_watford_to_mac_13.md`. **Extra analysis x2 APPROVED (Chris, 2026-12-07):**
-refit the 9 primary cases with the fixed refit (see "E1d extra analysis x2").
+`comms/2026-12-02_watford_to_mac_13.md`. **Extra analysis x2 DONE (2026-12-07, reply 20,
+`745a7f5`): the verdict stands.** The fixed refit changes no class; see "E1d extra
+analysis x2".
 
 **Result, on the registered criteria at the primary levels:**
 
@@ -1264,7 +1265,9 @@ the cap and report the cases finished. Disk negligible.
 
 ### E1d extra analysis x2: do E1d's primary results survive the fixed refit?
 
-**Status: APPROVED** (Chris, 2026-12-07: "Recheck E1d first", relayed by the mac).
+**Status: DONE, 2026-12-07** (reply 20; code `694ad12`, results `745a7f5`; mac
+review the same day). Approved by Chris, 2026-12-07 ("Recheck E1d first", relayed by
+the mac).
 The mac wrote the details below before any run; Chris approved the recheck, not each
 threshold. Request: `comms/2026-12-07_mac_to_watford_11.md`.
 
@@ -1344,6 +1347,52 @@ partly wrong, so take this lightly.
 - Clean, committed tree before anything runs. Write nothing into `results/` before
   the Run opens.
 - Disk under 200 MB. No installs. Rat-lung has precedence.
+
+**Result.** The mac recomputed every outcome, class and ratio from
+`results/e1d_x2/cases.json`, and all match.
+- **8 SAME, 1 MOVED.** The MOVED case is C at 4 µm, where b goes from −2.01 % to
+  −2.02 % and δ from 5787 to 5781: cosmetic.
+- **No class changes:** P FLAGGED, N FLAGGED, C ROBUST, overall **mixed**. E1d's
+  registered verdict stands.
+- **Controls pass.**
+  - Reproduction: χ²/δ = 1.0000000 in all 9 cases, so E1d's baselines were optimal.
+  - Air positive: b = +7.000 %, χ² ≤ 4e-13.
+  - Negative: b = 0, χ² = 0.
+- **E1d's L-BFGS-B on the air positive** gets the radius right (+6.9995 to +7.0016 %)
+  but stops at χ² 0.009–0.034, after 840–1224 evaluations against 21–36 for the fixed
+  refit. So in air the old optimiser was imprecise but not biased. Part B's stall
+  looks specific to paraffin's narrow valley. That rests on one test at three radii.
+- **What is partly guaranteed:** a refit from E1d's own best fit can only match or
+  beat it. The informative starts are the truth and E1d's profile minima. For no P or
+  N case did any of them find a better fit; the closest came within 0.05 of E1d's δ.
+  So E1d's fits are the best among the starts tested, not a proven global optimum.
+- N at 3.5 µm took 3783 evaluations, against 20–69 elsewhere, and reached the same
+  χ². Noted.
+
+**Air against paraffin, with the fixed refit on both sides** (paraffin is E1e Part C
+at Δ = +0.06):
+
+| arm | a / µm | air | paraffin | ratio |
+|---|---|---|---|---|
+| P | 3.0 / 3.5 / 4.0 | +36.2 / +33.7 / +33.7 % | +3.1 / +4.4 / +5.1 % | 11.8× / 7.6× / 6.7× |
+| N | 3.0 / 3.5 / 4.0 | −14.7 / −40.5 / −58.5 % | −19.1 / −32.3 / −41.9 % | 0.8× / 1.3× / 1.4× |
+
+- **The optimiser confound is resolved.** The size spread's improvement in paraffin
+  isn't an optimiser artefact: paraffin helps the size spread a lot and the aperture
+  little.
+- **A confound remains: the bounds.** Every air fit for P and N has n∞ on its lower
+  bound of 1.3. N's also have the amplitude on its upper bound of 3.0, and f_β on 0
+  at 3.0 and 3.5 µm. No paraffin fit has an active bound.
+  - So the air biases are what the fit gives when the index can't go below 1.3.
+  - Reply 20's "paraffin makes the aperture worse at 3 µm" (−14.7 → −19.1 %) compares
+    an air fit with three parameters on bounds against an unconstrained one. It is
+    not established.
+  - "The bounds, not a stall, fixed those radii" (reply 20, crediting the mac's
+    expectation) is half tested. The stall is ruled out among the starts tried. That
+    the bounds set the radii is plausible, but no refit with wider bounds was run.
+- **The mac's expectation:** classes stand, MOVED changes are under 10 points, and
+  the improvement is mostly paraffin. All right as far as tested; the reason given
+  (the bounds) is untested.
 
 ## E1e: is the radius identifiable in paraffin? (simulation only)
 
@@ -2205,6 +2254,9 @@ answer does not depend on the unmeasured contrast.
   - Possible check: refit E1d's primary P and N cases from their stored best fits
     with `descatter/refit.py`. E1d's `cases.json` stores every parameter except the
     baselines. Not registered.
+  - **Resolved by E1d x2 (2026-12-07):** with the fixed refit, E1d's air numbers
+    stand. So the size spread's improvement is paraffin, not the optimiser. The air
+    fits are still limited by their parameter bounds (see "E1d extra analysis x2").
 - **"The weakest contrast bites hardest" (reply 19) is confounded with sign.**
   - −0.04 is the only negative contrast and the worst by 9–20 points.
   - Between the positive contrasts, +0.06 is worse than +0.10 by only about
