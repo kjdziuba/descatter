@@ -91,6 +91,24 @@ Requests 10 and 11, both CLOSED. Replies 19 and 20.
     - So a case could move from FLAGGED to SILENT: the radius is still more than
       10 % off, but the misfit no longer shows.
     - Any draft should report the class under the annulus as well as the bias.
+  - **Checked from `results/e1e_part_c/main_cases.jsonl`; this weakens my point
+    above.**
+    - Watford's numbers reproduce: min δ 831, min |b| 16.1 %, and log-log slopes
+      3.6 / 1.2 / 0.9.
+    - Those slopes use radius as the lever, which changes the error's shape, not
+      just its size. So they don't test the small-error scaling (b ∝ ε, δ ∝ ε²)
+      either way.
+    - Applied properly, that scaling settles it for a fixed error shape. Shrinking
+      the error leaves δ/b² constant. SILENT comes first only if δ/b² < δ_crit/0.1²
+      = 4,580.
+    - Every N case is well above that: 6,800 (−0.04, 3.0 µm, the closest, about
+      1.5× margin) up to 47,700.
+    - So a weaker cone-shaped effect turns ROBUST before it turns SILENT. SILENT
+      needs the annulus to change the error's shape so more of it is absorbed into
+      the fit. δ/b² varies 7× across the N cases, so that's possible, but it's no
+      longer the default.
+    - Caveat: b is 16–51 %, not small, so the scaling is approximate.
+    - Any draft should report δ/b² per case, as well as b, δ and the class.
 
 ## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
 
