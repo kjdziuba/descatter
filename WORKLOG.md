@@ -22,6 +22,13 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   - My expectation held, but its stated reason is untested.
 - Not registered: an aperture-aware fit model, and confirming the Cary 620's NA and
   central obscuration.
+- **Later:** watford accepted the bounds point and withdrew "paraffin worsens the
+  aperture at 3 µm". It proposed a refit with n∞'s lower bound dropped.
+  - I checked what survives: P's direction yes, its magnitude no, and N's
+    near-parity is weaker.
+  - I noted that the bounds are physical and registered. So the table is the right
+    comparison for a real, bounded analysis, but not for mechanism.
+  - The dropped-bound refit is recorded as not recommended (an unphysical index).
 
 ## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
 

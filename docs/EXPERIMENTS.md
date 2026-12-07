@@ -1393,6 +1393,24 @@ at Δ = +0.06):
 - **The mac's expectation:** classes stand, MOVED changes are under 10 points, and
   the improvement is mostly paraffin. All right as far as tested; the reason given
   (the bounds) is untested.
+- **What still holds, given the bounds** (watford proposed this; the mac checked it):
+  - **P's direction.** The improvement is 6.7–11.8× and goes the same way at every
+    radius. No paraffin fit has an active bound, so the paraffin side isn't produced
+    by its own bounds.
+  - **Not P's magnitude.** The air side is what the fit gives with n∞ held at ≥ 1.3.
+    With n∞ free, the air bias could move either way; reply 20's follow-up assumed it
+    would grow, and that's untested.
+  - **N's near-parity is weaker still.** Its air fits have two or three active
+    bounds.
+  - **The bounds are part of the registered fit model, and physical:** n∞ in [1.3,
+    1.6] (E1c, E1d). A tissue index below 1.3 isn't plausible. So the table is the
+    right comparison for an analysis with physical bounds, which is how real data
+    would be fitted. What it can't show is the mechanism, for example whether
+    paraffin itself worsens the aperture effect at 3 µm.
+  - **Not registered:** watford's suggested check, refitting the air primaries with
+    n∞'s lower bound dropped. Its fits would have an unphysical index, so it would
+    explain mechanism only. The mac doesn't recommend it ahead of the aperture
+    work.
 
 ## E1e: is the radius identifiable in paraffin? (simulation only)
 
