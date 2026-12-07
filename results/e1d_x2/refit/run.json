@@ -1,0 +1,160 @@
+{
+  "exp": "e1d_x2",
+  "run_id": "refit",
+  "git": {
+    "commit": "694ad127b03360d0c208fd045308333f811fb1d3",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1d_x2/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "694ad127b03360d0c208fd045308333f811fb1d3",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "do E1d's primary results survive the fixed refit?",
+    "why": "E1d refitted with L-BFGS-B on scalar chi^2, which Part B showed can stall; Part C's air comparison therefore changed the medium and the optimiser together",
+    "cases": [
+      {
+        "arm": "N",
+        "level": {
+          "na": 0.62
+        },
+        "a_um": 3.0,
+        "seed": 990009
+      },
+      {
+        "arm": "N",
+        "level": {
+          "na": 0.62
+        },
+        "a_um": 4.0,
+        "seed": 990011
+      },
+      {
+        "arm": "N",
+        "level": {
+          "na": 0.62
+        },
+        "a_um": 3.5,
+        "seed": 990010
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 3.0,
+        "seed": 990000
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 3.0,
+        "seed": 990015
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 3.5,
+        "seed": 990016
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 3.5,
+        "seed": 990001
+      },
+      {
+        "arm": "P",
+        "level": {
+          "s": 0.1
+        },
+        "a_um": 4.0,
+        "seed": 990002
+      },
+      {
+        "arm": "C",
+        "level": {
+          "q": 0.6,
+          "dn": 0.05
+        },
+        "a_um": 4.0,
+        "seed": 990017
+      }
+    ],
+    "refit": "descatter.refit.refit_free_a, unchanged from Part C",
+    "starts": "E1d's stored best fit (baselines 0), the truth, and every local minimum of E1d's stored dchi2 profile; no random starts",
+    "window": "E1d's 441 points, gauge=False",
+    "delta_crit": 50.3,
+    "tie": 2.706,
+    "budget_h": 0.5,
+    "workers": 18
+  },
+  "data_files": [
+    {
+      "path": "/home/u37314kd/Projects/descatter/results/e1d/cases.json",
+      "bytes": 53793,
+      "sha256": "4d3d763bfc27d5cbbb9f56c55a0eb43dbb0c47c38c2fae130db4dd8303bb406e"
+    }
+  ],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 1724.457,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "controls_pass": true,
+    "outcomes": {
+      "Ca3.0": "SAME",
+      "Ca3.5": "SAME",
+      "Ca4.0": "MOVED",
+      "Na3.0": "SAME",
+      "Na3.5": "SAME",
+      "Na4.0": "SAME",
+      "Pa3.0": "SAME",
+      "Pa3.5": "SAME",
+      "Pa4.0": "SAME"
+    },
+    "classes_after": {
+      "P": "FLAGGED",
+      "N": "FLAGGED",
+      "C": "ROBUST"
+    },
+    "wall_h": 0.4787
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1d_x2_refit.py"
+  ]
+}

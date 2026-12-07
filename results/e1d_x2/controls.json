@@ -1,0 +1,111 @@
+{
+  "POSITIVE_PASS": true,
+  "NEGATIVE_PASS": true,
+  "positive": {
+    "requires": "b = +7.000 +/- 0.1 % and chi2 <= 1e-3",
+    "exercises": "the fixed refit with air's scales and bounds",
+    "would_catch": "a refit that cannot move in air, or one broken by E1d's bounds",
+    "rows": [
+      {
+        "kind": "pos",
+        "a_um": 4.0,
+        "fixed_refit": {
+          "bias_pct": 7.00000000125145,
+          "chi2": 2.2986625860945057e-13,
+          "exit_status": 3,
+          "nfev": 21,
+          "message": "`xtol` termination condition is satisfied."
+        },
+        "passes": true,
+        "e1d_lbfgsb": {
+          "bias_pct": 6.999523998114077,
+          "chi2": 0.03373157817317618,
+          "nfev": 840,
+          "message": "ABNORMAL: ",
+          "would_pass": false
+        }
+      },
+      {
+        "kind": "pos",
+        "a_um": 3.5,
+        "fixed_refit": {
+          "bias_pct": 6.999999997967654,
+          "chi2": 4.144796485884197e-13,
+          "exit_status": 3,
+          "nfev": 36,
+          "message": "`xtol` termination condition is satisfied."
+        },
+        "passes": true,
+        "e1d_lbfgsb": {
+          "bias_pct": 6.999918920230952,
+          "chi2": 0.013559980541404571,
+          "nfev": 1008,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "would_pass": false
+        }
+      },
+      {
+        "kind": "pos",
+        "a_um": 3.0,
+        "fixed_refit": {
+          "bias_pct": 7.000000000269591,
+          "chi2": 3.073422909216526e-13,
+          "exit_status": 3,
+          "nfev": 22,
+          "message": "`xtol` termination condition is satisfied."
+        },
+        "passes": true,
+        "e1d_lbfgsb": {
+          "bias_pct": 7.001566035833329,
+          "chi2": 0.009055089272309642,
+          "nfev": 1224,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "would_pass": false
+        }
+      }
+    ]
+  },
+  "negative": {
+    "requires": "|b| <= 0.1 points and chi2 <= 1e-6",
+    "exercises": "the refit on a correct fit",
+    "would_catch": "a refit that drifts off a right answer",
+    "rows": [
+      {
+        "kind": "neg",
+        "a_um": 3.0,
+        "fixed_refit": {
+          "bias_pct": 0.0,
+          "chi2": 0.0,
+          "exit_status": 1,
+          "nfev": 1,
+          "message": "`gtol` termination condition is satisfied."
+        },
+        "passes": true
+      },
+      {
+        "kind": "neg",
+        "a_um": 4.0,
+        "fixed_refit": {
+          "bias_pct": 0.0,
+          "chi2": 0.0,
+          "exit_status": 1,
+          "nfev": 1,
+          "message": "`gtol` termination condition is satisfied."
+        },
+        "passes": true
+      },
+      {
+        "kind": "neg",
+        "a_um": 3.5,
+        "fixed_refit": {
+          "bias_pct": 0.0,
+          "chi2": 0.0,
+          "exit_status": 1,
+          "nfev": 1,
+          "message": "`gtol` termination condition is satisfied."
+        },
+        "passes": true
+      }
+    ]
+  }
+}
