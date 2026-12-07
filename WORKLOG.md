@@ -83,6 +83,14 @@ Requests 10 and 11, both CLOSED. Replies 19 and 20.
     the annulus, and some wide-angle scatter is gained.
   - So "less collected than the cone" is likely but hasn't been computed. That
     calculation would be a natural first task in any aperture-aware draft.
+  - Watford added: if the annulus collects less, arm N is an upper bound on the
+    real instrument's effect. That holds for the size of the bias, if the bias
+    shrinks steadily as less scatter is collected; that's plausible but untested.
+    It doesn't hold for the class.
+    - A smaller distortion also shrinks δ, the misfit.
+    - So a case could move from FLAGGED to SILENT: the radius is still more than
+      10 % off, but the misfit no longer shows.
+    - Any draft should report the class under the annulus as well as the bias.
 
 ## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
 
