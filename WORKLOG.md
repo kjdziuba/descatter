@@ -75,6 +75,14 @@ Requests 10 and 11, both CLOSED. Replies 19 and 20.
   - I noted that the bounds are physical and registered. So the table is the right
     comparison for a real, bounded analysis, but not for mechanism.
   - The dropped-bound refit is recorded as not recommended (an unphysical index).
+- **Later:** watford acknowledged the bounds point and pushed its WORKLOG entry
+  (ade3d2b). It raised the Cassegrain caveat again: the cone model probably
+  overstates the aperture effect.
+  - I sharpened the Part C result's wording on how. Each oblique ray's forward
+    scatter stays in the annulus. What's lost is moderate-angle scatter leaving
+    the annulus, and some wide-angle scatter is gained.
+  - So "less collected than the cone" is likely but hasn't been computed. That
+    calculation would be a natural first task in any aperture-aware draft.
 
 ## 2026-12-07 (mac): Chris chose to recheck E1d first; E1d x2 registered and requested (11)
 

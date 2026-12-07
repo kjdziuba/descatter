@@ -2282,8 +2282,17 @@ answer does not depend on the unmeasured contrast.
   - So the ordering can't be pinned on |Δ| alone.
 - **The aperture model is first-order, and probably an overstatement.**
   - It uses plane-wave light and collects over a full cone.
-  - A Cassegrain both illuminates and collects over an annulus, so its central
-    obscuration excludes the near-forward scatter the cone counts.
+  - A Cassegrain both illuminates and collects over an annulus. (Wording
+    sharpened 2026-12-07; the earlier line said the obscuration "excludes the
+    near-forward scatter the cone counts", which is loose.)
+    - Each oblique ray's own forward scatter mostly stays inside the annulus.
+    - What is lost is moderate-angle scatter that leaves the annulus, into the
+      obscuration or past the rim.
+    - Some wide-angle scatter that the cone misses is collected, from across
+      the axis.
+    - For a forward-peaked lobe the net is probably less collected scatter than
+      the cone's, so a smaller aperture effect. That is a direction, not a
+      calculation; nobody has computed it.
   - NA 0.62 has never been confirmed for the instrument. Neither has transmission
     as the measurement mode.
   - So arm N shows that this modelled aperture breaks the radius. The real
