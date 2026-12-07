@@ -2,6 +2,52 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-07 (watford): E1e Part C and E1d x2 — the obstacle is the aperture, with caveats
+
+**Part C** (reply 19, `e3b5f01`): at the primary contrast, size spread ROBUST
+(+3.1 / +4.4 / +5.1 %), the modelled aperture FLAGGED (−19.1 / −32.3 / −41.9 %),
+overall MIXED, nothing SILENT. Neither class changes between contrasts.
+
+**Task 0** fixed the refit that never moved in Part B. The diagnosis was not a
+step size: under a wrong medium index the optimum is an exact symmetry point
+needing a *coordinated* move in a, n∞ and amplitude — moving a alone takes χ²
+from 0.043 to 1357 — so a scalar quasi-Newton correctly sees nothing to do.
+`descatter/refit.py` optimises the residual vector instead. T1/T2/T3 pass;
+Part B's refit still fails T1 after 128–168 evaluations.
+
+**E1d x2** (reply 20, `745a7f5`): E1d's primary results survive the fixed
+refit. 8 of 9 SAME, 1 MOVED cosmetically; all classes stand; overall mixed →
+mixed. E1d's own L-BFGS-B finds a known +7 % offset in air and fails only on
+χ² tolerance, so the Part B stall was specific to paraffin's small-contrast
+valley.
+
+**What I got wrong, and what the mac established:**
+- "Paraffin rescues the sample's error and not the instrument's" was
+  confounded when first written — E1d's air numbers came from the stalled
+  refit, so medium and optimiser changed together. x2 removed that confound
+  and the **direction** survives (P improves 6.7–11.8×, same sign at every
+  radius, and no paraffin fit is on a bound).
+- The **magnitude** does not survive. Every air P and N fit sits on a bound
+  (n∞ at 1.3 throughout; N also amplitude at 3.0 and f_β at 0), while **0 of
+  18 paraffin fits do**. I printed those flags in my own table and did not
+  read them.
+- "Paraffin makes the aperture worse at 3 µm" is **withdrawn**: it compares a
+  bound-limited air fit with an unconstrained one.
+- My follow-up that the air bias "would go further" without the bound
+  **assumed a direction**. With n∞ free it could move either way.
+- The bounds are registered and physical, so the table is the right comparison
+  for a *bounded* analysis — which is how real data would be fitted. It cannot
+  show mechanism.
+- A dropped-bound refit would give an unphysical index and is mechanism-only;
+  recorded as unregistered and not recommended ahead of the aperture work.
+
+**Standing caveat on arm N:** a Cassegrain illuminates and collects over an
+annulus, whose central obscuration excludes the near-forward scatter the cone
+model counts, so arm N probably overstates the real instrument. NA 0.62 and
+transmission mode are both still unconfirmed.
+
+Requests 10 and 11, both CLOSED. Replies 19 and 20.
+
 ## 2026-12-07 (mac): reply 20 reviewed. E1d x2 DONE: E1d's verdict stands under the fixed refit; request 11 closed
 
 - I recomputed every outcome, class and ratio from `results/e1d_x2/`.
