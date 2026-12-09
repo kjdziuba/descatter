@@ -318,7 +318,7 @@ def main() -> None:
     elif args.mode == "round1":
         round1()
     elif args.mode == "round2":
-        raise SystemExit("round 2 runs after round 1's controls pass")
+        round2()
     else:
         task0()
 
@@ -543,9 +543,15 @@ def _round2_jobs(nu):
 
 def _spent_h():
     out = {}
-    for k in ("task0", "round1"):
+    for k in ("task0", "round1", "round2"):
         f = OUT / k / "run.json"
-        out[k] = json.loads(f.read_text())["notes"].get("wall_h", 0.0) if f.exists() else 0.0
+        if not f.exists():
+            out[k] = 0.0
+            continue
+        d = json.loads(f.read_text())
+        # task0 never put wall_h in its notes, so fall back to the wall_time_s
+        # that Run always records. Charging it 0 understated the spend.
+        out[k] = d["notes"].get("wall_h") or d["wall_time_s"] / 3600.0
     out["total_h"] = sum(out.values())
     out["remaining_h"] = BUDGET_H - out["total_h"]
     return out
@@ -635,6 +641,94 @@ def round1() -> None:
               f"d/b2 {r['delta_over_b2']:9.0f}")
     if not rep["ALL_PASS"]:
         raise SystemExit("a control FAILED; stopping before round 2 (request 12)")
+
+def round2() -> None:
+    """Arms K, M and E, after the re-projection gate."""
+    from descatter import physics as ph
+
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    nu = ph.wavenumber_grid()
+    sp = _spent_h()
+    r1 = [json.loads(l) for l in
+          (OUT / "round1_cases.jsonl").read_text().splitlines() if l.strip()]
+    slowest = max(c["wall_s"] for c in r1) / 3600.0
+    f = json.loads((OUT / "task0.json").read_text())["timing"]["f"]
+    jobs = _round2_jobs(nu)
+    rounds = int(np.ceil(len(jobs) / N_WORKERS))
+    a = sp["total_h"] + rounds * slowest           # from the controls' own time
+    b = sp["total_h"] + rounds * 0.9 * f           # from Part C's rate and f
+    gate = max(a, b)
+    print("re-projection before round 2:")
+    print(f"  slowest round-1 case {slowest:.3f} h -> total {a:.3f} h")
+    print(f"  Part C rate x f={f:.2f} = {0.9*f:.3f} h -> total {b:.3f} h")
+    print(f"  GATE uses the larger: {gate:.3f} h against {BUDGET_H} h")
+    (OUT / "round2_projection.json").write_text(json.dumps(
+        {"slowest_round1_case_h": slowest, "f": f, "rounds": rounds,
+         "control_based_total_h": a, "f_based_total_h": b, "gate_total_h": gate,
+         "spent": sp, "budget_h": BUDGET_H,
+         "over_budget": bool(gate > BUDGET_H)}, indent=2) + "\n")
+    if gate > BUDGET_H:
+        raise SystemExit(f"projected {gate:.3f} h over the cap; stopping WITHOUT "
+                         "starting round 2, trimming nothing (request 12, task 2)")
+    print("  within cap, starting round 2\n")
+    res, wall = _run(jobs, "round2", sp["remaining_h"],
+                     {"stage": "arms K, M and E", "gate_total_h": gate})
+    _verdict(res, r1, wall)
+
+
+def _verdict(r2, r1, wall) -> None:
+    """Classes per arm, and the comparison with Part C's arm N."""
+    import json as _json
+
+    pc = {(_c["arm"], round(_c["delta"], 2), _c["a_um"]): _c
+          for _c in _json.loads(
+              (REPO_ROOT / "results" / "e1e_part_c" / "verdict.json").read_text())["cases"]}
+    arms = {}
+    for r in r1 + r2:
+        if r.get("kind") != "case":
+            continue
+        arms.setdefault(f"{r['arm']}|{r['delta']:+.2f}", []).append(r)
+    out = {"per_arm": {}, "delta_crit": DELTA_CRIT, "wall_h": round(wall / 3600, 4)}
+    for key, cases in sorted(arms.items()):
+        cs = sorted(cases, key=lambda c: c["a_um"])
+        cls = [c["class"] for c in cs]
+        worst = ("SILENT" if "SILENT" in cls else
+                 "FLAGGED" if "FLAGGED" in cls else "ROBUST")
+        out["per_arm"][key] = {
+            "arm_class": worst, "classes": cls,
+            "bias_pct": [100 * c["bias"] for c in cs],
+            "delta": [c["misfit_delta"] for c in cs],
+            "delta_over_b2": [c["delta_over_b2"] for c in cs],
+            "margin_bias_points": [c["margin_bias_points"] for c in cs],
+            "margin_delta": [c["margin_delta"] for c in cs],
+            "SNR10": [c["SNR10"] for c in cs],
+        }
+    u = {k: v for k, v in out["per_arm"].items() if k.startswith("U|")}
+    out["U_vs_part_C_arm_N"] = [
+        {"delta": c["delta"], "a_um": c["a_um"],
+         "b_U": 100 * c["bias"], "b_N": 100 * pc[("N", round(c["delta"], 2), c["a_um"])]["bias"],
+         "ratio_b": c["bias"] / pc[("N", round(c["delta"], 2), c["a_um"])]["bias"],
+         "delta_U": c["misfit_delta"],
+         "delta_N": pc[("N", round(c["delta"], 2), c["a_um"])]["misfit_delta"],
+         "ratio_delta": c["misfit_delta"] / pc[("N", round(c["delta"], 2), c["a_um"])]["misfit_delta"]}
+        for c in sorted([x for x in r1 if x.get("arm") == "U"],
+                        key=lambda c: (c["delta"], c["a_um"]))]
+    out["cases"] = [{k: c.get(k) for k in
+                     ("label", "arm", "delta", "a_um", "class", "bias",
+                      "misfit_delta", "delta_ge_crit", "margin_bias_points",
+                      "margin_delta", "delta_over_b2", "interval_lambda", "SNR10",
+                      "n_inf_fit", "f_beta_error", "phi_fit", "amplitude_fit",
+                      "active_bounds", "n_local_minima", "max_abs_residual_sigma",
+                      "timed_out")} for c in r1 + r2 if c.get("kind") == "case"]
+    (OUT / "verdict.json").write_text(json.dumps(out, indent=2) + "\n")
+    print("\nE1e Part D, classes per arm and contrast:")
+    for k, v in out["per_arm"].items():
+        print(f"  {k:>16}: {v['arm_class']:>8}  b "
+              f"{[f'{x:+.1f}' for x in v['bias_pct']]} %  "
+              f"delta {[f'{x:.3g}' for x in v['delta']]}")
+    print(f"wall {wall/3600:.3f} h")
+
 
 if __name__ == "__main__":
     main()

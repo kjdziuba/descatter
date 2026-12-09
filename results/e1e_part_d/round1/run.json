@@ -1,0 +1,226 @@
+{
+  "exp": "e1e_part_d",
+  "run_id": "round1",
+  "git": {
+    "commit": "582b69d33fcd916d306e1a5be1cd5abf02594149",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_d/round1_cases.jsonl"
+    ]
+  },
+  "git_at_start": {
+    "commit": "582b69d33fcd916d306e1a5be1cd5abf02594149",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "n_m": 1.44,
+    "geometries": {
+      "cone": [
+        0.62,
+        "axial cone"
+      ],
+      "filled": [
+        0.62,
+        0.0
+      ],
+      "G0": [
+        0.62,
+        0.3
+      ],
+      "eps_lo": [
+        0.62,
+        0.15
+      ],
+      "eps_hi": [
+        0.62,
+        0.45
+      ],
+      "NA_lo": [
+        0.57,
+        0.3
+      ],
+      "NA_hi": [
+        0.67,
+        0.3
+      ]
+    },
+    "delta_crit": 45.8,
+    "seed_base": 997000,
+    "cap_h": 5.0,
+    "workers": 18,
+    "jobs": [
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 3.0,
+        "label": "UD-0.04a3.0",
+        "seed": 997000,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 3.5,
+        "label": "UD-0.04a3.5",
+        "seed": 997001,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 4.0,
+        "label": "UD-0.04a4.0",
+        "seed": 997002,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "UD+0.06a3.0",
+        "seed": 997003,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "UD+0.06a3.5",
+        "seed": 997004,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "UD+0.06a4.0",
+        "seed": 997005,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 3.0,
+        "label": "UD+0.10a3.0",
+        "seed": 997006,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 3.5,
+        "label": "UD+0.10a3.5",
+        "seed": 997007,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 4.0,
+        "label": "UD+0.10a4.0",
+        "seed": 997008,
+        "fit_geometry": null
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "posb_a3.0",
+        "seed": 997909,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "posb_a3.5",
+        "seed": 997910,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "posb_a4.0",
+        "seed": 997911,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "posm_a3.0",
+        "seed": 997962,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "posm_a3.5",
+        "seed": 997963,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "posm_a4.0",
+        "seed": 997964,
+        "fit_geometry": "G0"
+      }
+    ],
+    "stage": "arm U plus the controls"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 6993.456,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 1.9425,
+    "cases": 15
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_d.py",
+    "round1"
+  ]
+}

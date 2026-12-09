@@ -1,0 +1,53 @@
+{
+  "ALL_PASS": true,
+  "positive_bias": {
+    "requires": "b = +7.0 +/- 0.1 % and chi2 <= 0.001, three radii",
+    "exercises": "the fixed refit through the aperture-aware model",
+    "would_catch": "a fit that cannot move the radius once the aperture is in it",
+    "passes": true,
+    "rows": [
+      {
+        "a_um": 3.0,
+        "bias_pct": 6.999999957956771,
+        "chi2": 6.390398943392014e-17
+      },
+      {
+        "a_um": 3.5,
+        "bias_pct": 6.999999881653829,
+        "chi2": 5.027747324865429e-16
+      },
+      {
+        "a_um": 4.0,
+        "bias_pct": 6.999999923915423,
+        "chi2": 3.5462297191046545e-16
+      }
+    ]
+  },
+  "positive_misfit": {
+    "requires": "delta >= 45.8, three radii",
+    "exercises": "delta in the new fit model",
+    "would_catch": "a delta measured from the wrong floor, or a fit that absorbs structure it should not",
+    "passes": true,
+    "rows": [
+      {
+        "a_um": 3.0,
+        "delta": 179.15717485658598,
+        "ge_crit": true,
+        "bias_pct": 6.2832386646271
+      },
+      {
+        "a_um": 3.5,
+        "delta": 180.54865373164586,
+        "ge_crit": true,
+        "bias_pct": 2.399462792436813
+      },
+      {
+        "a_um": 4.0,
+        "delta": 180.547329732068,
+        "ge_crit": true,
+        "bias_pct": 3.2983201369584547
+      }
+    ]
+  },
+  "wall_h": 1.9425
+}
