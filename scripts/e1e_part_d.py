@@ -311,13 +311,330 @@ def _figure(nu, pres, rep) -> None:
 
 def main() -> None:
     ap_ = argparse.ArgumentParser()
-    ap_.add_argument("mode", choices=["task0", "effect"])
+    ap_.add_argument("mode", choices=["task0", "effect", "round1", "round2"])
     args = ap_.parse_args()
     if args.mode == "effect":
         effect_corrected()
+    elif args.mode == "round1":
+        round1()
+    elif args.mode == "round2":
+        raise SystemExit("round 2 runs after round 1's controls pass")
     else:
         task0()
 
 
 if __name__ == "__main__":
     main()
+
+
+# --------------------------------------------------------------------------
+# rounds 1 and 2: Part C's procedure, with the aperture optionally in the fit
+# --------------------------------------------------------------------------
+SEED_BASE = 997000
+DELTA_CRIT = 45.8
+SINE_PERIOD_CM1 = 50.0
+N_WORKERS = 18
+
+
+def _solve_case(job: dict) -> dict:
+    """One case. `fit_geometry=None` is Part C's model, i.e. the aperture
+    present in the data and ignored by the fit (arm U)."""
+    import torch
+    from scipy.optimize import minimize
+
+    torch.set_num_threads(1)
+    from descatter import aperture as ap_mod
+    from descatter import infer_e1 as inf
+    from descatter import medium as md
+    from descatter import physics as ph
+    from descatter import refit as rf
+    from scripts.e1e_part_b import (CHI2_90, LAMBDAS, N_STARTS, PARAMS, _on_bound,
+                                    _window, local_minima, snr10)
+
+    t0 = time.perf_counter()
+    a_true, delta = job["a_um"], job["delta"]
+    nu = ph.wavenumber_grid()
+    sel = _window(nu).numpy()
+    sigma = ph.sigma_for_radius(a_true)
+    data = np.asarray(job["data"], dtype=float)
+    fit_geom = job.get("fit_geometry")
+    pre = _precompute(fit_geom) if fit_geom else None
+    nun = nu.numpy()
+
+    def problem(fixed):
+        return inf.E1Problem(nu=nu, data=data, sigma=sigma, condition="raw",
+                             fixed=fixed, gauge=False)
+
+    def model_A(p, vec):
+        th = ph.Theta(**p.full_theta(vec))
+
+        def kf(w):
+            return ph.tissue_k(w, th.f_beta, th.amplitude)
+
+        k = kf(nu)
+        n = th.n_inf + ph.kk_dn_extended(nu, kf)
+        q = md.qext_mie_medium(nun, th.a_um, n.numpy(), k.numpy(), N_M)
+        if pre is not None:
+            x = 2.0 * np.pi * th.a_um * ph.UM_TO_CM * (N_M * nun)
+            m = n.numpy() / N_M - 1j * k.numpy() / N_M
+            q = q - ap_mod.q_coll_fast(m, x, pre)
+        a_app, valid = ph.apparent_absorbance(
+            torch.as_tensor(q, dtype=ph.DTYPE), th.phi,
+            th.baseline_offset, th.baseline_slope, nu)
+        return a_app.numpy(), bool(valid.all())
+
+    def chi2_of(p, vec):
+        y, ok = model_A(p, vec)
+        if not ok:
+            return 1e18
+        r = (p.target - y)[sel]
+        return float(r @ r / sigma**2)
+
+    rng = np.random.default_rng(job["seed"])
+    deadline = job.get("deadline")
+    solved, warm, timed_out = {}, {}, False
+    for lam in sorted(LAMBDAS, key=lambda L: abs(L - 1.0)):
+        if deadline and time.perf_counter() > deadline:
+            timed_out = True
+            break
+        p = problem({"a_um": lam * a_true})
+        names = p.free_names
+        bounds = [p.bounds[n] for n in names]
+        lo = np.array([b[0] for b in bounds])
+        hi = np.array([b[1] for b in bounds])
+        base = {"f_beta": F_BETA_TRUE, "phi": PHI_TRUE,
+                "baseline_offset": 0.0, "baseline_slope": 0.0}
+        starts = [list(np.clip([d[n] for n in names], lo, hi)) for d in (
+            {**base, "n_inf": N_M + delta / lam, "amplitude": 1.0 / lam},
+            {**base, "n_inf": N_M - delta / lam, "amplitude": 1.0 / lam},
+            {**base, "n_inf": N_M + delta, "amplitude": 1.0})]
+        if warm:
+            starts.append(list(warm[min(warm, key=lambda L: abs(L - lam))]))
+        while len(starts) < N_STARTS:
+            starts.append(list(np.clip(np.array(starts[0])
+                                       + rng.normal(0, 0.15, lo.size) * (hi - lo),
+                                       lo, hi)))
+        best, bx, br = np.inf, None, None
+        for s0 in starts:
+            r = minimize(lambda v: chi2_of(p, v), np.clip(s0, lo, hi),
+                         method="L-BFGS-B", bounds=bounds,
+                         options={"maxiter": 2000, "maxfun": 20000, "eps": 1e-7})
+            if r.fun < best:
+                best, bx, br = float(r.fun), list(r.x), r
+        warm[lam] = bx
+        full = p.full_theta(bx)
+        vals = {k: float(full[k]) for k in PARAMS}
+        solved[lam] = {"chi2": best, "params": vals,
+                       "on_bound": _on_bound(vals, p.bounds),
+                       "exit_status": int(br.status), "nfev": int(br.nfev), "x": bx}
+
+    lams = sorted(solved)
+    curve = [solved[L]["chi2"] for L in lams]
+    refits = []
+    if curve:
+        pf = problem({})
+        fn = pf.free_names
+        fb = [pf.bounds[n] for n in fn]
+
+        def residual(vec):
+            y, ok = model_A(pf, vec)
+            if not ok:
+                return np.full(int(sel.sum()), 1e6)
+            return ((pf.target - y)[sel]) / sigma
+
+        for i in local_minima(curve):
+            if deadline and time.perf_counter() > deadline:
+                timed_out = True
+                break
+            L = lams[i]
+            d = dict(solved[L]["params"])
+            d["a_um"] = L * a_true
+            r = rf.refit_free_a(residual, [d[n] for n in fn], fb)
+            full = pf.full_theta(list(r.x))
+            vals = {k: float(full[k]) for k in PARAMS}
+            res = residual(r.x)
+            refits.append({"from_lambda": L, "chi2": r.chi2, "params": vals,
+                           "on_bound": _on_bound(vals, pf.bounds),
+                           "a_fit_um": vals["a_um"],
+                           "bias": vals["a_um"] / a_true - 1.0,
+                           "exit_status": r["status"], "nfev": r["nfev"],
+                           "max_abs_residual_sigma": float(np.max(np.abs(res)))})
+
+    out = {k: job[k] for k in ("kind", "arm", "label", "seed", "a_um", "delta")}
+    out["fit_geometry"] = fit_geom
+    out["lambdas"] = lams
+    out["chi2"] = curve
+    out["solved"] = {str(L): {k: v for k, v in solved[L].items() if k != "x"}
+                     for L in lams}
+    out["refits"] = refits
+    out["timed_out"] = timed_out
+    out["wall_s"] = round(time.perf_counter() - t0, 1)
+    if not refits:
+        out["class"] = "CAPPED" if timed_out else "INCOMPLETE"
+        return out
+    best = min(refits, key=lambda r: r["chi2"])
+    floor = min(min(curve), best["chi2"])
+    dchi2 = [c - floor for c in curve]
+    inside = [L for L, dd in zip(lams, dchi2) if dd <= CHI2_90]
+    b = best["bias"]
+    out.update({
+        "dchi2": dchi2, "misfit_delta": floor,
+        "delta_ge_crit": bool(floor >= DELTA_CRIT),
+        "interval_lambda": [min(inside), max(inside)] if inside else None,
+        "SNR10": snr10(lams, dchi2), "n_local_minima": len(refits),
+        "best_refit": best, "bias": b,
+        "n_inf_fit": best["params"]["n_inf"],
+        "f_beta_error": best["params"]["f_beta"] - F_BETA_TRUE,
+        "phi_fit": best["params"]["phi"],
+        "amplitude_fit": best["params"]["amplitude"],
+        "active_bounds": best["on_bound"],
+        "max_abs_residual_sigma": best["max_abs_residual_sigma"],
+        "margin_bias_points": 10.0 - abs(100 * b),
+        "margin_delta": floor - DELTA_CRIT,
+        "delta_over_b2": floor / b**2 if b else float("inf"),
+        "delta_over_b2_threshold": DELTA_CRIT / 0.1**2,
+        "class": ("ROBUST" if abs(b) <= 0.10 else
+                  "FLAGGED" if floor >= DELTA_CRIT else "SILENT"),
+    })
+    return out
+
+
+def _round1_jobs(nu):
+    """Arm U (9) plus the six controls, all generated at G0."""
+    from descatter import physics as ph
+
+    jobs, i = [], 0
+    for d in DELTAS:                      # arm U: aperture in the data, not the fit
+        for a in RADII:
+            jobs.append({"kind": "case", "arm": "U", "delta": d, "a_um": a,
+                         "label": f"UD{d:+.2f}a{a}", "seed": SEED_BASE + i,
+                         "fit_geometry": None,
+                         "data": generate(nu, a, d, "G0").tolist()})
+            i += 1
+    for a in RADII:                       # positive, bias: +7 %, matched fit
+        jobs.append({"kind": "pos_bias", "arm": "ctrl", "delta": PRIMARY_DELTA,
+                     "a_um": a, "label": f"posb_a{a}", "seed": SEED_BASE + 900 + i,
+                     "fit_geometry": "G0",
+                     "data": generate(nu, 1.07 * a, PRIMARY_DELTA, "G0").tolist()})
+        i += 1
+    for a in RADII:                       # positive, misfit: 1 sigma sinusoid
+        sigma = ph.sigma_for_radius(a)
+        base = generate(nu, a, PRIMARY_DELTA, "G0")
+        sine = sigma * np.sin(2 * np.pi * nu.numpy() / SINE_PERIOD_CM1)
+        jobs.append({"kind": "pos_misfit", "arm": "ctrl", "delta": PRIMARY_DELTA,
+                     "a_um": a, "label": f"posm_a{a}", "seed": SEED_BASE + 950 + i,
+                     "fit_geometry": "G0", "data": (base + sine).tolist()})
+        i += 1
+    return jobs
+
+
+def _round2_jobs(nu):
+    """Arms K, M and E: the aperture in the fit, at the primary contrast."""
+    jobs, i = [], 100
+    spec = ([("K", "cone")] + [("M", "G0")]
+            + [("E-NA", g) for g in ("NA_lo", "NA_hi")]
+            + [("E-eps", g) for g in ("eps_lo", "eps_hi")])
+    for arm, g in spec:
+        for a in RADII:
+            jobs.append({"kind": "case", "arm": f"{arm}:{g}", "delta": PRIMARY_DELTA,
+                         "a_um": a, "label": f"{arm}_{g}_a{a}",
+                         "seed": SEED_BASE + i, "fit_geometry": g,
+                         "data": generate(nu, a, PRIMARY_DELTA, "G0").tolist()})
+            i += 1
+    return jobs
+
+
+def _spent_h():
+    out = {}
+    for k in ("task0", "round1"):
+        f = OUT / k / "run.json"
+        out[k] = json.loads(f.read_text())["notes"].get("wall_h", 0.0) if f.exists() else 0.0
+    out["total_h"] = sum(out.values())
+    out["remaining_h"] = BUDGET_H - out["total_h"]
+    return out
+
+
+def _run(jobs, run_id, cap_h, extra=None):
+    import multiprocessing as mp
+
+    stream = OUT / f"{run_id}_cases.jsonl"
+    t0 = time.perf_counter()
+    jobs = [{**j, "deadline": t0 + cap_h * 3600} for j in jobs]
+    res = []
+    with Run("e1e_part_d", run_id, config={
+            "n_m": N_M, "geometries": {k: list(v) if v[1] is not None
+                                       else [v[0], "axial cone"]
+                                       for k, v in GEOMETRIES.items()},
+            "delta_crit": DELTA_CRIT, "seed_base": SEED_BASE, "cap_h": cap_h,
+            "workers": N_WORKERS,
+            "jobs": [{k: v for k, v in j.items() if k not in ("deadline", "data")}
+                     for j in jobs], **(extra or {})}) as run:
+        ctx = mp.get_context("spawn")
+        with ctx.Pool(min(N_WORKERS, len(jobs))) as pool:
+            for r in pool.imap_unordered(_solve_case, jobs):
+                res.append(r)
+                with open(stream, "a") as fh:
+                    fh.write(json.dumps(r) + "\n")
+                print(f"  {len(res)}/{len(jobs)}  {r['label']:>16} {r.get('class','?'):>9} "
+                      f"b={100*r.get('bias', float('nan')):+7.2f}% "
+                      f"d={r.get('misfit_delta', float('nan')):9.3e} "
+                      f"{r['wall_s']:6.1f}s{'  CAPPED' if r['timed_out'] else ''}",
+                      flush=True)
+        wall = time.perf_counter() - t0
+        run.notes["wall_h"] = round(wall / 3600, 4)
+        run.notes["cases"] = len(res)
+    return res, wall
+
+
+def round1() -> None:
+    from descatter import physics as ph
+
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    nu = ph.wavenumber_grid()
+    sp = _spent_h()
+    print(f"spent {sp['total_h']:.3f} h, round 1 gets {sp['remaining_h']:.3f} h")
+    res, wall = _run(_round1_jobs(nu), "round1", sp["remaining_h"],
+                     {"stage": "arm U plus the controls"})
+
+    pb = [r for r in res if r["kind"] == "pos_bias"]
+    pm = [r for r in res if r["kind"] == "pos_misfit"]
+    pb_ok = all(abs(100 * r.get("bias", 9) - 7.0) <= 0.1
+                and r.get("misfit_delta", 9) <= 1e-3 for r in pb)
+    pm_ok = all(r.get("delta_ge_crit") for r in pm)
+    rep = {"ALL_PASS": bool(pb_ok and pm_ok),
+           "positive_bias": {
+               "requires": "b = +7.0 +/- 0.1 % and chi2 <= 0.001, three radii",
+               "exercises": "the fixed refit through the aperture-aware model",
+               "would_catch": "a fit that cannot move the radius once the "
+                              "aperture is in it",
+               "passes": bool(pb_ok),
+               "rows": [{"a_um": r["a_um"], "bias_pct": 100 * r.get("bias", float("nan")),
+                         "chi2": r.get("misfit_delta")} for r in sorted(pb, key=lambda r: r["a_um"])]},
+           "positive_misfit": {
+               "requires": f"delta >= {DELTA_CRIT}, three radii",
+               "exercises": "delta in the new fit model",
+               "would_catch": "a delta measured from the wrong floor, or a fit "
+                              "that absorbs structure it should not",
+               "passes": bool(pm_ok),
+               "rows": [{"a_um": r["a_um"], "delta": r.get("misfit_delta"),
+                         "ge_crit": r.get("delta_ge_crit"),
+                         "bias_pct": 100 * r.get("bias", float("nan"))}
+                        for r in sorted(pm, key=lambda r: r["a_um"])]},
+           "wall_h": round(wall / 3600, 4)}
+    (OUT / "controls.json").write_text(json.dumps(rep, indent=2) + "\n")
+    print(f"\ncontrols: bias {'PASS' if pb_ok else 'FAIL'}, "
+          f"misfit {'PASS' if pm_ok else 'FAIL'}")
+    for r in rep["positive_bias"]["rows"]:
+        print(f"  pos_bias a={r['a_um']}: b {r['bias_pct']:+.3f} % chi2 {r['chi2']:.2e}")
+    for r in rep["positive_misfit"]["rows"]:
+        print(f"  pos_misfit a={r['a_um']}: delta {r['delta']:.4g} >= {DELTA_CRIT}? "
+              f"{r['ge_crit']}")
+    print("\narm U:")
+    for r in sorted([x for x in res if x["arm"] == "U"],
+                    key=lambda r: (r["delta"], r["a_um"])):
+        print(f"  D{r['delta']:+.2f} a{r['a_um']}: {r['class']:>8} "
+              f"b {100*r['bias']:+7.2f} %  delta {r['misfit_delta']:9.3e}  "
+              f"d/b2 {r['delta_over_b2']:9.0f}")
+    if not rep["ALL_PASS"]:
+        raise SystemExit("a control FAILED; stopping before round 2 (request 12)")
