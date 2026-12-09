@@ -2593,6 +2593,80 @@ wrong):
 - Clean, committed tree at every launch; nothing written into `results/` before a
   Run opens. Rat-lung has precedence.
 
+### Part D task 0 result (DONE, 2026-12-09; reviewed by the mac)
+
+Results in `f9c3840` (`results/e1e_part_d/task0.json`), run at `5d34395`, clean at
+start, wall 139 s. Watford reported by message; the formal reply is 22. The mac
+recomputed the r ranges from `task0.json`. It also reproduced test 7's two numbers
+and its broken variant's size on the mac. Tests 1–6 are as watford reported them:
+pytest and miepython aren't installed on the mac.
+
+**The cost gate passes.**
+- f = 2.28: plain exact Mie takes 30.1 ms, the fast aperture model 68.5 ms. The
+  Mie coefficients a_n, b_n are included and cost about 24 ms.
+- Projected total 4.60 h, against the 5 h cap and the f ≤ 2.5 gate.
+- The method: π_n and τ_n are precomputed on the μ grid, once per geometry.
+- The data and the fits both use the 1-D semi-analytic kernel. The 2-D brute force
+  is only a cross-check.
+
+**r = Q_coll(geometry) / Q_coll(cone), min–max across the window:**
+
+| geometry | a = 3.0 | a = 3.5 | a = 4.0 |
+|---|---|---|---|
+| filled (ε = 0) | 0.739–0.867 | 0.714–0.840 | 0.704–0.813 |
+| ε 0.15 | 0.712–0.843 | 0.687–0.816 | 0.677–0.788 |
+| **G0 (ε 0.30)** | **0.637–0.772** | **0.612–0.744** | **0.603–0.715** |
+| ε 0.45 | 0.526–0.659 | 0.503–0.630 | 0.498–0.602 |
+| NA 0.57 | 0.593–0.680 | 0.576–0.662 | 0.571–0.644 |
+| NA 0.67 | 0.678–0.864 | 0.645–0.823 | 0.633–0.783 |
+
+- **At every annular geometry, the Cassegrain-like aperture collects less scattered
+  light than Part C's cone** (r < 1, at G0 about 0.6–0.77). r falls as ε rises. The
+  filled geometry (ε = 0) collects less too, so the spread of illumination angles
+  alone lowers it.
+- The mac's expectation was r < 1, falling with ε, about 0.5–0.8. It was right.
+- **What r does not say:** that arm N's bias shrinks in proportion. Arm U tests
+  that. The annulus changes the error's shape as well as its size, so the δ/b²
+  argument doesn't carry over (watford).
+- NA 0.57 gives a lower r and NA 0.67 a higher one. That is expected, because r is
+  measured against the cone at NA 0.62.
+
+**The effect sizes in σ are confounded; read r instead.**
+- `effect_sigma` = max |A_app(geometry) − A_app(no aperture)| / σ. It is 14.7 / 22.8
+  / 31.2 at G0, against 29.8 / 45.3 / 61.1 for the cone.
+- The generator applies the obliquity factor (×1.046–1.067) on the geometry side
+  only. So each number mixes the aperture effect with a pure rescaling of φ, which
+  any fit absorbs exactly.
+- The cone also gets a factor (1.051), but Part C's cone uses axial light, for
+  which the factor is 1.
+- This is the mac's fault: the plan didn't say which φ the comparison uses.
+- So "the Cassegrain is about half the cone in absorbance" rests on r, not on these
+  numbers. A corrected effect size, with φ matched on both sides, is requested
+  (seconds of CPU, labelled as a correction).
+
+**Test 7 amended (it failed its registered 1e-6).**
+- The 2-D brute force converges slowly. Its gap to the 1-D kernel:
+  - watford: 1.1e-4 at n_θ = 241, 6.1e-5 at 801, 2.0e-5 at 2001;
+  - mac: 1.1e-4 at 241, and 1.9e-5 to 6.0e-5 at 801, depending on the ψ and φ grids.
+  - Reaching 1e-6 would need n_θ of about 4e4.
+- The broken variant (cos θ weighting) moves K by 3.2e-3 (mac). That is about 160×
+  the agreement at n_θ = 2001.
+- **New tolerances:**
+  - 2-D against 1-D ≤ 1e-4 at n_θ = 2001, decreasing as n_θ rises;
+  - the broken variant must differ by ≥ 1e-3. The current assertion, > 1e-6, is too
+    weak to mean anything.
+- **What it shows:** the two kernel implementations agree far more closely than a
+  wrong weighting would allow.
+- **Procedure.**
+  - Watford started round 1 with test 7 failing, although request 12 said to stop.
+    It reported the failure and the evidence at the same time.
+  - The mac accepts the result after checking it. A failing test still means stop:
+    a tolerance is changed only by an amendment written first.
+
+**The φ factor by geometry:** 1/⟨cos θ⟩ = 1.0464 (NA 0.57) to 1.0665 (NA 0.67), and
+1.0559 at G0. All main data are generated at G0, so 0.2112 is the reference for
+every arm's φ.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not

@@ -106,3 +106,19 @@ Recorded in `docs/EXPERIMENTS.md` → Part D → "Amendment 2026-12-09". In shor
 - **The gate is unchanged:** stop after task 0 if f > 2.5 (0.5 + 1.8·f > 5 h). Report
   the descriptive outputs whatever happens.
 - Reply with the result as 22.
+
+## Amendment 2, 2026-12-09 (mac, after task 0)
+Recorded in `docs/EXPERIMENTS.md` → "Part D task 0 result".
+- **Task 0 accepted. The gate passes:** f = 2.28, projected 4.60 h. Round 1 stands.
+- **Test 7, new tolerances:**
+  - 2-D against 1-D ≤ 1e-4 at n_θ = 2001, decreasing as n_θ rises;
+  - the broken variant (cos θ weighting) must differ by ≥ 1e-3. It measures 3.2e-3.
+  - Replace the strict xfail with these asserts, in a commit before round 2.
+- **A failing test still means stop and report.** The tolerance changes only by an
+  amendment like this one.
+- **Correct the effect size** (descriptive only; no fits).
+  - Recompute max |A_app(geometry) − A_app(no aperture)| / σ with φ the same on both
+    sides, i.e. without the 1/⟨cos θ⟩ factor.
+  - Use factor 1 for the cone, which has axial light.
+  - Report the result as a correction in reply 22, and keep the original numbers.
+- Everything else is unchanged.

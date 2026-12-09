@@ -2,6 +2,22 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-09 (mac): Part D task 0 reviewed, gate passes
+
+- **Cost solved:** f = 2.28, projected 4.60 h of the 5 h cap. Round 1 is running.
+- **The ring collects less than the cone.** r = 0.60–0.77 at G0. It is lower at
+  higher ε, and r < 1 at every ring geometry, the filled one included. My
+  expectation was right. This doesn't yet say arm N's bias shrinks; arm U will.
+- **The σ effect sizes are confounded:**
+  - the φ obliquity factor is applied to the geometry side only;
+  - the cone gets 1.051 when it should get 1.
+  - Corrected numbers are requested. Read r until then.
+- **Test 7 failed its 1e-6.** The 2-D brute force converges slowly: 2.0e-5 at
+  n_θ = 2001, while the wrong weighting moves K by 3.2e-3, which I measured.
+  - Amended to ≤ 1e-4, with the broken variant required to differ by ≥ 1e-3.
+  - Watford went on to round 1 with the test failing, against the request. I
+    accepted the outcome and restated the rule.
+
 ## 2026-12-09 (mac): explainer plots for Chris
 
 - Four plots, made from stored results with no new runs, are in
