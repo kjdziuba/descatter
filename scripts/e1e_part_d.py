@@ -46,8 +46,14 @@ def _precompute(name: str, n_mu: int = 801):
     na, eps = GEOMETRIES[name]
     if eps is None:                      # Part C's cone: a hard step at th_out
         _, to = ap.annulus_angles(na, 0.0, N_M)
-        return ap.AperturePrecompute(0.0, to, n_mu=n_mu, mu_lo=float(np.cos(to)),
-                                     kernel=lambda psi: ap.kernel_cone(psi, to))
+        pre = ap.AperturePrecompute(0.0, to, n_mu=n_mu, mu_lo=float(np.cos(to)),
+                                    kernel=lambda psi: ap.kernel_cone(psi, to))
+        # axial illumination is a SINGLE direction on the axis, so <cos theta>
+        # is 1. AperturePrecompute averages over a filled cone and returns
+        # 1.051, which would put a spurious phi rescaling on Part C's geometry
+        # (mac, amendment 2).
+        pre.mean_cos = 1.0
+        return pre
     ti, to = ap.annulus_angles(na, eps, N_M)
     return ap.AperturePrecompute(ti, to, n_mu=n_mu)
 
@@ -205,6 +211,70 @@ def task0() -> None:
                          "nothing (request 12, task 0)")
 
 
+def effect_corrected() -> None:
+    """Re-measure the aperture effect with phi MATCHED on both sides.
+
+    task0.json's effect_sigma compared A_app at phi/<cos theta> against a
+    reference at plain phi, so every number carried a rescaling of phi that a
+    fit absorbs exactly, and the axial cone wrongly got a factor of 1.051
+    (mac, amendment 2). Descriptive only; task0.json is left as it was.
+    """
+    import torch
+
+    from descatter import medium as md
+    from descatter import physics as ph
+
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    torch.set_num_threads(1)
+    nu = ph.wavenumber_grid()
+    nun = nu.numpy()
+    old = json.loads((OUT / "task0.json").read_text())
+
+    with Run("e1e_part_d", "effect_corrected", config={
+            "purpose": "re-measure the aperture effect with phi matched on both "
+                       "sides and the axial cone at <cos theta> = 1 "
+                       "(request 12, amendment 2)",
+            "corrects": "results/e1e_part_d/task0.json -> effect_sigma",
+            "phi_used": "PHI_TRUE on BOTH sides, so the comparison isolates the "
+                        "aperture's effect on Q rather than a phi rescaling"}) as run:
+        n, k = _truth_nk(nu, PRIMARY_DELTA)
+        rep = {"phi_matched_effect_sigma": {}, "original_effect_sigma":
+               old["effect_sigma"], "note": effect_corrected.__doc__}
+        for a in RADII:
+            sigma = ph.sigma_for_radius(a)
+            qext = md.qext_mie_medium(nun, a, n, k, N_M)
+            base, _ = ph.apparent_absorbance(
+                torch.as_tensor(qext, dtype=ph.DTYPE), PHI_TRUE)
+            base = base.numpy()
+            for g in GEOMETRIES:
+                pre = _precompute(g)
+                q = qext - q_coll_reference(nun, a, n, k, pre)
+                app, _ = ph.apparent_absorbance(
+                    torch.as_tensor(q, dtype=ph.DTYPE), PHI_TRUE)
+                rep["phi_matched_effect_sigma"].setdefault(g, {})[f"a{a}"] = float(
+                    np.max(np.abs(app.numpy() - base)) / sigma)
+        (OUT / "task0_effect_corrected.json").write_text(
+            json.dumps(rep, indent=2) + "\n")
+        run.notes["G0_over_cone"] = {
+            f"a{a}": rep["phi_matched_effect_sigma"]["G0"][f"a{a}"]
+                     / rep["phi_matched_effect_sigma"]["cone"][f"a{a}"]
+            for a in RADII}
+
+    print(f"{'geometry':>8}  {'phi-matched effect / sigma':>28}   "
+          f"{'as first reported':>22}")
+    for g in GEOMETRIES:
+        new = [rep["phi_matched_effect_sigma"][g][f"a{a}"] for a in RADII]
+        o = [old["effect_sigma"][g][f"a{a}"] for a in RADII]
+        print(f"{g:>8}  {new[0]:8.1f} {new[1]:8.1f} {new[2]:8.1f}   "
+              f"{o[0]:7.1f} {o[1]:7.1f} {o[2]:7.1f}")
+    print("\nG0 as a fraction of the cone, phi matched:")
+    for a in RADII:
+        r = (rep["phi_matched_effect_sigma"]["G0"][f"a{a}"]
+             / rep["phi_matched_effect_sigma"]["cone"][f"a{a}"])
+        print(f"  a = {a}: {r:.3f}")
+
+
 def _figure(nu, pres, rep) -> None:
     import matplotlib
     matplotlib.use("Agg")
@@ -241,9 +311,12 @@ def _figure(nu, pres, rep) -> None:
 
 def main() -> None:
     ap_ = argparse.ArgumentParser()
-    ap_.add_argument("mode", choices=["task0"])
-    ap_.parse_args()
-    task0()
+    ap_.add_argument("mode", choices=["task0", "effect"])
+    args = ap_.parse_args()
+    if args.mode == "effect":
+        effect_corrected()
+    else:
+        task0()
 
 
 if __name__ == "__main__":

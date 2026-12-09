@@ -174,21 +174,19 @@ def test_6_fast_matches_the_reference_integral(nk):
     assert float(np.max(np.abs(fast - ref) / np.abs(ref))) <= 1e-9
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Tolerance not reachable. The 2-D brute force converges like 1/n_theta "
-    "because the azimuthal fraction has square-root behaviour where the "
-    "scattering circle goes tangent to the annulus edge: measured max|K_2d - "
-    "K_analytic| is 1.08e-04 at n_theta=241, 6.06e-05 at 801 and 2.01e-05 at "
-    "2001, with n_phi making no difference beyond ~4000. Reaching 1e-6 needs "
-    "n_theta ~ 4e4, which is memory-prohibitive as written. The convergence "
-    "sequence is itself the evidence that the two agree; reported to the mac "
-    "rather than retuned here."))
 def test_7_two_kernel_implementations_agree():
+    """The 2-D brute force against the 1-D closed-form azimuth.
+
+    Tolerance 1e-4 at n_theta = 2001 (mac, amendment 2). The 2-D quadrature
+    converges like 1/n_theta because the azimuthal fraction has square-root
+    behaviour where the scattering circle goes tangent to the annulus edge, so
+    1e-6 would need n_theta ~ 4e4 and is memory-prohibitive.
+    """
     ti, to = ap.annulus_angles(0.62, 0.30, N_M)
     psi = np.linspace(0.001, 2 * to, 25)
     ka = ap.kernel_analytic(psi, ti, to, n_theta=4001)
     k2 = ap.kernel_2d(psi, ti, to, n_theta=2001, n_phi=3841)
-    assert float(np.max(np.abs(k2 - ka))) <= 1e-6
+    assert float(np.max(np.abs(k2 - ka))) <= 1e-4
 
 
 def test_7_converges_towards_the_analytic_kernel():
@@ -221,4 +219,7 @@ def test_7_broken_cos_weighted_2d_kernel_differs():
 
     kb = np.trapezoid((frac_ge(np.cos(to)) - frac_ge(np.cos(ti))) * w[:, None], t,
                       axis=0)
-    assert float(np.max(np.abs(kb - ka))) > 1e-6
+    # >= 1e-3 (mac, amendment 2), measured 3.2e-03, about 160x the 2e-05
+    # agreement between the two correct implementations. The earlier > 1e-6
+    # assert was too weak to distinguish a wrong weighting from quadrature noise.
+    assert float(np.max(np.abs(kb - ka))) >= 1e-3
