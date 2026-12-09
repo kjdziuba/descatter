@@ -59,6 +59,12 @@ open-source code in Solheim 2019).
 Both start from a reference spectrum and pull their output towards it. Both
 are slow on imaging data.
 
+A third route models the instrument instead of correcting towards a reference.
+Davis, Carney and Bhargava (2010, two papers) give the theory of microscope optics
+in IR microspectroscopy. van Dijk et al. (2013) fit spheres with a model of the
+instrument, Cassegrain aperture included, and recover the complex index. E1e Part D
+tests that route in paraffin.
+
 ## 2. Learned correctors so far (every one returns a single answer)
 
 | Work | Trained on | Scope | Note |
@@ -158,6 +164,9 @@ Not ME-EMSC outputs (circular), and not class-conditional (label leakage).
 publisher or preprint pages.
 
 - ✓ Bassan P, Kohler A, Martens H, …, Gardner P. Resonant Mie scattering (RMieS) correction of infrared spectra from highly scattering biological samples. *Analyst* 2010;135:268–277. doi:10.1039/b921056c
+- ✓ (2026-12-09) Davis BJ, Carney PS, Bhargava R. Theory of midinfrared absorption microspectroscopy: I. Homogeneous samples. *Anal Chem* 2010;82:3474–3486. doi:10.1021/ac902067p
+- ✓ (2026-12-09) Davis BJ, Carney PS, Bhargava R. Theory of mid-infrared absorption microspectroscopy: II. Heterogeneous samples. *Anal Chem* 2010;82:3487–3499. doi:10.1021/ac902068e
+- ✓ (2026-12-09) van Dijk T, Mayerich D, Carney PS, Bhargava R. Recovery of absorption spectra from Fourier transform infrared (FT-IR) microspectroscopic measurements of intact spheres. *Appl Spectrosc* 2013;67:546–552. doi:10.1366/12-06847
 - Konevskikh T, et al. Mie scatter corrections in single cell infrared microspectroscopy. *Faraday Discuss* 2016;187:235–257. doi:10.1039/c5fd00171d
 - Solheim JH, Gunko E, Petersen D, Großerüschkamp F, Gerwert K, Kohler A. An open-source code for Mie extinction extended multiplicative signal correction for infrared microscopy spectra of cells and tissues. *J Biophotonics* 2019;12:e201800415. doi:10.1002/jbio.201800415
 - ✓ Raulf AP, Butke J, Menzen L, Küpper C, Großerueschkamp F, Gerwert K, Mosig A. A representation learning approach for recovering scatter-corrected spectra from Fourier-transform infrared spectra of tissue samples. *J Biophotonics* 2021;14:e202000385. doi:10.1002/jbio.202000385

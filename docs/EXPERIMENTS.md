@@ -1427,7 +1427,9 @@ wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
 18 workers.) **Part C DONE, MIXED** (reply 19, `e3b5f01`, mac review 2026-12-04):
 size spread ROBUST, the modelled aperture FLAGGED at every contrast, nothing SILENT.
-See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED).
+See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED). **Part D DRAFT**
+(mac, 2026-12-09): an aperture-aware fit, with a Cassegrain-like annulus in place of
+Part C's cone. Awaiting Chris.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -2314,6 +2316,236 @@ answer does not depend on the unmeasured contrast.
   code is unchanged at both ends.
 - `controls/run.json` is clean at start.
 - `task0/run.json` ran from uncommitted code (recorded above).
+
+### Part D: does a fit that includes the aperture recover the radius?
+
+**Status: DRAFT** (mac, 2026-12-09, at Chris's request: "Draft it"). Nothing runs
+until Chris marks it APPROVED. The mac wrote the design, thresholds and
+expectations below before any run.
+
+**Question.** Part C's arm N broke the radius (−16 to −51 %, FLAGGED). But it
+modelled the microscope as plane-wave light with a filled collection cone, and the
+real objective is a Cassegrain (see "Part C result"). Part D asks three things:
+1. How different is a Cassegrain-like aperture from Part C's cone, before any fit?
+2. If the fit ignores that aperture, is the radius still wrong, and does the fit
+   warn you? This is the "is arm N an upper bound" question (WORKLOG 2026-12-07).
+3. If the fit includes the aperture, does it recover the radius? How much
+   identifiability does that cost, and how well must the NA and the obscuration
+   be known?
+
+**Prior work.** Fitting a sphere's spectrum with a model of the instrument's optics
+is not new. van Dijk et al. 2013 did it for PMMA spheres in air and recovered the
+complex index (doi:10.1366/12-06847). Davis, Carney and Bhargava 2010 give the
+general theory of microscope optics in IR microspectroscopy (doi:10.1021/ac902067p;
+doi:10.1021/ac902068e). All three were checked on PubMed on 2026-12-09. What is new
+here: paraffin; a Kramers–Kronig-linked tissue model with seven free parameters;
+and how sensitive the radius is to getting the aperture wrong.
+
+**The aperture model (annular illumination and collection).**
+- **Geometry.** A matched Cassegrain condenser and objective, with outer NA and
+  obscuration ratio ε (inner NA over outer NA, which is the ratio of pupil radii). In paraffin the in-medium
+  half-angles are θ_out = asin(NA/n_m) and θ_in = asin(ε·NA/n_m). This assumes flat,
+  parallel interfaces, so the substrate drops out.
+- **Illumination.** Each direction in the annulus is an incoherent plane wave. With a
+  uniformly filled pupil and the sine condition, power per solid angle ∝ cos θ. A
+  ray at θ crosses a slab along a path ∝ 1/cos θ. The product is uniform:
+  **weight each illumination direction uniformly in solid angle over the annulus.**
+  The overall factor ⟨1/cos θ⟩ is absorbed by the amplitude.
+- **Collection.** A scattered direction counts if its polar angle is in
+  [θ_in, θ_out]. Unscattered light is always collected.
+- **Kernel.** For a sphere under unpolarised light, the scattered intensity depends
+  only on the angle ψ from the incident direction. So the geometry reduces to one
+  kernel:
+  - K(ψ) is the probability that a direction at angle ψ from a random illumination
+    direction (uniform on the annulus, uniform azimuth about it) lands in the
+    collection annulus.
+  - Q_coll = 2π ∫ i(μ) K(arccos μ) dμ, with miepython's `i_unpolarized(...,
+    norm="qsca")`, μ from −1 to 1, and Q_app = Q_ext − Q_coll.
+  - K depends on the geometry only, not on the sphere, so it is computed once per
+    geometry.
+  - Part C's cone is the special case of axial illumination, with K = 1 for
+    ψ ≤ θ_out and 0 beyond.
+- First order, as in Part C: the direction average is taken on Q before the
+  absorbance. Fresnel losses, polarisation-dependent collection and focus or
+  sphere-position effects are ignored.
+
+**Geometries** (in-medium half-angles, n_m = 1.44):
+
+| name | NA | ε | θ_in – θ_out | used in |
+|---|---|---|---|---|
+| cone | 0.62 | (axial light) | 0 – 25.5° | Part C; task 0; arm K's fit |
+| filled | 0.62 | 0 | 0 – 25.5° | task 0 |
+| **G0 (nominal)** | **0.62** | **0.30** | **7.4 – 25.5°** | **all main data**; arm M's fit |
+| ε low / high | 0.62 | 0.15 / 0.45 | 3.7 / 11.2 – 25.5° | task 0; arm E's fit |
+| NA low / high | 0.57 / 0.67 | 0.30 | 6.8 – 23.3°, 8.0 – 27.7° | task 0; arm E's fit |
+
+- **ε0 = 0.30 is a placeholder, not a specification.** Before approval, Chris may
+  supply the Cary 620 15× objective's real obscuration. If he does, G0 moves to it,
+  and arm E's ε offsets become ±0.15 around it.
+- **NA 0.62 and transmission mode are also unconfirmed** (Part C). If PCUK2023 was
+  measured in transflection, none of this geometry applies to it, and Part D
+  answers the transmission case only.
+
+**Task 0, first: the kernel, the effect's size, and the cost (no fits, no
+verdict).**
+- *Code.*
+  - A new module `descatter/aperture.py`: the kernel, and a fast Q_coll for use
+    inside a fit.
+  - The data generator in `scripts/e1e_part_d.py`. It computes K by direct
+    quadrature over the illumination direction and the azimuth. It computes Q_coll
+    by the trapezoid rule with at least 801 points across K's support, as Part C
+    did; K is zero beyond ψ = 2θ_out. The fit uses the fast version. The two are separate
+    implementations, so a mismatch between them would show up, and the generator
+    is never called inside a fit (E1d's rule).
+  - Don't edit `physics.py`, `misspec.py`, `medium.py`, `refit.py`, or any earlier
+    script.
+- *Unit tests* (in `tests/`; each says what it would catch):
+  1. K(0) = 1 at every geometry, to ≤ 1e-9.
+  2. **Normalisation:** ∫ K dμ over [−1, 1] = cos θ_in − cos θ_out, to ≤ 1e-6. This
+     is exact: isotropic scatter lands in the annulus with probability equal to the
+     annulus's share of the sphere.
+  3. **Cone limit:** axial illumination with filled collection reproduces Part C's
+     collected efficiency (`qext_na_medium`) to ≤ 1e-5 relative. Broken variant:
+     air angles, without the division by n_m, must fail.
+  4. Full-sphere collection (a test hook, θ_in = 0, θ_out = π): K ≡ 1, and
+     Q_coll = Q_sca to ≤ 1e-6.
+  5. **Monte Carlo:** K at G0, at at least five ψ values, from ≥ 10⁶ sampled
+     directions, agrees with the quadrature within 4 standard errors.
+     - Broken variant: cos θ-weighted illumination (pupil weight, without the path
+       length) must fail.
+     - If it passes, report that the test can't tell the two weightings apart.
+  6. **Fast against reference:** the fit's Q_app matches the generator's to
+     ≤ 1e-3σ in A_app at every point. This is checked for every geometry in the
+     table, at all three radii and contrasts.
+- *Descriptive outputs* (at Δ = +0.06, all three radii):
+  - K(ψ) for every geometry, on one plot.
+  - r(ν) = Q_coll(geometry) / Q_coll(cone) across the window.
+  - The size of each aperture effect, max |A_app(geometry) − A_app(no aperture)|
+    in σ.
+- *Cost:* time one forward evaluation with the fast aperture model against Part C's
+  plain exact Mie, on one thread. Call the ratio f.
+- **No early stop if the effect looks small.** Part C's misfit control showed that
+  1σ of unmodelled structure can move the radius by about a third.
+
+**Fit model.** Part C's, unchanged (seven free parameters, 364 points, n∞ in [1.3,
+1.6], δ_crit = 45.8), with Q_app in place of Q_ext in arms K, M and E. **The aperture
+is fixed in the fit, never free**, so p and δ_crit don't change.
+
+**Data.** Noise-free, Part C's truth (f_β 0.1, φ 0.2, amplitude 1, baselines 0),
+generated at G0. a_true ∈ {3, 3.5, 4} µm. Seeds 997000 + case index.
+
+**Arms and cases: 27.**
+
+| arm | the fit's aperture | contrasts | cases |
+|---|---|---|---|
+| U, unmodelled | none (Part C's fit model) | −0.04, +0.06, +0.10 | 9 |
+| K, cone in the fit | Part C's cone at NA 0.62 | +0.06 | 3 |
+| M, matched | G0 exactly | +0.06 | 3 |
+| E-NA | annulus at NA 0.57 or 0.67, ε0 | +0.06 | 6 |
+| E-ε | annulus at ε 0.15 or 0.45, NA 0.62 | +0.06 | 6 |
+
+- U runs at three contrasts because it's the direct comparison with Part C's arm N.
+  Every other arm runs at the primary contrast only, to keep the cost down.
+- Each E offset (NA −, NA +, ε −, ε +) is classed separately.
+
+**Per case.** Part C's procedure: the 15-point λ grid, 10 starts per λ, then the
+fixed refit from every local minimum, ends included. The global best fit defines
+b = â/a_true − 1 and δ = min χ².
+
+**Controls** (these use the aperture inside the fit, so they run after task 0's
+tests pass):
+- *Positive, bias.* G0 data at 1.07·a_true, labelled a_true, fitted with the
+  matched model.
+  - Required: b = +7.0 ± 0.1 % and χ² ≤ 0.001, at all three radii.
+  - It exercises the refit through the aperture-aware model. It would catch a fit
+    that can't move the radius once the aperture is in it.
+- *Positive, misfit.* G0 data plus Part C's 1σ sinusoid, fitted with the matched
+  model.
+  - Required: δ ≥ δ_crit at all three radii.
+  - It exercises δ in the new fit model.
+- *Negative.* Arm M itself: b = 0 and δ < 0.01 are required. The truth is a start,
+  so this tests the wiring and the fast-versus-reference agreement, not the search.
+- For every control, the reply says what it exercises and what it would catch.
+- **If a control fails, stop before K, M and E and report.** U doesn't use the
+  aperture in the fit, so its results stand either way.
+
+**Pre-registered criteria.**
+- **U, K and each E offset:** E1d's classes at Δ = +0.06 over the three radii,
+  δ_crit = 45.8:
+  - ROBUST if |b| ≤ 10 % at all three radii;
+  - FLAGGED if not robust, but every radius with |b| > 10 % has δ ≥ δ_crit;
+  - SILENT if at least one radius has |b| > 10 % with δ < δ_crit.
+- U is also classed at −0.04 and +0.10. A class that differs between contrasts
+  means the answer depends on the unmeasured contrast (Part B's rule).
+- **M: b = 0 by construction**, since the data are noise-free, the model is the
+  generator and the truth is a start. So its class carries no information. Its
+  finding is the profile:
+  - cost = SNR₁₀(M) / SNR₁₀(Part B) per radius, against Part B's 317 / 378 / 375;
+  - **little** if ≤ 1.25, **moderate** if 1.25–2, **large** if > 2 at any radius;
+  - also the interval and the number of local minima.
+- **Reported for every case** (the draft requirements from 2026-12-07):
+  - b, δ and the class;
+  - the margin in both directions: |b| against 10 %, and δ against δ_crit;
+  - δ/b² against δ_crit/0.1² = 4,580, which decides whether a weaker error of the
+    same shape would reach ROBUST or SILENT first;
+  - Part C's list: n∞, f̂_β − 0.1, the amplitude and φ errors, active bounds, local
+    minima, every refit with its exit status, and the largest residual in σ.
+- **U against Part C's arm N**, case by case: b_U / b_N and δ_U / δ_N, both at the
+  same contrast and radius.
+
+**What it decides.**
+
+| outcome | reading |
+|---|---|
+| U ROBUST at every contrast | At this geometry the aperture can be ignored in paraffin, and arm N's failure came from the cone model |
+| U not ROBUST; M's cost little or moderate; every E offset ROBUST | The aperture must be in the model, and spec-sheet values are good enough |
+| Some E offset FLAGGED or SILENT | The aperture must be measured on the instrument, not taken from the spec. A fit with a free NA becomes a candidate (not registered) |
+| K ROBUST | Part C's simple cone is good enough inside the fit |
+| M's cost large | Modelling the aperture costs most of the radius information. Single-spectrum radius fitting would need even more SNR than Part B's 317–378, against tissue's 295 |
+| any SILENT | That setting fails silently and is closed in that form |
+
+**Mac's expectations, written before any run** (several of my recent ones were
+wrong):
+- **Task 0:** r < 1 across the window at every annular geometry, the filled one
+  included, and falling as ε rises. Each oblique ray's forward scatter mostly stays
+  in the annulus, but moderate-angle scatter leaves it. Magnitude: a guess of
+  r ≈ 0.5–0.8, with low confidence.
+- **U: FLAGGED**, with |b| smaller than arm N's in every case, roughly in proportion
+  to r. Possibly ROBUST at 3.0 µm, where arm N was smallest. Not SILENT: δ/b²
+  argues against it unless the shape changes a lot.
+- **K: no firm expectation.** Its model error is the cone-versus-annulus difference.
+  If r ≈ 0.6 that is about 40 % of the effect, which would put b near the 10 % line.
+- **M: little to moderate cost.** No strong basis.
+- **E: ROBUST at every offset.** NA ± 0.05 changes the collected solid angle by
+  about ±17 %, and ε ± 0.15 changes it less. If the whole effect is worth −20 to
+  −40 % in b, these errors are worth a few points.
+
+**Scope.**
+- Out: transflection; Fresnel losses; polarisation-dependent collection; an
+  underfilled condenser; focus and sphere-position effects; coherence across the
+  pupil; noise draws; size spread combined with the aperture; non-sphericity; a free
+  NA or ε in the fit; real PCUK2023 spectra.
+- One model error at a time, as in Part C.
+
+**Budget.** CPU only, at most 18 workers, one thread each, with
+`OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=1`.
+- **Rounds:**
+  - Task 0: code, tests, descriptive outputs and the timing, about 0.5 h.
+  - Round 1: U (9) and the controls (6) together, 15 jobs.
+  - Round 2: K, M and E, 18 jobs.
+- **Expected:** about 0.5 + 0.9·f + 0.9·f h, from Part C main's 0.9 h per case per
+  worker. That is 2.3 h if f = 1 and 4.1 h if f = 2.
+- **Hard cap 5 h for everything,** acting between λ solves, so `run.json` is always
+  written. A case the cap stops is CAPPED, with no class.
+- **Gates.**
+  - After task 0, project the total from f. If it's over 5 h, stop and report;
+    trim nothing.
+  - After round 1, re-project round 2 from the controls' measured time, and gate
+    on the larger of the two projections.
+- Disk: under 2 GB in `~/descatter_runs/`, under 5 MB committed, at most three PNGs
+  under 1 MB each, with every Δχ² axis linear. No installs.
+- Clean, committed tree at every launch; nothing written into `results/` before a
+  Run opens. Rat-lung has precedence.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

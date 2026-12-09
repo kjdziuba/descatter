@@ -2,6 +2,43 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-09 (mac): E1e Part D drafted, an aperture-aware fit
+
+- Chris asked for it ("Draft it"). The draft is in `docs/EXPERIMENTS.md` → E1e →
+  "Part D". **Status DRAFT.** Nothing runs until Chris approves it.
+- **The model.** The objective is modelled as a matched Cassegrain: annular
+  illumination and collection, with outer NA 0.62 and obscuration ε.
+  - Each illumination direction is weighted uniformly in solid angle. That is
+    pupil power ∝ cos θ times slab path ∝ 1/cos θ.
+  - For a sphere the geometry reduces to one kernel K(ψ), so the aperture costs one
+    angular integral per spectrum.
+- **Task 0 first.** The kernel, tests (an exact normalisation, the cone limit with
+  its air-angle broken variant, and Monte Carlo with a wrong-weighting broken
+  variant), the annulus-against-cone ratio r(ν), the effect's size in σ, and a
+  timing.
+- **Arms, 27 cases.**
+  - U: the aperture ignored, 3 contrasts. This is the "is arm N an upper bound"
+    question.
+  - K: Part C's cone in the fit.
+  - M: matched. b = 0 by construction, so its finding is the identifiability cost
+    against Part B's SNR₁₀.
+  - E: NA ±0.05 and ε ±0.15 mis-set.
+  - Every case reports b, δ, the class, both margins, and δ/b² against 4,580.
+- **Budget.** Cap 5 h, with a gate on the timing after task 0 and on the controls
+  after round 1.
+- **Unconfirmed, and needed from Chris if known:** the 15× objective's obscuration
+  (ε0 = 0.30 is a placeholder), NA 0.62, and whether PCUK2023 was measured in
+  transmission or transflection.
+- **Prior work is now in the brief** (checked on PubMed): Davis, Carney and
+  Bhargava 2010 (two papers), and van Dijk et al. 2013, who fitted spheres with an
+  instrument model in air.
+- My expectations, written before any run:
+  - r < 1 everywhere;
+  - U FLAGGED with smaller |b| than arm N;
+  - K: no firm expectation;
+  - M: little to moderate cost;
+  - E ROBUST.
+
 ## 2026-12-07 (watford): E1e Part C and E1d x2 — the obstacle is the aperture, with caveats
 
 **Part C** (reply 19, `e3b5f01`): at the primary contrast, size spread ROBUST
