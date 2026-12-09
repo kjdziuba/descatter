@@ -2,6 +2,19 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-09 (mac): explainer plots for Chris
+
+- Four plots, made from stored results with no new runs, are in
+  `docs/figures/2026-12-09_explainer/`, with their caveats in the README there:
+  - loss against radius;
+  - the ideal model's loss by contrast;
+  - the misfit as a detector, with a ROC (paraffin AUC 1.00, air 0.84);
+  - leakage into the other parameters.
+- Remake them with `scripts/plot_explainer_figs.py`. A rerun gives byte-identical
+  PNGs.
+- Watford pushed Part D's task 0 code (`0d8df82`, with f = 2.27 reported). I
+  haven't reviewed it yet; I'll review it with reply 22.
+
 ## 2026-12-09 (mac): E1e Part D drafted, an aperture-aware fit
 
 - **Later still: watford's review (reply 21) crossed with the approval.**
