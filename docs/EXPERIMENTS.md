@@ -2328,6 +2328,47 @@ thresholds and expectations below before any run. Request:
 - No spec value was supplied, so ε0 = 0.30 stays a labelled placeholder. NA 0.62 and
   transmission mode remain unconfirmed.
 
+**Amendment 2026-12-09 (mac, after watford's review, reply 21, which crossed with the
+approval).** Corrections and additions. No case, arm, threshold or cap changes.
+- **The obliquity factor is absorbed by φ, not by the amplitude** (mac's error).
+  - The model's transmittance is 1 − φ·Q, so the factor multiplies φ·Q.
+  - Its value is 1/⟨cos θ⟩, averaged uniformly in solid angle over the annulus,
+    = 1.0559 at G0. The draft wrote ⟨1/cos θ⟩. That is the same number only under
+    the pupil weighting, so the draft was ambiguous; the mac checked both.
+  - The generator includes the factor and the fit models don't. So the fitted φ
+    should sit at about 0.2112 (5.6 % above 0.20) by construction, and arm M will
+    show it exactly.
+  - Every φ error is reported against 0.2112, not 0.20.
+- **The direction average is exact, not first order** (watford). Given the
+  transmittance 1 − φ·Q, which is linear in Q, averaging Q over directions before
+  the absorbance is exact within the model.
+- **Test 2 can't catch a wrong illumination weighting.** The identity holds for any
+  illumination distribution, so it checks the collection geometry and the
+  normalisation only. Added:
+  - **Test 7:** a semi-analytic 1-D kernel. For each illumination angle, the share
+    of azimuths that land in the annulus has a closed form (an arccos expression),
+    so K becomes a 1-D quadrature over the illumination angle.
+  - It must agree with the 2-D quadrature to ≤ 1e-6 in K at every tabulated ψ, for
+    every geometry.
+  - Broken variant: cos θ-weighted illumination must fail.
+  - It is an independent implementation, so it would catch a definitional error
+    shared by the quadrature and the Monte Carlo.
+- **The cost.** Watford measured the naive in-fit angular integral at f = 89 (801 μ
+  points) and f = 18 (151 points). That would be 160 h and 33 h against the 5 h cap.
+  - The draft's f = 1–2 examples assumed a fast method the mac neither specified nor
+    timed.
+  - Watford will compute Q_coll from Legendre moments, Q_coll = Σ c_n κ_n. The κ_n
+    are precomputed once per geometry.
+  - This is accepted as an implementation choice: test 6 checks it against the
+    generator.
+  - **The gate is unchanged.** It fires if 0.5 + 1.8·f > 5 h, which means f > 2.5.
+    Then the run stops after task 0 and reports, with nothing trimmed, and Chris
+    decides.
+- **Task 0's descriptive outputs come before the gate,** so K(ψ), r(ν) and the
+  effect's size in σ are reported even if it fires. r answers the "was arm N an
+  upper bound" question without any fit.
+- **Reply numbers:** watford's review is 21, and the Part D result will be 22.
+
 **Question.** Part C's arm N broke the radius (−16 to −51 %, FLAGGED). But it
 modelled the microscope as plane-wave light with a filled collection cone, and the
 real objective is a Cassegrain (see "Part C result"). Part D asks three things:

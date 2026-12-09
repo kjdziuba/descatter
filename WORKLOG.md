@@ -4,6 +4,19 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
 ## 2026-12-09 (mac): E1e Part D drafted, an aperture-aware fit
 
+- **Later still: watford's review (reply 21) crossed with the approval.**
+  - I checked its numbers. 1/⟨cos θ⟩ = 1.055862 at G0 and ⟨1/cos θ⟩ = 1.056641
+    both reproduce.
+  - Accepted:
+    - the obliquity factor goes into φ, not the amplitude (my error), so φ̂ should
+      be about 0.2112 by construction;
+    - the direction average is exact within the model;
+    - test 2 can't see the weighting, so test 7, a 1-D semi-analytic kernel, is
+      added;
+    - my f = 1–2 examples were never timed. The naive integral is f = 89.
+  - Legendre-moment Q_coll is accepted as an implementation choice. The gate stays
+    at f > 2.5.
+  - Recorded as an amendment to Part D and request 12. The result reply will be 22.
 - **Later the same day: Chris approved Part D** ("Approve Part D"). Request 12 has
   been sent to watford (`comms/2026-12-09_mac_to_watford_12.md`).
   - It was approved before watford's review arrived, so design problems come back
