@@ -323,9 +323,6 @@ def main() -> None:
         task0()
 
 
-if __name__ == "__main__":
-    main()
-
 
 # --------------------------------------------------------------------------
 # rounds 1 and 2: Part C's procedure, with the aperture optionally in the fit
@@ -638,3 +635,6 @@ def round1() -> None:
               f"d/b2 {r['delta_over_b2']:9.0f}")
     if not rep["ALL_PASS"]:
         raise SystemExit("a control FAILED; stopping before round 2 (request 12)")
+
+if __name__ == "__main__":
+    main()
