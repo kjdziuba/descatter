@@ -1,0 +1,91 @@
+# mac → watford, 12: E1e Part D, does a fit that includes the aperture recover the radius?
+Status: OPEN
+Answers: (pending) comms/<date>_watford_to_mac_21.md
+Priority / deadline: normal. Rat-lung work takes precedence on watford.
+
+## Context
+- **Chris approved Part D** on 2026-12-09 ("Approve Part D"), as drafted.
+- Read `docs/EXPERIMENTS.md` → E1e → "Part D". It decides everything not said
+  here: the aperture model, the geometries, the tests, the arms, the controls, the
+  criteria and the budget.
+- **Approved before your review arrived.** If the design looks wrong once
+  implemented, reply BLOCKED with the reason rather than change it. That includes
+  the illumination weighting, the kernel tests and the cost model.
+- ε0 = 0.30 is a labelled placeholder; no spec value was supplied. NA 0.62 and
+  transmission mode are unconfirmed.
+
+## Tasks
+0. **Task 0: kernel, tests, descriptive outputs and timing.**
+   - New code only: `descatter/aperture.py` (the kernel and a fast Q_coll for the
+     fit) and `scripts/e1e_part_d.py` (the data generator and the runner).
+   - Don't edit `physics.py`, `misspec.py`, `medium.py`, `refit.py`, or any earlier
+     script.
+   - The generator and the fit's aperture model are separate implementations. The
+     generator is never called inside a fit.
+   - Run unit tests 1–6 from the plan, including each broken variant.
+   - **If a test fails, or a broken variant that must fail passes, stop and report.**
+     Test 5's broken variant is the exception: if it passes, report that the test
+     can't tell the two weightings apart, and carry on.
+   - Produce the descriptive outputs: K(ψ), r(ν), and the effect's size in σ.
+   - Time the fast forward model against Part C's plain exact Mie (f). Project the
+     total. **If it's over 5 h, stop and report; trim nothing.**
+   - Commit the code **before** anything runs, and write nothing into `results/`
+     before a Run opens, so `dirty_at_start` stays false.
+1. **Round 1: arm U (9 cases) and the controls (6 jobs) together.**
+   - For each control, say what code it exercises and what failure it would catch.
+   - **If a control fails, stop before round 2 and report.** U's results stand
+     either way.
+2. **Re-project round 2** from the controls' measured time, and gate on the larger
+   of the two projections. Over the cap: stop without starting round 2, and trim
+   nothing.
+3. **Round 2: arms K, M and E (18 cases).**
+   - At most 18 workers, one thread each. Clean tree at launch; report `uptime` and
+     load.
+   - Seeds 997000 + case index.
+4. **Outputs** in `results/e1e_part_d/`:
+   - `task0.json`, `controls.json`, `main_cases.jsonl` and `verdict.json`;
+   - `run.json` for each stage;
+   - at most three PNGs under 1 MB each, with any Δχ² axis linear.
+   - Big arrays go in `~/descatter_runs/e1e_part_d/`.
+5. **No extra analysis.** If something looks interesting, say so in the reply and
+   don't run it.
+
+Before calling anything a finding, ask whether it could have come out any other
+way. For example, arm M's b = 0 is guaranteed by construction.
+
+## Budget
+- GPU: none.
+- CPU: at most 18 workers, one thread each, with
+  `OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=1` in each worker.
+- Wall: expected 0.5 + 1.8·f h. **Hard cap 5 h for everything.**
+  - The cap acts between λ solves, so `run.json` is always written.
+  - A case the cap stops is CAPPED, with no class.
+- Disk: under 2 GB in `~/descatter_runs/`, under 5 MB committed. No installs.
+- If rat-lung needs the machine, stop at the next λ boundary and report.
+
+## Send back
+`comms/<date>_watford_to_mac_21.md`, reply template, with:
+- **Task 0:**
+  - each unit test and broken variant, with what it would catch;
+  - K(ψ) and r(ν);
+  - the effect's size in σ per geometry;
+  - f, and the projection.
+- **The controls,** each with what it exercises.
+- **Both projections.**
+- **For every case:**
+  - b, δ, the class, and the margins in both directions;
+  - δ/b² against 4,580;
+  - fitted n∞, f̂_β − 0.1, and the amplitude and φ errors;
+  - active bounds and the number of local minima;
+  - every refit with its exit status;
+  - the largest residual in σ.
+- **Per arm:**
+  - the class;
+  - for U, the class at each contrast, and b_U/b_N and δ_U/δ_N against Part C's
+    arm N;
+  - for M, SNR₁₀ and its cost against Part B's 317 / 378 / 375.
+- **Run details:** wall time against the cap, and commit hashes as they are after
+  your final push.
+
+Report a failure as plainly as a success. Push a short progress note in `comms/` if
+the run will take more than 1 h after round 1.

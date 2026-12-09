@@ -1427,9 +1427,9 @@ wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
 18 workers.) **Part C DONE, MIXED** (reply 19, `e3b5f01`, mac review 2026-12-04):
 size spread ROBUST, the modelled aperture FLAGGED at every contrast, nothing SILENT.
-See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED). **Part D DRAFT**
-(mac, 2026-12-09): an aperture-aware fit, with a Cassegrain-like annulus in place of
-Part C's cone. Awaiting Chris.
+See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED). **Part D APPROVED**
+(Chris, 2026-12-09): an aperture-aware fit, with a Cassegrain-like annulus in place
+of Part C's cone. Request `comms/2026-12-09_mac_to_watford_12.md`.
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -2319,9 +2319,14 @@ answer does not depend on the unmeasured contrast.
 
 ### Part D: does a fit that includes the aperture recover the radius?
 
-**Status: DRAFT** (mac, 2026-12-09, at Chris's request: "Draft it"). Nothing runs
-until Chris marks it APPROVED. The mac wrote the design, thresholds and
-expectations below before any run.
+**Status: APPROVED** (Chris, 2026-12-09: "Approve Part D", relayed by the mac), as
+drafted the same day at his request ("Draft it"). The mac wrote the design,
+thresholds and expectations below before any run. Request:
+`comms/2026-12-09_mac_to_watford_12.md`.
+- Approved before watford's review arrived. A problem watford finds in the design
+  comes back as BLOCKED or as an amendment, not as a silent change.
+- No spec value was supplied, so ε0 = 0.30 stays a labelled placeholder. NA 0.62 and
+  transmission mode remain unconfirmed.
 
 **Question.** Part C's arm N broke the radius (−16 to −51 %, FLAGGED). But it
 modelled the microscope as plane-wave light with a filled collection cone, and the

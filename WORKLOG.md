@@ -4,8 +4,13 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
 ## 2026-12-09 (mac): E1e Part D drafted, an aperture-aware fit
 
+- **Later the same day: Chris approved Part D** ("Approve Part D"). Request 12 has
+  been sent to watford (`comms/2026-12-09_mac_to_watford_12.md`).
+  - It was approved before watford's review arrived, so design problems come back
+    as BLOCKED or as an amendment.
+  - ε0 = 0.30 stays a placeholder.
 - Chris asked for it ("Draft it"). The draft is in `docs/EXPERIMENTS.md` → E1e →
-  "Part D". **Status DRAFT.** Nothing runs until Chris approves it.
+  "Part D". At the time it was drafted, nothing could run until Chris approved it.
 - **The model.** The objective is modelled as a matched Cassegrain: annular
   illumination and collection, with outer NA 0.62 and obscuration ε.
   - Each illumination direction is weighted uniformly in solid angle. That is
