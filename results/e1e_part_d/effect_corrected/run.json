@@ -1,0 +1,59 @@
+{
+  "exp": "e1e_part_d",
+  "run_id": "effect_corrected",
+  "git": {
+    "commit": "7ac760acf9302b7cb3a475ed1fc3bcaf93f8f7ab",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_d/task0_effect_corrected.json"
+    ]
+  },
+  "git_at_start": {
+    "commit": "7ac760acf9302b7cb3a475ed1fc3bcaf93f8f7ab",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "re-measure the aperture effect with phi matched on both sides and the axial cone at <cos theta> = 1 (request 12, amendment 2)",
+    "corrects": "results/e1e_part_d/task0.json -> effect_sigma",
+    "phi_used": "PHI_TRUE on BOTH sides, so the comparison isolates the aperture's effect on Q rather than a phi rescaling"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 55.959,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "G0_over_cone": {
+      "a3.0": 0.6520177212807233,
+      "a3.5": 0.6229283699522326,
+      "a4.0": 0.6089688035806399
+    }
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_d.py",
+    "effect"
+  ]
+}
