@@ -4,6 +4,13 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
 ## 2026-12-09 (mac): Part D task 0 reviewed, gate passes
 
+- **Later:** the corrected effect sizes are in (`077a924`; I checked them against
+  the file).
+  - G0 is 26.8–43.1σ, which is 0.61–0.65 of the cone. "About half" is withdrawn.
+  - The confound had hidden part of the aperture's effect: the φ factor and the
+    aperture pull in opposite directions.
+  - Test 7 has been amended; 26/26 tests pass. Round 1 is starting.
+
 - **Cost solved:** f = 2.28, projected 4.60 h of the 5 h cap. Round 1 is running.
 - **The ring collects less than the cone.** r = 0.60–0.77 at G0. It is lower at
   higher ε, and r < 1 at every ring geometry, the filled one included. My

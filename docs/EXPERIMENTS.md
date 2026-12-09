@@ -2663,6 +2663,31 @@ pytest and miepython aren't installed on the mac.
   - The mac accepts the result after checking it. A failing test still means stop:
     a tolerance is changed only by an amendment written first.
 
+**Corrected effect size** (`077a924`, `task0_effect_corrected.json`; mac checked
+it against the file). φ is the same on both sides and the cone's factor is 1.
+Values are max |ΔA_app| / σ at a = 3.0 / 3.5 / 4.0 µm:
+
+| geometry | corrected | as first reported |
+|---|---|---|
+| cone | 41.1 / 56.1 / 70.8 | 29.8 / 45.3 / 61.1 |
+| filled | 31.0 / 40.6 / 50.3 | 19.7 / 29.5 / 39.6 |
+| **G0** | **26.8 / 35.0 / 43.1** | 14.7 / 22.8 / 31.2 |
+| ε 0.15 | 29.9 / 39.1 / 48.4 | 18.4 / 27.8 / 37.4 |
+| ε 0.45 | 22.2 / 28.8 / 35.6 | 9.1 / 15.3 / 22.1 |
+| NA 0.57 | 24.8 / 32.8 / 40.8 | 14.5 / 22.4 / 30.7 |
+| NA 0.67 | 28.6 / 36.9 / 45.3 | 14.6 / 22.8 / 31.4 |
+
+- **G0 is 0.65 / 0.62 / 0.61 of the cone.** "About half the cone" is withdrawn; it
+  is about five-eighths.
+- **The confound made the aperture look smaller.** The φ factor raises A_app on the
+  geometry side while the aperture lowers it, so the two partly cancelled.
+- **27–43σ at G0.** The aperture is smaller than the cone, but far from negligible.
+- **This ratio is not an independent check of r.** With φ matched, ΔA_app is about
+  φ·Q_coll / ln 10, so the ratio is close to r at the wavenumber of the maximum. That
+  the two agree shows the bookkeeping is now consistent. It does not corroborate r.
+- **Test 7** now asserts ≤ 1e-4, and its broken variant must differ by ≥ 1e-3. All 26
+  aperture tests pass, as watford reported.
+
 **The φ factor by geometry:** 1/⟨cos θ⟩ = 1.0464 (NA 0.57) to 1.0665 (NA 0.67), and
 1.0559 at G0. All main data are generated at G0, so 0.2112 is the reference for
 every arm's φ.
