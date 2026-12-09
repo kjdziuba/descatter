@@ -1,0 +1,101 @@
+{
+  "exp": "e1e_part_d",
+  "run_id": "task0",
+  "git": {
+    "commit": "5d343952cec59b7ae769d93c027482a252765baf",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_d/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "5d343952cec59b7ae769d93c027482a252765baf",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "Part D task 0: kernel, descriptive outputs, timing and the cost gate",
+    "geometries": {
+      "cone": [
+        0.62,
+        "axial cone"
+      ],
+      "filled": [
+        0.62,
+        0.0
+      ],
+      "G0": [
+        0.62,
+        0.3
+      ],
+      "eps_lo": [
+        0.62,
+        0.15
+      ],
+      "eps_hi": [
+        0.62,
+        0.45
+      ],
+      "NA_lo": [
+        0.57,
+        0.3
+      ],
+      "NA_hi": [
+        0.67,
+        0.3
+      ]
+    },
+    "n_m": 1.44,
+    "radii": [
+      3.0,
+      3.5,
+      4.0
+    ],
+    "deltas": [
+      -0.04,
+      0.06,
+      0.1
+    ],
+    "primary_delta": 0.06,
+    "f_gate": 2.5,
+    "budget_h": 5.0,
+    "generator": "direct i_unpolarized integral, separate from the fit's aperture.q_coll_fast",
+    "phi_factor": "1/<cos theta> is in the generator, not the fit"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 138.752,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "f": 2.2783181233243566,
+    "projected_total_h": 4.600972621983842,
+    "within_gate": true
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_d.py",
+    "task0"
+  ]
+}
