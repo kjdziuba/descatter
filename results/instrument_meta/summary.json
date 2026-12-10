@@ -147,5 +147,78 @@
     "timeout 120 strings -n 2 <file.bsp> | grep -n -A3 -E '<instrument keywords>'",
     "python: zipfile on each .xlsx, reading xl/workbook.xml and xl/sharedStrings.xml",
     "python: h5py File(...,'r'), attrs and shapes only, visititems"
-  ]
+  ],
+  "amendment_2026-12-10": {
+    "task6_all_slides": {
+      "files": "44 (29 .bsp + 15 .dmt) across 16 slide directories under Recompiled Slides DMD; table in results/instrument_meta/slides.csv",
+      "uniform_in_all_44": {
+        "MicroscopePresent": "UMA 600",
+        "OpticsMode": "Transmission",
+        "FPA Camera Type": "128 x 128 Lancer MCT",
+        "FPA Camera Number": "Serial Number: 06-6910",
+        "Software Version": "5.2.0 (CD 846)"
+      },
+      "objective": "15x in 43 of 44 for both IR and visible. The one absence is a0137_prostatetma_09_5res.dmt (83968 bytes, a slightly different layout); that slide's .bsp does carry 'Microscope IR Objective = 15x', so slide 9 is covered.",
+      "atr": "No ATR in the same 43 of 44",
+      "DEVIATIONS": "NONE. No file reports anything other than UMA 600 / Transmission / 15x.",
+      "timestamps": "30 distinct, all between 2014-05-02 and 2014-07-17",
+      "coverage": {
+        "tma_slides_with_instrument_headers": [
+          9,
+          11,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "slide_dir_with_no_bsp_or_dmt": "a0209_ProstateTMA_31_5res",
+        "tma_slides_with_hdf5_cubes": [
+          2,
+          3,
+          6,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          33
+        ],
+        "union_of_slides_seen_anywhere": 22,
+        "note": "the request says 23 slides; I can see 22 distinct TMA numbers across the raw directories and the HDF5 tree, so either one is out of reach of both paths or the 23 counts something else. Reported, not reconciled."
+      },
+      "parser_caveat": "'Software Version' and 'Time Stamp' are often followed by the NEXT FIELD NAME rather than a value. A first-occurrence parser returned 'Mean' and 'Average Subtract' as software versions. The table only accepts a value matching a version or weekday-date pattern."
+    },
+    "task7_sha256_duplicate": {
+      "question": "a0208's .bsp and .dmt share sha256 9cdcba99... -- identical files or a copy error in summary.json?",
+      "answer": "IDENTICAL FILES, not a copy error.",
+      "evidence": [
+        "both 83456 bytes",
+        "sha256sum (an independent tool, not the Python that built this file) gives 9cdcba99c2cdf8d17baf8edcbcfa04e4cdcbb6c51fbc0916183aaa84e6478715 for both",
+        "cmp reports byte-for-byte identity",
+        "different inodes (22485825109 vs 22424688583), 1 link each, so two real copies rather than a hardlink"
+      ],
+      "note": "bkg_a0208.bsp is 50176 bytes and has no .dmt counterpart, so the duplication is not a universal pattern."
+    }
+  }
 }
