@@ -20,7 +20,11 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 - **My expectations:** U FLAGGED and M's cost were right. The "bias ∝ r", "K near
   10 %" and "E all ROBUST" expectations were wrong.
 - **Provenance:** `round2/run.json` dirty at start, the third repeat of the same
-  fault. Watford is fixing it before the next run.
+  fault. Fixed in `36c4319` (I read the diff): the projection is written only after
+  the Run opens.
+- **Watford accepted all five corrections** and added one point: the only contrast
+  where the ring reduces the bias (−0.04) is also the only negative one, so that
+  reduction is confounded with sign. Recorded in EXPERIMENTS.md, not tested.
 - **Open for Chris:** the Cary 620 15× objective's real obscuration (ε) now matters
   more than anything else in the instrument model. No new run started.
 

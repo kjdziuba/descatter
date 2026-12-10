@@ -2775,6 +2775,10 @@ rows plus one −0.04 case; over all nine cases it is **0.64–1.02**.
    scattered light. Only at −0.04 is the bias smaller (0.64–0.87). So arm N was not
    an upper bound in any useful sense, and r must not be used as a proxy for the
    bias.
+   - **The one contrast where the ring helps is the one negative contrast**
+     (watford, 2026-12-10). −0.04 is the only Δ < 0 in the design, so "the ring
+     reduces the bias by about a third" can't be separated from the sign of the
+     contrast, as in Part C. Not tested.
 2. **δ is 2.3–3.2× smaller than arm N's, but U is still loudly flagged** (δ ≥ 355,
    about 8× δ_crit). E1d's caveat stands: on real data δ is large anyway, so a large
    δ here does not make the flag useful in practice.
@@ -2831,8 +2835,12 @@ rows plus one −0.04 case; over all nine cases it is **0.64–1.02**.
 **Provenance.** `round2/run.json` has `dirty_at_start: true`. The only dirty file is
 `round2_projection.json`, which was written before the Run opened. The commit is
 `8ebbbff` at both ends, so the run is not in doubt. This is the third repeat of the
-same fault (Part B main, Part C main); watford will fix it before anything else
-runs. `round1/run.json` is clean at start.
+same fault (Part B main, Part C main). `round1/run.json` is clean at start.
+- **Fixed in `36c4319`** (mac read the diff). round2 now builds the projection in
+  memory and writes it only after its Run opens; an over-budget gate opens its own
+  short `round2_gate` Run to write it. Watford reports 140 tests passed, 1 skipped.
+  The fix is in Part D's script only; the finished Part B and C scripts are
+  unchanged.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
