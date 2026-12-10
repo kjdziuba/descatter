@@ -31,7 +31,11 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
     **ε 0.55** (Berisha 2017).
   - So PCUK2023 is probably NA ≈ 0.5, ε ≈ 0.5 (a guess), against G0's 0.62 / 0.30.
     Part D's conclusions stand; its numbers don't transfer.
-  - Paywalled and unread: Lee 2007 (Gardner group) and the Bassan papers.
+  - **Lee 2007** (Chris got the PDF; I read it): a dead end. Its instruments were a
+    Bio-Rad FTS-6000, a PerkinElmer Spotlight and a synchrotron Continuum, all in
+    reflection. Its only number is a 32× objective's 40.5° half-angle (NA ≈ 0.65).
+    No inner angle.
+  - Still unread (paywalled): the Bassan papers and Davis 2010.
 
 ## 2026-12-10 (mac): E1e Part D reviewed, done
 

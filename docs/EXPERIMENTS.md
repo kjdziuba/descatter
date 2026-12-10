@@ -2873,9 +2873,17 @@ the two key sources on PMC and matched them on PubMed):
   the likely one. Part D's qualitative findings don't depend on G0: an aperture must
   be modelled, a wrong aperture model is worse than none, and ε matters. Its numbers
   do.
-- **Not read** (paywalls): Lee et al. 2007 (Gardner group, Analyst, on
-  back-scattering into the collection optics), Bassan et al. 2009–2014, Davis et al.
-  2010 I and II, van Dijk et al. 2013. Lee 2007 is the best remaining lead.
+- **Lee et al. 2007** (Gardner group, Analyst 132:750–755, doi:10.1039/b702064c;
+  Chris supplied the PDF, the mac read all six pages, 2026-12-10): **no value for
+  our objective.**
+  - Instruments: a Bio-Rad FTS-6000 with a 64×64 FPA, a PerkinElmer Spotlight 300
+    and a Nicolet Continuum at the Daresbury synchrotron. All were used in
+    reflection on MirrIR. No UMA 600 is named.
+  - Its one optical number is for a 32× objective: "the half angle is 40.5°", which
+    is NA ≈ 0.65 (mac's arithmetic). No inner angle is given; the beam is described
+    only as "annular semi-cones".
+- **Not read** (paywalls): Bassan et al. 2009–2014, Davis et al. 2010 I and II,
+  van Dijk et al. 2013.
 
 **Provenance.** `round2/run.json` has `dirty_at_start: true`. The only dirty file is
 `round2_projection.json`, which was written before the Run opened. The commit is
