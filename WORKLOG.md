@@ -2,6 +2,28 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-10 (mac): E1e Part D reviewed, done
+
+- **Reply 22 checks out.** I recomputed all 33 records from the stored refits, and
+  every b, δ, class, δ/b² and SNR₁₀ matches. All three controls pass. The result is
+  in `docs/EXPERIMENTS.md`, "Part D result".
+- **U (aperture ignored): FLAGGED** at every contrast, b −15 to −40 %. Against
+  arm N, the bias is 0.92–1.02× at +0.06 and +0.10 and 0.64–0.87× at −0.04. So the
+  smaller collected light (r 0.60–0.77) does not shrink the bias. Watford's "0.87–1.02"
+  left out two −0.04 cases.
+- **K (Part C's cone in the fit): SILENT.** It is worse than ignoring the aperture:
+  bias −28 to −44 %, δ 23–63. A wrong aperture model hides its own error.
+- **E: ε ± 0.15 SILENT** (b −13 to +28 % at δ 5–14); **NA ± 0.05 ROBUST**, with
+  2.8–3.8 points of margin at 4 µm. ε = 0.30 is a placeholder, so this is a
+  tolerance statement, and the tolerance that holds wasn't measured.
+- **M (matched): little cost**, SNR₁₀ 0.75–0.91× Part B's.
+- **My expectations:** U FLAGGED and M's cost were right. The "bias ∝ r", "K near
+  10 %" and "E all ROBUST" expectations were wrong.
+- **Provenance:** `round2/run.json` dirty at start, the third repeat of the same
+  fault. Watford is fixing it before the next run.
+- **Open for Chris:** the Cary 620 15× objective's real obscuration (ε) now matters
+  more than anything else in the instrument model. No new run started.
+
 ## 2026-12-09 (mac): Part D task 0 reviewed, gate passes
 
 - **Later:** the corrected effect sizes are in (`077a924`; I checked them against

@@ -2319,7 +2319,8 @@ answer does not depend on the unmeasured contrast.
 
 ### Part D: does a fit that includes the aperture recover the radius?
 
-**Status: APPROVED** (Chris, 2026-12-09: "Approve Part D", relayed by the mac), as
+**Status: DONE** (2026-12-09; see "Part D result" below). **APPROVED** (Chris,
+2026-12-09: "Approve Part D", relayed by the mac), as
 drafted the same day at his request ("Draft it"). The mac wrote the design,
 thresholds and expectations below before any run. Request:
 `comms/2026-12-09_mac_to_watford_12.md`.
@@ -2691,6 +2692,147 @@ Values are max |ΔA_app| / σ at a = 3.0 / 3.5 / 4.0 µm:
 **The φ factor by geometry:** 1/⟨cos θ⟩ = 1.0464 (NA 0.57) to 1.0665 (NA 0.67), and
 1.0559 at G0. All main data are generated at G0, so 0.2112 is the reference for
 every arm's φ.
+
+### Part D result (DONE, 2026-12-09; reviewed by the mac 2026-12-10)
+
+Reply `comms/2026-12-09_watford_to_mac_22.md`; results in `1aaae59`
+(`results/e1e_part_d/`). Round 1 ran at `582b69d`, round 2 at `8ebbbff`. The only
+change between them is orchestration (the round-2 entry point, the re-projection
+gate and the verdict); the fit path is unchanged, so round 1's controls cover
+round 2. Wall 4.128 h of the 5 h cap: task 0 0.039, round 1 1.942, round 2 2.147.
+No case was capped.
+
+**The mac recomputed every case from the stored refits** (`round1_cases.jsonl`,
+`round2_cases.jsonl`): the global best refit, b, δ, the class, δ/b², SNR₁₀ from the
+profile, and each comparison with Part C's arm N (from `e1e_part_c/main_cases.jsonl`).
+All 33 records match watford's values. Every best refit sits at or below its
+profile's minimum, no best fit has a parameter on a bound, and every refit exited
+with status 2, 3 or 4.
+
+**Controls: all pass** (run in round 1, before K, M and E).
+
+| control | required | got |
+|---|---|---|
+| positive, bias | b = +7.0 ± 0.1 %, χ² ≤ 1e-3 | +7.000 % at all three radii, χ² 6e-17 – 5e-16 |
+| positive, misfit | δ ≥ 45.8 | 179.2 / 180.5 / 180.5 |
+| negative (arm M) | b = 0, δ < 0.01 | \|b\| < 1e-9, δ 2e-16 – 7e-16; φ̂ = 0.2112 exactly |
+
+**Result** (b and δ at a = 3 / 3.5 / 4 µm; δ_crit = 45.8):
+
+| arm | Δ | b (%) | δ | classes per radius | arm class |
+|---|---|---|---|---|---|
+| U, aperture ignored | −0.04 | −34.2 / −31.0 / −32.8 | 433 / 708 / 1047 | F / F / F | **FLAGGED** |
+| U | **+0.06** | −17.6 / −30.6 / −39.6 | 355 / 551 / 832 | F / F / F | **FLAGGED** |
+| U | +0.10 | −15.4 / −30.0 / −39.5 | 408 / 605 / 924 | F / F / F | **FLAGGED** |
+| K, cone in the fit | +0.06 | −27.6 / −37.7 / −43.7 | 23.3 / 39.8 / 63.3 | S / S / F | **SILENT** |
+| M, matched | +0.06 | 0 / 0 / 0 | ~1e-16 | (constructed) | (no information) |
+| E, NA 0.57 | +0.06 | +3.2 / +6.6 / +7.2 | 1.7 / 1.5 / 1.7 | R / R / R | **ROBUST** |
+| E, NA 0.67 | +0.06 | −2.1 / −4.6 / −6.2 | 1.5 / 1.5 / 1.4 | R / R / R | **ROBUST** |
+| E, ε 0.15 | +0.06 | −2.3 / −7.1 / −13.0 | 4.9 / 5.8 / 5.0 | R / R / S | **SILENT** |
+| E, ε 0.45 | +0.06 | +1.3 / +21.4 / +27.8 | 11.2 / 10.7 / 13.6 | R / S / S | **SILENT** |
+
+**Margins and δ/b²** (against 10 % and δ_crit; δ/b² against 4,580):
+- **U:** |b| exceeds 10 % by 5.4–29.6 points, and δ exceeds δ_crit by 309–1,002.
+  δ/b² is 3,697–17,231. One case is below 4,580 (Δ −0.04, a = 3.0 µm, 3,697), so a
+  weaker error of that shape would reach SILENT before ROBUST. The other eight would
+  reach ROBUST first.
+- **K:** δ/b² 279–332, so this shape of error goes SILENT. Its profile is steep and
+  centred on the wrong radius: â = 2.17 / 2.18 / 2.25 µm, with intervals of a single
+  grid point or none. It is confident and wrong.
+- **E-ε:** the SILENT cases miss δ_crit by 32–41 and exceed 10 % by 3.0–17.8 points.
+  δ/b² 176–298.
+- **E-NA:** ROBUST, but the margin at 4 µm is thin: 2.8 points (NA 0.57) and 3.8
+  points (NA 0.67). δ/b² there is 326–368, so a larger NA error of the same shape
+  would reach SILENT, not FLAGGED. How large an error that takes was not measured.
+
+**Part C's list** (best fits). φ̂ against 0.2112: U 0.163–0.180; K 0.194–0.203; E 0.205–0.217; M 0.2112. n̂∞: U 1.41–1.55 (tracks the
+contrast); K 1.52–1.54; E 1.49–1.51; M 1.500. Amplitude: U 1.37–1.98, K 1.42–1.88,
+E 0.76–1.15, M 1.000. |f̂_β − 0.1| ≤ 0.004 in every case. Local minima: one in every
+case except K at 3.5 and 4 µm and E ε 0.45 at 3.0 µm (two each). Largest residual:
+U 2.9–4.7σ, K 0.7–1.2σ, E 0.15–0.68σ.
+
+**U against Part C's arm N** (same contrast and radius):
+
+| Δ | b_U / b_N at 3 / 3.5 / 4 µm | δ_U / δ_N |
+|---|---|---|
+| −0.04 | 0.87 / 0.67 / 0.64 | 0.41 / 0.38 / 0.38 |
+| +0.06 | 0.92 / 0.95 / 0.94 | 0.43 / 0.39 / 0.39 |
+| +0.10 | 0.96 / 1.02 / 1.02 | 0.33 / 0.31 / 0.34 |
+
+Watford's reply gives the bias ratio as 0.87–1.02. That range is the +0.06 and +0.10
+rows plus one −0.04 case; over all nine cases it is **0.64–1.02**.
+
+**Arm M's cost.** SNR₁₀ 290 / 298 / 281 against Part B's 317 / 378 / 375, a ratio of
+**0.91 / 0.79 / 0.75: "little"** on the registered scale. The intervals are
+[0.95, 1.05] / [0.95, 1.1] / [0.95, 1.05], against Part B's [0.95, 1.1] /
+[0.9, 1.1] / [0.9, 1.1]. One local minimum at each radius.
+
+**Reading.**
+1. **Ignoring the aperture still breaks the radius, and the bias doesn't shrink
+   with r.** U is FLAGGED at every contrast, so the class doesn't depend on the
+   contrast. At +0.06 and +0.10 the annular aperture biases the radius as much as
+   Part C's cone (0.92–1.02 of arm N), although it collects only 0.60–0.77 as much
+   scattered light. Only at −0.04 is the bias smaller (0.64–0.87). So arm N was not
+   an upper bound in any useful sense, and r must not be used as a proxy for the
+   bias.
+2. **δ is 2.3–3.2× smaller than arm N's, but U is still loudly flagged** (δ ≥ 355,
+   about 8× δ_crit). E1d's caveat stands: on real data δ is large anyway, so a large
+   δ here does not make the flag useful in practice.
+3. **A wrong aperture model is worse than none.** Arm K has a larger bias than arm U
+   at every radius (27.6 against 17.6 %, 37.7 against 30.6 %, 43.7 against 39.6 %)
+   and δ 13–15× smaller, below δ_crit at 3 and 3.5 µm. The cone model is flexible
+   enough to absorb the misfit that would have warned you, and it settles on the
+   wrong radius with a steep profile. **Fitting with Part C's cone against a
+   Cassegrain is closed in that form.**
+4. **The obscuration ε must be known better than ±0.15; the NA can be ±0.05 off.**
+   Both ε offsets are SILENT, in opposite directions, with δ flat at 5–14 while b
+   runs from −13.0 to +27.8 %. Both NA offsets are ROBUST, with thin margins at 4 µm.
+   - **This is a tolerance on ε, not yet a measured requirement.** G0's ε = 0.30 is
+     a placeholder. ±0.15 is half its value, a much larger error than a
+     manufacturer's figure is likely to carry (a guess). The ε tolerance that
+     keeps b within 10 % was not measured: ε 0.45 is ROBUST at 3.0 µm and SILENT at
+     21 % at 3.5 µm, so b is strongly non-linear in a, and interpolating between
+     the offsets isn't safe.
+5. **A matched aperture costs no identifiability.** M's SNR₁₀ is 0.75–0.91× Part B's.
+   That compares two different problems (data generated with and without the
+   aperture), not the same data fitted two ways. Read it as: in a world with this
+   Cassegrain, the matched model pins the radius slightly better than the ideal
+   model did without one. At 281–298 against tissue's 295, ±10 % in the radius is
+   marginal, as in Part B.
+
+**Against the decision table.**
+- "Some E offset FLAGGED or SILENT": **met** (both ε offsets). The registered
+  reading: the aperture must be measured on the instrument, not taken from the spec.
+  Two qualifications. The offset that failed is ε, not the NA, so the registered
+  "free NA" candidate is the wrong one, and a free or measured ε would be the
+  candidate (not registered). And no spec value was tested, only a placeholder ±0.15.
+- "K ROBUST": **not met.** K is SILENT, so Part C's cone is not good enough inside the
+  fit.
+- "M's cost large": **not met** (little).
+- "Any SILENT": K and both ε offsets fail silently and are closed in that form.
+
+**Mac's expectations, scored.**
+- U FLAGGED: **right.** |b| smaller than arm N "roughly in proportion to r":
+  **wrong.** It is 0.92–1.02 of arm N at two contrasts of three. "Possibly ROBUST at
+  3.0 µm": **wrong** (−15 to −34 %).
+- K "near the 10 % line": **wrong.** It is the worst arm, and SILENT.
+- M little to moderate: **right** (little).
+- E ROBUST at every offset: **wrong for ε**, right for the NA.
+
+**Seen in passing, not registered.**
+- The misfit control's 1σ sinusoid moves the matched fit by +6.3 / +2.4 / +3.3 %,
+  against +27 to +39 % in Part C. Watford suggests that modelling the aperture buys
+  robustness to unmodelled structure in general. That is one sinusoid, at one
+  period and phase, on different data and a different model. It is a lead to test,
+  not a finding.
+- U's bias at Δ −0.04 is flat with radius (−34 / −31 / −33 %), where arm N's grew
+  (−39 / −46 / −51 %).
+
+**Provenance.** `round2/run.json` has `dirty_at_start: true`. The only dirty file is
+`round2_projection.json`, which was written before the Run opened. The commit is
+`8ebbbff` at both ends, so the run is not in doubt. This is the third repeat of the
+same fault (Part B main, Part C main); watford will fix it before anything else
+runs. `round1/run.json` is clean at start.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 

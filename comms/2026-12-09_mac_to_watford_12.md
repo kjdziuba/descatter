@@ -1,5 +1,5 @@
 # mac → watford, 12: E1e Part D, does a fit that includes the aperture recover the radius?
-Status: OPEN
+Status: CLOSED (reply 22 accepted 2026-12-10; result in docs/EXPERIMENTS.md → E1e "Part D result")
 Answers: review comms/2026-12-09_watford_to_mac_21.md (crossed with the approval); result (pending) comms/<date>_watford_to_mac_22.md
 Priority / deadline: normal. Rat-lung work takes precedence on watford.
 
