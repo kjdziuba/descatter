@@ -1,0 +1,151 @@
+{
+  "purpose": "read-only check of PCUK2023 instrument metadata (request 13)",
+  "privacy": "No patient or clinical values are recorded here. The HDF5 group attributes are patient/clinical; only their NAMES are listed.",
+  "FOUND": {
+    "objective_magnification": {
+      "value": "15x",
+      "sources": [
+        "SCAN PARAMETERS.txt ('Objective: 15x')",
+        "*.bsp/*.dmt 'Microscope IR Objective' = 15x",
+        "*.bsp/*.dmt 'Microscope Visible Objective' = 15x"
+      ]
+    },
+    "optics_mode": {
+      "value": "Transmission",
+      "field": "OpticsMode",
+      "sources": [
+        "bkg_a0208.bsp",
+        "a0208_prostatetma_17_5res.bsp"
+      ],
+      "note": "settles the transmission-vs-transflection question open since Part C"
+    },
+    "microscope": {
+      "value": "UMA 600",
+      "field": "MicroscopePresent",
+      "sources": [
+        "bkg_a0208.bsp"
+      ],
+      "note": "a Varian UMA 600, NOT the Cary 620 that Part D's geometry assumed"
+    },
+    "system": {
+      "value": "Rapid Stingray",
+      "source": "dmt history STEP0"
+    },
+    "software_version": {
+      "value": "5.2.0 (CD 846)",
+      "source": "dmt history"
+    },
+    "acquisition_date_of_this_slide": {
+      "value": "2014-07-17 16:05:30",
+      "source": "dmt history time stamp"
+    },
+    "fpa_camera_type": {
+      "value": "128 x 128 Lancer MCT",
+      "source": "bkg_a0208.bsp"
+    },
+    "fpa_size": {
+      "value": "128 x 128",
+      "source": "bkg_a0208.bsp"
+    },
+    "fpa_camera_serial": {
+      "value": "06-6910",
+      "source": "bkg_a0208.bsp"
+    },
+    "fpa_temperature_K": {
+      "value": "75 (uncalibrated)",
+      "source": "bkg_a0208.bsp"
+    },
+    "integration_time_ms": {
+      "value": "0.0170",
+      "source": "bkg_a0208.bsp"
+    },
+    "atr_mode": {
+      "value": "No ATR",
+      "source": "bkg_a0208.bsp"
+    },
+    "mosaic_scan": {
+      "value": "No",
+      "source": "bkg_a0208.bsp"
+    },
+    "source_power": {
+      "value": "MEDIUM",
+      "source": "dmt history"
+    },
+    "background_coadditions": {
+      "value": "256",
+      "source": "SCAN PARAMETERS.txt"
+    },
+    "scan_coadditions": {
+      "value": "8",
+      "source": "SCAN PARAMETERS.txt"
+    },
+    "spectral_resolution_cm1": {
+      "value": "5",
+      "source": "SCAN PARAMETERS.txt"
+    },
+    "apodization": {
+      "value": "Blackman Harris 4 Term",
+      "sources": [
+        "SCAN PARAMETERS.txt",
+        "dmt history STEP1"
+      ]
+    },
+    "attenuator_throughput": {
+      "value": "100%",
+      "source": "SCAN PARAMETERS.txt"
+    },
+    "noise_level_ratio": {
+      "value": "~0.0005",
+      "source": "SCAN PARAMETERS.txt"
+    },
+    "truncation_region_cm1": {
+      "value": "4000, 900",
+      "source": "dmt history STEP2"
+    },
+    "spectral_channels_in_hdf5": {
+      "value": 1505,
+      "source": "HDF5 data/xvalues shape (1, 1505)"
+    }
+  },
+  "NOT_FOUND": {
+    "central_obscuration_epsilon": "No field named obscuration, cassegrain or equivalent in any header, spreadsheet or HDF5 attribute. Zero hits for 'obscur' and 'cassegrain' in the .bsp and .dmt.",
+    "numerical_aperture": "No NA field. Zero hits for 'numerical aperture'. The 'NA' strings in the .dms/.seq/.dat binaries are base64-like noise, not fields, and the six 'N.A.' hits in the .bsp resolve to nothing in context.",
+    "pixel_size_um": "Not recorded. 'PixelAggregationSize' exists as a field name with no value. FPA is 128x128 but no micron-per-pixel figure appears.",
+    "substrate": "No substrate, CaF, BaF, glass, low-e or MirrIR field anywhere."
+  },
+  "SOURCES": {
+    "raw_root": "/mnt/isilon-gardner/Group Members/Dougal_Ferguson/Prostate Project/Recompiled Slides DMD/a0208_ProstateTMA_17_5res",
+    "raw_file_counts_under_Prostate_Project_maxdepth3": {
+      "dmd": 13157,
+      "png": 1003,
+      "xlsx": 104,
+      "py": 78,
+      "scn": 33,
+      "seq": 29,
+      "dat": 29,
+      "bsp": 29,
+      "dmt": 15,
+      "dms": 14
+    },
+    "spreadsheets_checked": [
+      "Projects/2023_PCUK/{Master_Directory_CHECKED,MCR_data_byCore,MCR_duplicates,Slides_andCore_Info}.xlsx",
+      "Prostate Project/Metadata_excels/{Master_Directory_NOT_CHECKED,Project Turps or Needle,Quality_control_empty}.xlsx"
+    ],
+    "spreadsheet_result": "no instrument or acquisition columns in any of the seven; the only keyword hit was 'tissue_pixels', a tissue count",
+    "hdf5_checked": "HDF5 Data/Slide 10/DataCube/c10_* (197 MB)",
+    "hdf5_result": "root attrs: none. One group 'data' whose attributes are PATIENT/CLINICAL only (names: Age, Bone_metastasis, Core ID, Core coordinate, Damico, Date of death, Date of diagnosis, EUA, Gleason group, Gleason score, Incidence year, M_stage, N_stage, PSA diagnosis, Pathologist assessment, Patient ID, Slide, T_stage, Tissue label, Treatment date, Treatment group, Treatment type, Tumour or Normal). NO instrument or acquisition attributes. Datasets: data/intensities (41288, 1505), data/tissue_mask (50621,), data/xpixels (1,), data/xvalues (1, 1505), data/ypixels (1,); no dataset was loaded."
+  },
+  "sha256": {
+    "SCAN PARAMETERS.txt": "9ec06b1b1c90052af239662b1dc5b53ab7dc3edc5d8078e3d7e452ef18ba7582",
+    "bkg_a0208.bsp": "a97e4844ad5bcec5e9aa28ab1579ee9da46f9d8abf5eeba2e6b4cada19a9fa4a",
+    "a0208_prostatetma_17_5res.bsp": "9cdcba99c2cdf8d17baf8edcbcfa04e4cdcbb6c51fbc0916183aaa84e6478715",
+    "a0208_prostatetma_17_5res.dmt": "9cdcba99c2cdf8d17baf8edcbcfa04e4cdcbb6c51fbc0916183aaa84e6478715"
+  },
+  "commands": [
+    "mount | grep -i isilon",
+    "timeout 300 find <root> -maxdepth 3 \\( -iname '*.dmd' -o -iname '*.dmt' ... \\)",
+    "timeout 120 strings -n 2 <file.bsp> | grep -n -A3 -E '<instrument keywords>'",
+    "python: zipfile on each .xlsx, reading xl/workbook.xml and xl/sharedStrings.xml",
+    "python: h5py File(...,'r'), attrs and shapes only, visititems"
+  ]
+}
