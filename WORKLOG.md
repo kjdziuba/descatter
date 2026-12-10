@@ -19,6 +19,11 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 - The literature agent was redirected to the UMA 600's 15× objective, NA and
   obscuration both.
 - The RESEARCH_BRIEF dataset row and EXPERIMENTS Part D now carry these findings.
+- **Reply 24** (`85cccd8`): all 44 headers from 15 slides say UMA 600, Transmission
+  and 15×, May–July 2014. One campaign, one instrument; I re-counted `slides.csv`.
+  - Slides 2, 3, 6, 10, 12, 31 and 33 have no header.
+  - Watford finds 22 distinct slide numbers against the 23 in reply 01. Not chased.
+  - The duplicate sha256 is real: two byte-identical copies. Request 13 closed.
 
 ## 2026-12-10 (mac): E1e Part D reviewed, done
 

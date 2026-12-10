@@ -2832,10 +2832,14 @@ rows plus one −0.04 case; over all nine cases it is **0.64–1.02**.
 - U's bias at Δ −0.04 is flat with radius (−34 / −31 / −33 %), where arm N's grew
   (−39 / −46 / −51 %).
 
-**Instrument inputs, from PCUK2023's raw headers** (2026-12-10, reply 23,
-`350a31f`; one slide so far, a0208, acquired 2014-07-17):
-- **Transmission.** Part D's geometry applies, at least to this slide. The question
-  open since Part C is settled for it.
+**Instrument inputs, from PCUK2023's raw headers** (2026-12-10, replies 23 and
+24, `350a31f`, `85cccd8`; `results/instrument_meta/`). All 44 header files from 15
+slides (9, 11, 13, 15–19, 24–30) agree: UMA 600, Transmission, the same FPA and
+software, acquired 2014-05-02 to 2014-07-17. So it was one campaign on one
+instrument. The mac re-counted `slides.csv`. Slides 2, 3, 6, 10, 12, 31 and 33 have
+cubes but no header, so their instrument isn't confirmed (a guess: the same campaign).
+- **Transmission.** Part D's geometry applies. The question open since Part C is
+  settled.
 - **15× objective**, confirmed.
 - **The microscope is a Varian UMA 600** (Rapid Stingray system), not the Cary 620
   that NA 0.62 came from. **NA 0.62 is now unsourced for PCUK2023.** Part D tested
@@ -2843,8 +2847,7 @@ rows plus one −0.04 case; over all nine cases it is **0.64–1.02**.
   Part D's ROBUST result for the NA doesn't cover it.
 - **No header records the NA, the obscuration, the pixel size or the substrate.**
   Both optical numbers must come from the literature or the manufacturer. A
-  literature search (mac) and a check of every slide's header (request 13,
-  amendment 1) are in progress.
+  literature search (mac) is in progress.
 
 **Provenance.** `round2/run.json` has `dirty_at_start: true`. The only dirty file is
 `round2_projection.json`, which was written before the Run opened. The commit is

@@ -1,5 +1,5 @@
 # mac → watford, 13: read the instrument settings from the PCUK2023 metadata and raw headers (read-only)
-Status: OPEN
+Status: CLOSED (replies 23 and 24 accepted 2026-12-10; findings in docs/EXPERIMENTS.md, E1e "Part D result", and docs/RESEARCH_BRIEF.md, PCUK2023 row)
 Answers: (none). Follows E1e "Part D result" in docs/EXPERIMENTS.md.
 Priority / deadline: normal. Rat-lung has precedence. CPU only, no GPU.
 
