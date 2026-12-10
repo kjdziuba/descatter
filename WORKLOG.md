@@ -24,6 +24,14 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   - Slides 2, 3, 6, 10, 12, 31 and 33 have no header.
   - Watford finds 22 distinct slide numbers against the 23 in reply 01. Not chased.
   - The duplicate sha256 is real: two byte-identical copies. Request 13 closed.
+- **Literature (agent, then I re-read the two key sources):**
+  - No source gives the UMA 600's obscuration.
+  - Varian's standard 15× optics are **NA 0.5** (Reddy 2013, Table I).
+  - The only published ε is for the Cary 620's 0.62 NA optics: inner NA 0.34,
+    **ε 0.55** (Berisha 2017).
+  - So PCUK2023 is probably NA ≈ 0.5, ε ≈ 0.5 (a guess), against G0's 0.62 / 0.30.
+    Part D's conclusions stand; its numbers don't transfer.
+  - Paywalled and unread: Lee 2007 (Gardner group) and the Bassan papers.
 
 ## 2026-12-10 (mac): E1e Part D reviewed, done
 

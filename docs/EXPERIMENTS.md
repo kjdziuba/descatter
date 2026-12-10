@@ -2846,8 +2846,36 @@ cubes but no header, so their instrument isn't confirmed (a guess: the same camp
   the NA only within ±0.05 of 0.62. If the UMA 600's 15× has a different NA,
   Part D's ROBUST result for the NA doesn't cover it.
 - **No header records the NA, the obscuration, the pixel size or the substrate.**
-  Both optical numbers must come from the literature or the manufacturer. A
-  literature search (mac) is in progress.
+  Both optical numbers must come from the literature or the manufacturer.
+
+**Literature on the NA and ε** (mac, 2026-12-10; a search agent, then the mac re-read
+the two key sources on PMC and matched them on PubMed):
+- **No source gives the obscuration of the UMA 600's 15× objective or condenser.**
+- **NA: the standard Varian 15× optics are NA 0.5, not 0.62.** Reddy et al. 2013
+  (doi:10.1366/11-06568), Table I: a Varian 7000 with a UMA-400 has a 15× condenser
+  and objective at NA 0.5, with a 5.5 µm pixel. Three more sources were reported by
+  the agent but not re-read by the mac:
+  - Kole et al. 2012 (doi:10.1021/ac302513f), 0.5 NA;
+  - Sreedhar et al. 2015 (doi:10.3791/52332), 0.5 NA;
+  - an Agilent app note (5991-5228JAJP, 2014): 15× 0.5 NA in standard magnification
+    and 15× 0.62 NA in high magnification.
+  - So 0.62 is probably the high-mag objective of the later Cary 620 (a guess).
+- **ε: the one published value is for the Cary 620, not the UMA 600.** Berisha et al.
+  2017 (doi:10.3389/fphy.2017.00005, §4.1), on a Cary 620 in high-mag mode: "0.62
+  with an obscuration of NA = 0.34", which is **ε = 0.55** (mac's arithmetic).
+  - The agent read Mayerich et al. 2014's Fig. 4a (doi:10.1039/C3AN01687K) as putting
+    a commercial 15× 0.5 NA objective's obscuration near NA 0.25 (ε ≈ 0.5). That is a
+    reading off a plot, not a stated value.
+- **What this means for Part D (not tested).** PCUK2023's likely geometry is
+  NA ≈ 0.5 with ε ≈ 0.5, against G0's 0.62 and 0.30. The NA is 0.12 off, outside the
+  ±0.05 that Part D tested. ε is about 0.2 off, beyond the +0.15 that went SILENT.
+  So Part D's G0 is probably not PCUK2023's geometry, and its E arms don't bracket
+  the likely one. Part D's qualitative findings don't depend on G0: an aperture must
+  be modelled, a wrong aperture model is worse than none, and ε matters. Its numbers
+  do.
+- **Not read** (paywalls): Lee et al. 2007 (Gardner group, Analyst, on
+  back-scattering into the collection optics), Bassan et al. 2009–2014, Davis et al.
+  2010 I and II, van Dijk et al. 2013. Lee 2007 is the best remaining lead.
 
 **Provenance.** `round2/run.json` has `dirty_at_start: true`. The only dirty file is
 `round2_projection.json`, which was written before the Run opened. The commit is
