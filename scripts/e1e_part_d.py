@@ -572,6 +572,10 @@ def _run(jobs, run_id, cap_h, extra=None):
             "workers": N_WORKERS,
             "jobs": [{k: v for k, v in j.items() if k not in ("deadline", "data")}
                      for j in jobs], **(extra or {})}) as run:
+        # anything this stage wants on disk is written AFTER the Run opens
+        if extra and extra.get("write_after_open"):
+            (OUT / extra["write_after_open"]).write_text(
+                json.dumps(extra["projection"], indent=2) + "\n")
         ctx = mp.get_context("spawn")
         with ctx.Pool(min(N_WORKERS, len(jobs))) as pool:
             for r in pool.imap_unordered(_solve_case, jobs):
@@ -663,17 +667,27 @@ def round2() -> None:
     print(f"  slowest round-1 case {slowest:.3f} h -> total {a:.3f} h")
     print(f"  Part C rate x f={f:.2f} = {0.9*f:.3f} h -> total {b:.3f} h")
     print(f"  GATE uses the larger: {gate:.3f} h against {BUDGET_H} h")
-    (OUT / "round2_projection.json").write_text(json.dumps(
-        {"slowest_round1_case_h": slowest, "f": f, "rounds": rounds,
-         "control_based_total_h": a, "f_based_total_h": b, "gate_total_h": gate,
-         "spent": sp, "budget_h": BUDGET_H,
-         "over_budget": bool(gate > BUDGET_H)}, indent=2) + "\n")
+    proj = {"slowest_round1_case_h": slowest, "f": f, "rounds": rounds,
+            "control_based_total_h": a, "f_based_total_h": b,
+            "gate_total_h": gate, "spent": sp, "budget_h": BUDGET_H,
+            "over_budget": bool(gate > BUDGET_H)}
+    # NOTHING is written into results/ before a Run opens, so dirty_at_start
+    # stays false. Part B main, Part C main and Part D round 2 all wrote their
+    # projection first and all three recorded a dirty tree for no reason.
+    # Over budget still needs a record, so the gate gets a Run of its own.
     if gate > BUDGET_H:
+        with Run("e1e_part_d", "round2_gate",
+                 config={"purpose": "the re-projection gate, which stopped the run",
+                         **proj}) as grun:
+            (OUT / "round2_projection.json").write_text(
+                json.dumps(proj, indent=2) + "\n")
+            grun.notes["over_budget"] = True
         raise SystemExit(f"projected {gate:.3f} h over the cap; stopping WITHOUT "
                          "starting round 2, trimming nothing (request 12, task 2)")
     print("  within cap, starting round 2\n")
     res, wall = _run(jobs, "round2", sp["remaining_h"],
-                     {"stage": "arms K, M and E", "gate_total_h": gate})
+                     {"stage": "arms K, M and E", "gate_total_h": gate,
+                      "projection": proj, "write_after_open": "round2_projection.json"})
     _verdict(res, r1, wall)
 
 
