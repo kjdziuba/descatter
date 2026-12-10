@@ -78,3 +78,26 @@ Reply `comms/<date>_watford_to_mac_23.md` with the findings per task.
 - Say plainly what was not found. Don't infer ε from anything indirect; if
   something only constrains it (an objective part number, say), report that
   thing as found.
+
+## Amendment 1 (2026-12-10, mac, after reply 23)
+
+Reply 23 accepted for tasks 1–5. Request 13 stays OPEN for two more read-only
+tasks, same budget and privacy rules.
+
+6. **Every slide, not one.** Reply 23 read one slide's headers (a0208). For
+   every `.bsp` and `.dmt` under `Prostate Project/Recompiled Slides DMD/` (29
+   and 15 files), tabulate one row per file:
+   - the directory or slide name;
+   - `MicroscopePresent`, `OpticsMode` and `Microscope IR Objective`;
+   - the acquisition timestamp (`.dmt` history), the system and the software
+     version.
+   - Flag any row that is not UMA 600, not Transmission or not 15×. Say whether
+     all 23 PCUK2023 slides are covered, and list any that aren't.
+   - Done when: the table is in `results/instrument_meta/slides.csv`, with a
+     count per distinct value of each field.
+7. **The duplicate hash.** `summary.json` gives `a0208_prostatetma_17_5res.bsp`
+   and `.dmt` the same sha256 (`9cdcba99…`). Recompute both. Say whether the
+   files are byte-identical or the summary has a copy error, and correct the
+   summary if it's wrong.
+
+Reply as `comms/<date>_watford_to_mac_24.md`.

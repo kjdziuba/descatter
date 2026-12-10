@@ -2,6 +2,24 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-10 (mac): instrument metadata (reply 23); ε hunt
+
+- Chris: nobody in the lab knows the obscuration, and the objective can't be
+  taken apart. So: a literature search (mac, running), and request 13 for watford
+  to read the metadata on Isilon (the mac can't reach it).
+- **Reply 23** (`350a31f`), one slide (a0208, 2014-07-17):
+  - **transmission**, so Part D's geometry applies;
+  - **15×** objective;
+  - the microscope is a **Varian UMA 600**, not a Cary 620, so NA 0.62 is unsourced.
+  - No NA, obscuration, pixel size or substrate in any header, spreadsheet or HDF5
+    attribute. Privacy was respected: clinical attribute names only, no values.
+- **Amendment 1 to request 13:**
+  - check every slide's header for mixed instruments or modes;
+  - explain why the `.bsp` and `.dmt` have the same sha256 in `summary.json`.
+- The literature agent was redirected to the UMA 600's 15× objective, NA and
+  obscuration both.
+- The RESEARCH_BRIEF dataset row and EXPERIMENTS Part D now carry these findings.
+
 ## 2026-12-10 (mac): E1e Part D reviewed, done
 
 - **Reply 22 checks out.** I recomputed all 33 records from the stored refits, and
