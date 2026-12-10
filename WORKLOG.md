@@ -2,6 +2,17 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-10 (mac): E1e Part E drafted (NA 0.5, ε 0.5, ε tolerance)
+
+- Chris: "Draft NA 0.5 rerun". The draft is in `docs/EXPERIMENTS.md`, "Part E". It is
+  a DRAFT and not approved; no request has been sent.
+- G1 = NA 0.5, ε 0.5 (θ 10.0–20.3° in paraffin, about half G0's solid angle).
+  - Arms: U (3 contrasts), M, an ε scan of ±0.05 and ±0.10, P (Part D's G0 as the
+    fit model), and E-NA ±0.05 (secondary, round 3 only if the gate allows).
+  - 39 jobs in 3 rounds, about 6.5 h, cap 7 h (up from Part D's 5 h).
+- The ε tolerance is the headline output. It decides whether a literature-level ε is
+  enough or Agilent's specification is needed.
+
 ## 2026-12-10 (mac): instrument metadata (reply 23); ε hunt
 
 - Chris: nobody in the lab knows the obscuration, and the objective can't be

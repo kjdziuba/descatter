@@ -2895,6 +2895,181 @@ same fault (Part B main, Part C main). `round1/run.json` is clean at start.
   The fix is in Part D's script only; the finished Part B and C scripts are
   unchanged.
 
+### Part E: the likely PCUK2023 geometry (NA 0.5, ε 0.5) and how well ε must be known
+
+**Status: DRAFT** (mac, 2026-12-10, at Chris's request: "Draft NA 0.5 rerun"). Not
+approved. Nothing runs until Chris marks it APPROVED. On approval the mac writes
+request 14; watford's result comes back as reply 25.
+
+**Why.** Part D's geometry G0 (NA 0.62, ε 0.30) turned out not to describe
+PCUK2023 (see "Instrument inputs" and "Literature on the NA and ε" under Part D's
+result).
+- The data were taken on a Varian UMA 600 with a 15× objective, in transmission.
+- The standard Varian 15× optics are NA 0.5.
+- No obscuration is published for them. The only published value is ε = 0.55, for
+  the Cary 620's 0.62 NA optics.
+- So the likely geometry is NA ≈ 0.5, ε ≈ 0.5. That is outside every offset Part D
+  tested (NA ± 0.05, ε ± 0.15 around G0).
+
+**Question.**
+1. At the likely geometry, does ignoring the aperture still break the radius, and
+   does the matched model still recover it at little cost? (Part D's arms U and M,
+   at G1.)
+2. **How far can ε be off before the radius breaks?** Part D showed that ±0.15 fails
+   silently, but not where the tolerance lies. This is the number that decides
+   whether a literature-level ε is good enough.
+3. Would Part D's geometry, used as the fit model on data from the likely geometry,
+   break the radius? (Arm P.)
+4. Does the NA ± 0.05 tolerance from Part D still hold at G1? (Secondary.)
+
+**Model, unchanged from Part D except the geometry.** Use Part D's matched-Cassegrain
+model: `descatter/aperture.py`, the fast Q_coll in the fit, and the 2-D reference
+kernel in the generator.
+- The condenser and objective are assumed matched. Reddy et al. 2013 gives NA 0.5
+  for both of the standard Varian 15× pieces.
+- Fit model: Part C's seven free parameters, 364 points, n∞ in [1.3, 1.6], and
+  δ_crit = 45.8. The aperture is fixed in the fit, never free.
+- Data: noise-free, with Part C's truth (f_β 0.1, φ 0.2, amplitude 1, baselines 0).
+  Generated at G1. a_true ∈ {3, 3.5, 4} µm, Δ = +0.06 (primary). Seeds
+  998000 + case index.
+- φ absorbs the obliquity factor 1/⟨cos θ⟩, as in Part D's amendment. The G1
+  reference is 0.2081.
+
+**Geometries** (in-medium half-angles, n_m = 1.44; the mac computed them from
+asin(NA/n_m) and asin(ε·NA/n_m)):
+
+| name | NA | ε | θ_in – θ_out | 1/⟨cos θ⟩ | ring solid angle / 2π | used in |
+|---|---|---|---|---|---|---|
+| **G1 (nominal)** | **0.50** | **0.50** | **10.0 – 20.3°** | 1.0403 | 0.0470 | all data; arm M's fit |
+| ε 0.40 / 0.45 | 0.50 | 0.40 / 0.45 | 8.0 / 9.0 – 20.3° | 1.0373 / 1.0387 | 0.0525 / 0.0499 | arm E-ε |
+| ε 0.55 / 0.60 | 0.50 | 0.55 / 0.60 | 11.0 / 12.0 – 20.3° | 1.0420 / 1.0439 | 0.0438 / 0.0403 | arm E-ε |
+| NA 0.45 / 0.55 | 0.45 / 0.55 | 0.50 | 9.0 – 18.2°, 11.0 – 22.4° | 1.0322 / 1.0494 | 0.0378 / 0.0574 | arm E-NA |
+| G0 (Part D) | 0.62 | 0.30 | 7.4 – 25.5° | 1.0559 | 0.0891 | arm P's fit |
+
+G1's ring covers about half the solid angle of G0's.
+
+**Task 0 (no fits, no verdict).**
+- Rerun Part D's unit tests 1–7, parametrised over every geometry in the table. All
+  must pass before any fit; **a failing test stops the run.**
+- Descriptive outputs at Δ = +0.06, all three radii:
+  - K(ψ) for G1 and G0 on one plot;
+  - r(ν) = Q_coll(G1) / Q_coll(G0), and Q_coll(G1) / Q_coll(cone);
+  - the φ-matched effect of each geometry, max |ΔA_app| in σ, defined as in Part D's
+    corrected effect size.
+- Re-time f at G1.
+
+**Arms: 33 cases, plus 6 control fits (39 jobs).**
+
+| arm | the fit's aperture | contrasts | cases | round |
+|---|---|---|---|---|
+| U, unmodelled | none (Part C's fit model) | −0.04, +0.06, +0.10 | 9 | 1 |
+| M, matched | G1 | +0.06 | 3 | 1 |
+| E-ε | ε 0.40, 0.45, 0.55, 0.60 (offsets −0.10, −0.05, +0.05, +0.10) | +0.06 | 12 | 2 |
+| P, Part D's geometry | G0 (NA 0.62, ε 0.30) | +0.06 | 3 | 2 |
+| E-NA (secondary) | NA 0.45 or 0.55, ε 0.5 | +0.06 | 6 | 3, if the gate allows |
+
+- Each E offset is classed separately.
+- U runs at three contrasts so it can be compared with Part D's U case by case.
+  No new negative contrast is added, so the sign confound found in Part D stays
+  untested (see Scope).
+
+**Per case.** Part D's procedure: the 15-point λ grid, 10 starts per λ, then the
+fixed refit from every local minimum, ends included. The global best fit defines
+b = â/a_true − 1 and δ = min χ².
+
+**Controls** (round 1, at G1, matched model). Part D's three, unchanged:
+- *Positive, bias:* G1 data at 1.07·a_true, labelled a_true. Required: b = +7.0 ±
+  0.1 % and χ² ≤ 1e-3 at all three radii.
+- *Positive, misfit:* G1 data plus Part C's 1σ sinusoid. Required: δ ≥ δ_crit at
+  all three radii.
+- *Negative:* arm M. Required: b = 0 and δ < 0.01.
+- **If a control fails, stop before round 2 and report.** U doesn't use the aperture,
+  so its results stand either way.
+
+**Pre-registered criteria.**
+- **Classes** (U, P and each E offset), as in E1d and Part D at δ_crit = 45.8:
+  - ROBUST if |b| ≤ 10 % at all three radii;
+  - FLAGGED if not robust, but every radius with |b| > 10 % has δ ≥ δ_crit;
+  - SILENT if at least one radius has |b| > 10 % with δ < δ_crit.
+  - U is also classed at −0.04 and +0.10.
+- **The ε tolerance**, for each sign separately:
+  - its lower bound is the largest tested |Δε| whose offset is ROBUST, given that
+    every smaller tested offset of that sign is ROBUST too;
+  - its upper bound is the smallest tested |Δε| that isn't ROBUST.
+  - If ±0.10 are both ROBUST, the tolerance is reported as "≥ 0.10", using Part D's
+    ±0.15 failures only as context, since they come from a different geometry.
+- **M's cost** = SNR₁₀(M) / SNR₁₀(Part B) per radius, against Part B's 317 / 378 /
+  375. Little if ≤ 1.25, moderate if 1.25–2, large if > 2. Also reported against
+  Part D's M (290 / 298 / 281).
+- **Reported for every case,** as in Part D:
+  - b, δ and the class;
+  - both margins;
+  - δ/b² against 4,580;
+  - n̂∞, f̂_β − 0.1, the amplitude, and φ̂ against the fit geometry's φ reference;
+  - active bounds, local minima, every refit with its exit status, and the largest
+    residual in σ.
+- **U at G1 against Part D's U**, case by case: b ratio and δ ratio.
+
+**What it decides.**
+
+| outcome | reading |
+|---|---|
+| ε ± 0.10 ROBUST (both signs) | A literature-level ε (about 0.5 ± 0.1) is good enough. Confirming it with Agilent is useful but not blocking |
+| ε ± 0.05 ROBUST, ± 0.10 not | ε must be known to about ±0.05. The literature isn't enough, so get Agilent's specification before fitting real spectra |
+| ε ± 0.05 not ROBUST | ε must be known better than ±0.05. Only a measured value would do; a fit with ε free becomes a candidate (not registered) |
+| P not ROBUST | Using the Cary 620's numbers on PCUK2023 would break the radius. Part D's G0 must not be used as the instrument model |
+| P ROBUST | The two geometries are interchangeable for the radius. The exact optics matter less than Part D suggested |
+| U ROBUST at G1 | At the real geometry the aperture could be ignored. That would contradict Part D's G0 result, and the difference comes from the narrower ring |
+| M's cost large | At G1, modelling the aperture costs most of the radius information |
+| any SILENT | That setting fails silently and is closed in that form |
+
+**Mac's expectations, written before any run** (low confidence; three of my five
+Part D expectations were wrong):
+- **U: FLAGGED** at every contrast. Part D's U bias didn't track the collected
+  light, so I don't expect the narrower ring to make it ROBUST. |b| is perhaps 0.7–1×
+  Part D's U (a guess).
+- **M: little cost.**
+- **E-ε: ±0.05 ROBUST; ±0.10 mixed**, with the +0.10 side (the larger hole) more
+  likely to fail, as in Part D, where +0.15 failed harder than −0.15.
+- **P: not ROBUST, and most likely SILENT.** Every wrong aperture model in Part D (K
+  and both ε offsets) went silent.
+- **E-NA: ROBUST**, as in Part D, but with thin margins at 4 µm.
+
+**Scope.**
+- Out:
+  - the sign confound (a second negative contrast);
+  - noise draws;
+  - size spread;
+  - non-sphericity;
+  - a free ε or NA in the fit;
+  - transflection;
+  - Fresnel and polarisation effects;
+  - real spectra.
+- One model error at a time.
+- G1 itself is a literature estimate, not a specification. If Agilent's numbers
+  arrive and differ from G1 by more than the measured tolerance, this result has to
+  be re-read around the new values.
+
+**Budget.** CPU only, at most 18 workers, one thread each, BLAS threads 1.
+- **Rounds:**
+  - Task 0: about 0.2 h.
+  - Round 1: U (9), M (3) and the positive controls (6), 18 jobs.
+  - Round 2: E-ε (12) and P (3), 15 jobs.
+  - Round 3: E-NA (6), only if the projected total stays within the cap.
+- **Expected:** about 0.2 + 3 × 2.1 ≈ 6.5 h. Part D's cases took 0.8–2.15 h, and a
+  round is bounded by its slowest case.
+- **Hard cap 7 h for everything** (Part D's was 5 h), acting between λ solves, so
+  `run.json` is always written. A capped case is CAPPED, with no class.
+- **Gates.**
+  - After task 0, project from the measured f. If rounds 1–2 don't fit in 7 h,
+    stop and report.
+  - After round 2, run round 3 only if the projection fits. Otherwise report E-NA
+    as not run; that's not a failure.
+- Disk: under 2 GB in `~/descatter_runs/`, under 5 MB committed, at most three PNGs
+  under 1 MB each. No installs.
+- Clean, committed tree at every launch. Use the structural fix from `36c4319`: no
+  write into `results/` before a Run opens. Rat-lung has precedence.
+
 ## E2: regression vs posterior sampling on simulations (H2)
 
 **Status:** OUTLINE. To be designed after E1. Its "ambiguous regime" may not
