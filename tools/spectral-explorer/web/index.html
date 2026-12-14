@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spectral explorer</title>
+</head>
+<body>
+  <header class="top">
+    <span class="logo">◐ Spectral explorer</span>
+    <button class="pill" id="pill-data" title="Choose dataset and cube">Data <b id="pill-data-v">…</b></button>
+    <button class="pill" id="pill-pre" title="Preprocessing settings (logged every time you apply them)">Preprocessing <b id="pill-pre-v">…</b> ✎</button>
+    <span class="pill quiet" id="pill-model" title="Quick classifier status">Classifier <b id="pill-model-v">not trained</b></span>
+    <div class="strip" id="strip" title="Cubes in this dataset: click to switch"></div>
+  </header>
+  <div class="app">
+    <aside class="rail" id="rail"></aside>
+    <main class="center">
+      <div class="centerbar">
+        <div class="layers" id="layers"></div>
+        <select id="more-layers" title="All layers"></select>
+      </div>
+      <div class="viewbox">
+        <div class="viewhead">
+          <div class="layer-title" id="ltitle"></div>
+          <div class="tabs" id="tabs">
+            <button data-v="map" class="on" title="Tissue map">Map</button>
+            <button data-v="scatter" title="Any layer against any other, linked to the map">Pixel space</button>
+            <button data-v="3d" title="Height = one layer, colour = map layer">3D</button>
+          </div>
+          <div class="tools">
+            <button id="tool-a" class="tool on a" title="Lasso adds to group A (drag). Shift-drag always adds to B.">A</button>
+            <button id="tool-b" class="tool b" title="Lasso adds to group B">B</button>
+            <button id="tool-clear" class="tool" title="Clear both groups (c)">✕</button>
+            <button id="tool-help" class="tool" title="Help (h)">?</button>
+          </div>
+        </div>
+        <div class="view" id="v-map"><canvas id="map"></canvas></div>
+        <div class="view" id="v-scatter" hidden>
+          <div class="axisbar"><label>x <select id="sx"></select></label><label>y <select id="sy"></select></label><label>colour <select id="sc"></select></label></div>
+          <div class="scatterbox"><canvas id="scatter-gl"></canvas><canvas id="scatter-ov"></canvas></div>
+        </div>
+        <div class="view" id="v-3d" hidden>
+          <div class="axisbar"><label>height <select id="sh"></select></label><label>scale <input type="range" id="hs" min="0" max="1.2" step="0.01" value="0.35"></label></div>
+          <div class="surfbox" id="surface"></div>
+        </div>
+        <div class="cbar" id="cbar"></div>
+        <div class="hint" id="hint"></div>
+      </div>
+    </main>
+    <aside class="insp" id="insp">
+      <section id="pixel-sec">
+        <h4 id="pixel-title">Pixel</h4>
+        <div class="box"><div id="pixel-chart"></div><div id="pixel-kv" class="kvs"></div></div>
+      </section>
+      <section id="cmp-sec">
+        <h4>Compare A and B</h4>
+        <div id="cmp"></div>
+      </section>
+      <section id="log-sec">
+        <h4>Log <button class="link" id="export">Export report</button></h4>
+        <div class="log" id="log"></div>
+      </section>
+    </aside>
+  </div>
+  <div class="popover" id="pop-pre" hidden></div>
+  <div class="popover" id="pop-data" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="modal" id="help" hidden>
+    <h3>How to use it</h3>
+    <p><b>Start with a question</b> on the left. Each investigation sets up the views, computes its numbers with controls, picks two groups to compare and drafts a verdict from the numbers.</p>
+    <p><b>Or explore:</b> drag on the map to lasso group <span class="a">A</span>, Shift-drag for <span class="b">B</span>, Alt/Option-drag to remove. Click a pixel to pin its spectrum. Wheel zooms, right-drag pans, double-click resets.</p>
+    <p><b>Spectra:</b> click any wavenumber on a spectrum to map that band.</p>
+    <p><b>Honesty:</b> every preprocessing setting you apply and every result is logged with git commit and data checksums. Error bars come from a block bootstrap (16 px blocks), not from pixels.</p>
+    <p>Keys: <kbd>a</kbd>/<kbd>b</kbd> lasso group, <kbd>c</kbd> clear, <kbd>m</kbd>/<kbd>p</kbd>/<kbd>3</kbd> views, <kbd>h</kbd> help.</p>
+    <button id="help-close">Close</button>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

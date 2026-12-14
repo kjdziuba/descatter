@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+web/node_modules/
+*.npz
+!web/dist/**
+*.h5
+.pytest_cache/
