@@ -659,10 +659,32 @@ def scene_cube(D: Data, out: Path, ci: int, max_side=128, n_bands=192):
             "background_empty": float(np.mean(np.abs(flatA[~tis]).max(1) < 1e-6)) if (~tis).any() else 1.0,
             "scatter_edge_vs_inside": [float(np.median(rel[near])) if near.any() else None,
                                        float(np.median(rel[inner])) if inner.any() else None],
+            "full_res": full_res_scatter_summary(D, ci),
             "strongest_5pct": {"inside_share": float(s_in.sum() / max(1, strong.sum())),
                                "edge_share": float((strong & (d_edge.ravel() <= 1.5)).sum() / max(1, strong.sum())),
                                "top_class_inside": top_cls},
             "wax_bands": [1462, 1373], "cut": D.cut}
+
+
+def full_res_scatter_summary(D: Data, ci: int) -> dict:
+    """At full resolution: edge vs inside ratio of the scatter-shaped term, and whether its
+    strongest 5% sits on one annotated class far more than that class's share of tissue."""
+    rows = np.flatnonzero(D.cube_of == ci)
+    rel = np.abs(D.process(D.settings(emsc=True, emsc_poly=2, emsc_dispersive=True), rows=rows).coef["emsc_dispersive_rel"])
+    e, y = D.edge[rows], D.y[rows]
+    near, inner = e <= 1.5, e >= 4
+    ratio = lambda keep: float(np.median(rel[near & keep]) / (np.median(rel[inner & keep]) + 1e-12)) if (near & keep).any() and (inner & keep).any() else None
+    strong = rel >= np.percentile(rel, 95)
+    out = {"edge_inside_ratio": ratio(np.ones(len(rel), bool)), "strong_near_edge": float(np.mean(near[strong])),
+           "strong_inside": float(np.mean(inner[strong])), "hotspot": None}
+    best = None
+    for k in np.unique(y[y >= 0]):
+        share, base = float(np.mean(y[strong] == k)), float(np.mean(y == k))
+        if share >= 0.2 and share >= 3 * base and (best is None or share > best["share"]):
+            best = {"name": D.class_names[k], "share": share, "share_of_tissue": base,
+                    "class_in_top": float(np.mean(strong[y == k])), "edge_inside_ratio_without": ratio(y != k)}
+    out["hotspot"] = best
+    return out
 
 
 # --------------------------------------------------- scene 4: pipelines ---

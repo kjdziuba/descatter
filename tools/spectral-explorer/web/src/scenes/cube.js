@@ -87,8 +87,11 @@ export async function mount(root, base) {
   root.style.gridTemplateRows = 'auto auto 1fr';
   const head = el('div', { class: 'headline' }), sub = el('div', { class: 'sub' });
   const [eS, iS] = d.scatter_edge_vs_inside;
-  const st = d.strongest_5pct, tc = st?.top_class_inside;
-  head.textContent = eS != null && iS ? `In core ${d.id.split(':').pop()}, the scatter-shaped term is typically ${(eS / iS).toFixed(1)} times larger at the tissue edge than inside` +
+  const st = d.strongest_5pct, tc = st?.top_class_inside, fr = d.full_res, hs = fr?.hotspot;
+  head.textContent = hs ? `In core ${d.id.split(':').pop()}, ${Math.round(hs.share * 100)}% of the strongest scatter-shaped values sit on ${hs.name.toLowerCase()}, ` +
+      `which make up ${(hs.share_of_tissue * 100).toFixed(1)}% of the annotated tissue. Leaving them out, the term is ${hs.edge_inside_ratio_without?.toFixed(1)} times larger at tissue edges than inside ` +
+      `(${fr.edge_inside_ratio.toFixed(1)} with them): the correction is probably treating their different chemistry as scatter.`
+    : eS != null && iS ? `In core ${d.id.split(':').pop()}, the scatter-shaped term is typically ${(eS / iS).toFixed(1)} times larger at the tissue edge than inside` +
     (st && st.inside_share > 0.2 ? `, but ${Math.round(st.inside_share * 100)}% of its strongest values sit 4 or more pixels inside the tissue` +
       (tc && tc.share > 1.5 * tc.share_of_tissue ? `, mostly on ${tc.name.toLowerCase()} (${Math.round(tc.share * 100)}% of those, against ${Math.round(tc.share_of_tissue * 100)}% of the annotated tissue). There the correction is likely removing chemistry, not scatter.` : '.') : '.')
     : `Core ${d.id.split(':').pop()} as a block: rows × columns × wavenumber.`;
