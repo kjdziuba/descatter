@@ -108,7 +108,8 @@ def edge_confound(st) -> dict:
         "id": "edge", "layers": {"map": "emsc_dispersive_rel", "x": "tissue_density", "y": "model_margin"},
         "numbers": {"macro_f1_all": f1_all, "macro_f1_interior": f1_int, "macro_f1_near_edge": f1_near,
                     "null_geometry_f1": null_f1, "spearman_edge_vs_confidence": rho,
-                    "fraction_near_edge_by_class": near_frac, "split": f.split},
+                    "fraction_near_edge_by_class": near_frac, "split": f.split,
+                    "settings": st.settings.to_dict()},
         "controls": ctrl, "selection": None if sel is None else sel.tolist(),
         "groups": None if not pair else [f"{st.name(pair[0])}, interior", f"{st.name(pair[1])}, interior"],
         "verdict": " ".join(lines),
@@ -155,23 +156,33 @@ def error_anatomy(st) -> dict:
     for k in np.unique(y[lab]):
         m = y == k
         per_class[st.name(k)] = {"n": int(m.sum()), "error_rate": float(wrong[m].mean())}
-    worst = max(per_class, key=lambda n: per_class[n]["error_rate"]) if per_class else None
-    sel = None
+    seen = {st.name(k) for k in f.classes}
+    for n in per_class:
+        per_class[n]["seen_in_training"] = n in seen
+    cand = [n for n in per_class if per_class[n]["seen_in_training"]]
+    worst = max(cand, key=lambda n: per_class[n]["error_rate"]) if cand else None
+    sel, groups = None, None
     if worst is not None:
         k = st.class_names.index(worst) if worst in st.class_names else int(worst)
-        sel = _sel_from(st, (y == k) & wrong, (y == k) & ~wrong, False)
+        good = (y == k) & ~wrong
+        gname = f"{worst}: correct"
+        if good.sum() < 20:           # class almost always wrong: compare with correct pixels of other classes
+            good = lab & ~wrong & (y != k)
+            gname = "other classes: correct"
+        sel = _sel_from(st, (y == k) & wrong, good, False)
+        groups = [f"{worst}: wrong", gname]
     n_wrong = int(wrong.sum())
     top = sorted(((v, n) for n, v in counts.items() if n != "correct" and v > 0), reverse=True)[:2]
     verdict = (f"{n_wrong} of {int(lab.sum())} labelled pixels are wrong ({100*n_wrong/max(lab.sum(),1):.0f}%). "
                + (f"The biggest causes are {top[0][1]} ({top[0][0]})" + (f" and {top[1][1]} ({top[1][0]})." if len(top) > 1 else ".") if n_wrong else "")
-               + (f" The worst class is {worst} ({100*per_class[worst]['error_rate']:.0f}% wrong); A = its errors, B = its correct pixels." if worst else ""))
+               + (f" The worst class seen in training is {worst} ({100*per_class[worst]['error_rate']:.0f}% wrong); A = its errors." if worst else "")
+               + (f" Classes never seen in training (always wrong): {', '.join(n for n in per_class if not per_class[n]['seen_in_training'])}." if any(not v['seen_in_training'] for v in per_class.values()) else ""))
     return {"id": "errors", "layers": {"map": "error_cause", "x": "PC1", "y": "PC2"},
             "categories": CAUSES, "numbers": {"counts": counts, "per_class": per_class, "split": f.split},
             "controls": {"ok": True, "positive": counts.get("class unseen in training", 0) > 0 or n_wrong > 0,
                          "negative": True},
             "selection": None if sel is None else sel.tolist(),
-            "groups": None if worst is None else [f"{worst}: wrong", f"{worst}: correct"],
-            "verdict": verdict}
+            "groups": groups, "verdict": verdict}
 
 
 # ---------------------------------------------------------------------------
@@ -206,7 +217,7 @@ def scatter_flips(st) -> dict:
             "macro_f1_uncorrected": _f1(y[lab], p0[lab], present) if lab.any() else None,
             "macro_f1_corrected": _f1(y[lab], p1[lab], present) if lab.any() else None,
             "spearman_amide1_shift_vs_dispersive": rho,
-            "settings_corrected": corr.to_dict()}
+            "settings_uncorrected": base.to_dict(), "settings_corrected": corr.to_dict()}
     sel = _sel_from(st, flip.astype(bool), ~flip.astype(bool) & inner, True)
     v = (f"{100*nums['flip_fraction_all']:.1f}% of tissue pixels change class when scatter is corrected "
          f"({100*nums['flip_fraction_near_edge']:.1f}% near edges, {100*nums['flip_fraction_interior']:.1f}% in the interior). "
@@ -242,8 +253,14 @@ def domain_shift(st) -> dict:
     lda = LinearDiscriminantAnalysis().fit(X[half], g[half])
     bacc = float(balanced_accuracy_score(g[~half], lda.predict(X[~half])))
     ratio = Fg / (Fc + 1e-12)
-    top = [{"wn": float(wn[i]), "group_F": float(Fg[i]), "class_F": float(Fc[i]),
-            "band": analysis.band_name(float(wn[i]))} for i in np.argsort(-ratio)[:6]]
+    top, used = [], []
+    for i in np.argsort(-ratio):
+        if all(abs(wn[i] - wn[j]) > 15 for j in used):
+            used.append(i)
+            top.append({"wn": float(wn[i]), "group_F": float(Fg[i]), "class_F": float(Fc[i]),
+                        "band": analysis.band_name(float(wn[i]))})
+        if len(top) == 6:
+            break
     v = (f"A linear model tells the {len(groups)} groups apart with balanced accuracy {bacc:.2f} "
          f"(chance {1/len(groups):.2f}). ")
     v += ("Groups are strongly separable from the spectra alone, so a classifier can learn group identity. "
