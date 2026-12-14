@@ -101,6 +101,12 @@ def edge_confound(st) -> dict:
     else:
         lines.append("Most of the signal survives in the interior and geometry alone does much worse, "
                      "so the classifier is mostly using chemistry.")
+    if near_frac:
+        hi = max(near_frac, key=near_frac.get); lo = min(near_frac, key=near_frac.get)
+        if near_frac[hi] - near_frac[lo] > 0.2:
+            lines.append(f"The annotations themselves are edge-biased: {100*near_frac[hi]:.0f}% of {hi} pixels lie within "
+                         f"{EDGE_NEAR:.0f} px of an edge vs {100*near_frac[lo]:.0f}% of {lo}, so a model can score by "
+                         "learning 'near an edge' as a class cue.")
     if pair:
         lines.append(f"Compare the edge-matched interior groups ({st.name(pair[0])} vs {st.name(pair[1])}): "
                      "a chemistry-driven difference shows named bands, a scatter-driven one is broad and smooth.")
