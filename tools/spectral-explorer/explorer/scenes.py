@@ -639,6 +639,18 @@ def scene_cube(D: Data, out: Path, ci: int, max_side=128, n_bands=192):
     near = tis & (d_edge.ravel() <= 1.5)
     inner = tis & (d_edge.ravel() >= 4)
     rel = np.abs(C[:, 3]) / (np.abs(b) * np.linalg.norm(ref) + 1e-12)
+    # where do the strongest values sit: edge, or inside the tissue (and on which annotated class)?
+    strong = tis & (rel >= np.percentile(rel[tis], 95))
+    Lfull = np.full(c.mask.size, -1)
+    Lfull[c.tissue_idx] = D.y[D.cube_of == ci]
+    Ld = Lfull.reshape(c.mask.shape)[f // 2::f, f // 2::f][:H2, :W2].ravel()
+    s_in = strong & (d_edge.ravel() >= 4)
+    lab_in = Ld[s_in & (Ld >= 0)]
+    top_cls = None
+    if len(lab_in):
+        k = int(np.bincount(lab_in).argmax())
+        base = float(np.mean(Ld[tis & (Ld >= 0)] == k))
+        top_cls = {"name": D.class_names[k], "share": float(np.mean(lab_in == k)), "share_of_tissue": base}
     return {"id": c.id, "slide": c.group, "dims": [W2, H2, nb], "downsample": f, "wn": rl(wb, 2),
             "volumes": blobs, "ranges": {"measured": [float(lo), float(hi)], "chemistry": [float(clo), float(chi)],
                                          "scatter": [-float(smax), float(smax)]},
@@ -647,6 +659,9 @@ def scene_cube(D: Data, out: Path, ci: int, max_side=128, n_bands=192):
             "background_empty": float(np.mean(np.abs(flatA[~tis]).max(1) < 1e-6)) if (~tis).any() else 1.0,
             "scatter_edge_vs_inside": [float(np.median(rel[near])) if near.any() else None,
                                        float(np.median(rel[inner])) if inner.any() else None],
+            "strongest_5pct": {"inside_share": float(s_in.sum() / max(1, strong.sum())),
+                               "edge_share": float((strong & (d_edge.ravel() <= 1.5)).sum() / max(1, strong.sum())),
+                               "top_class_inside": top_cls},
             "wax_bands": [1462, 1373], "cut": D.cut}
 
 

@@ -136,15 +136,20 @@ export async function mount(root, base, man) {
   const xt = [-2, -1, 0, 1, 2].filter(v => v >= lx[0] - 0.01 && v <= lx[nf - 1] + 0.01);
   const xfmt = v => (10 ** v >= 1 ? (10 ** v).toFixed(0) : (10 ** v).toString());
   let pos = 0;
-  lossP.setDomain(lx[0], lx[nf - 1], 0, Math.min(1.2, Math.max(...lt, ...lu) * 1.08));
+  lossP.setDomain(lx[0], lx[nf - 1], 0, Math.max(1.1, ...lt, ...lu) * 1.06);
   const peak = fu.indexOf(Math.max(...fu));
   f1P.setDomain(lx[0], lx[nf - 1], 0, 1);
   const curX = () => lx[Math.floor(pos)] + (lx[Math.min(nf - 1, Math.floor(pos) + 1)] - lx[Math.floor(pos)]) * (pos - Math.floor(pos));
   lossP.draw = p => {
     p.axes({ xticks: xt, xfmt, yfmt: v => Math.round(v * 100) + '%' });
     p.line(lx, lt, '#9c9c9c', 1.5); p.line(lx, lu, C.s[0], 2);
-    p.text('training slides', p.X(lx[nf - 1]) - 4, p.Y(lt[nf - 1]) - 9, '#9c9c9c', 'right');
-    p.text('unseen core', p.X(lx[nf - 1]) - 4, p.Y(lu[nf - 1]) + 10, C.s[0], 'right');
+    p.vline(lx[0], '#00000000');
+    { const g = p.ctx; g.save(); g.strokeStyle = '#6e6e6e'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(p.X(lx[0]), p.Y(1)); g.lineTo(p.X(lx[nf - 1]), p.Y(1)); g.stroke(); g.restore(); }
+    p.text('100% = no better than guessing the average spectrum', p.X(lx[nf - 1]) - 4, p.Y(1) - 8, '#6e6e6e', 'right');
+    const yU = p.Y(lu[nf - 1]), yT = p.Y(lt[nf - 1]), top = Math.min(yU, yT) - 9;
+    const hiU = lu[nf - 1] >= lt[nf - 1];
+    p.text('unseen core', p.X(lx[nf - 1]) - 4, Math.max(24, hiU ? top - 14 : top), C.s[0], 'right');
+    p.text('training slides', p.X(lx[nf - 1]) - 4, Math.max(24, hiU ? top : top - 14), '#9c9c9c', 'right');
     p.vline(curX(), '#efefef');
   };
   f1P.draw = p => {
@@ -191,11 +196,14 @@ export async function mount(root, base, man) {
     const fr = F[i];
     const pk = F[peak];
     const over = i > peak && pk.f1_unseen - (fr.f1_unseen ?? 0) > 0.05;
-    head.textContent = `Step ${fr.step.toLocaleString()} of ${d.steps_total.toLocaleString()}: the rebuild misses ${Math.round(fr.loss_unseen * 100)}% of the unseen core's variation ` +
-      `(${Math.round(fr.loss_train * 100)}% on the training slides), and names its tissue classes with F1 ${fr.f1_unseen == null ? 'n/a' : fr.f1_unseen.toFixed(2)} ` +
-      `(training slides ${fr.f1_train.toFixed(2)}).` +
-      (over ? ` On the unseen core it peaked at ${pk.f1_unseen.toFixed(2)} at step ${pk.step.toLocaleString()} and has fallen since, while the training score kept rising: ` +
-        'after that point it learns detail that does not carry over to a new slide.' : '');
+    const never = Math.max(...fu) < 0.4 && F[nf - 1].f1_train > 0.8;
+    const pc = v => Math.round(v * 100) + '%';
+    const rebuild = fr.loss_unseen > 1 ? `the rebuild of the unseen core is still worse than guessing its average spectrum, with ${pc(fr.loss_unseen)} of that guess's error (${pc(fr.loss_train)} on the training slides)`
+      : `the rebuild misses ${pc(fr.loss_unseen)} of the unseen core's variation (${pc(fr.loss_train)} on the training slides)`;
+    head.textContent = `Step ${fr.step.toLocaleString()} of ${d.steps_total.toLocaleString()}: ${rebuild}, ` +
+      `and it names the unseen core's tissue classes with F1 ${fr.f1_unseen == null ? 'n/a' : fr.f1_unseen.toFixed(2)} (training slides ${fr.f1_train.toFixed(2)}).` +
+      (never ? ` It never names the classes well on the unseen slide (best ${pk.f1_unseen.toFixed(2)}) while it learns the training slides almost perfectly: what it learns about tissue class does not carry over to a new slide.`
+        : over ? ` On the unseen core it peaked at ${pk.f1_unseen.toFixed(2)} at step ${pk.step.toLocaleString()} and has fallen since, while the training score kept rising.` : '');
     midTitle.innerHTML = `<b>The 3 numbers per pixel</b> · each dot is one pixel, placed by the 3 numbers the network keeps (turned to their main directions; weaker directions stretched so the shape shows)`;
     lossP.render(); f1P.render();
   }

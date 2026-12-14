@@ -87,7 +87,10 @@ export async function mount(root, base) {
   root.style.gridTemplateRows = 'auto auto 1fr';
   const head = el('div', { class: 'headline' }), sub = el('div', { class: 'sub' });
   const [eS, iS] = d.scatter_edge_vs_inside;
-  head.textContent = eS != null && iS ? `In core ${d.id.split(':').pop()}, the scatter-shaped distortion is ${(eS / iS).toFixed(1)} times larger at the tissue edge than 4 or more pixels inside.`
+  const st = d.strongest_5pct, tc = st?.top_class_inside;
+  head.textContent = eS != null && iS ? `In core ${d.id.split(':').pop()}, the scatter-shaped term is typically ${(eS / iS).toFixed(1)} times larger at the tissue edge than inside` +
+    (st && st.inside_share > 0.2 ? `, but ${Math.round(st.inside_share * 100)}% of its strongest values sit 4 or more pixels inside the tissue` +
+      (tc && tc.share > 1.5 * tc.share_of_tissue ? `, mostly on ${tc.name.toLowerCase()} (${Math.round(tc.share * 100)}% of those, against ${Math.round(tc.share_of_tissue * 100)}% of the annotated tissue). There the correction is likely removing chemistry, not scatter.` : '.') : '.')
     : `Core ${d.id.split(':').pop()} as a block: rows × columns × wavenumber.`;
   sub.textContent = `The block is the whole measurement: the floor and walls are images and spectra, height is wavenumber from ${Math.round(wn[0])} cm⁻¹ (bottom) up. ` +
     `Move the top down through the bands, or cut in from the side, to see inside. Click the block for the spectrum through that point. ${d.downsample > 1 ? `Shown at 1/${d.downsample} resolution.` : ''}`;
@@ -215,7 +218,7 @@ export async function mount(root, base) {
     mode = k; const m = MODES[k];
     uni.vol.value = tex3[k]; uni.signedv.value = m.signed ? 1 : 0; uni.cmap.value = m.signed ? cmaps.div : cmaps.seq;
     uni.tissueOnly.value = k === 'measured' ? (hideWax ? 1 : 0) : 1;
-    noteEl.textContent = m.note + (k === 'measured' && d.background_empty > 0.5 ? ' Pixels outside the tissue are stored as zeros in these files, so only the tissue shows.' : '');
+    noteEl.textContent = m.note + (k === 'measured' && d.background_empty > 0.5 ? ' Most pixels outside the tissue are stored as zeros in these files; the strips of paraffin that remain show at the sides of the block.' : '');
     const [lo, hi] = d.ranges[k];
     legend.innerHTML = '';
     legend.append(el('span', {}, m.signed ? `${fmt(lo)} (down)` : fmt(lo), el('span', { class: 'ramp', style: `background:${m.signed ? 'linear-gradient(90deg,#338ced,#383838,#eb6263)' : 'linear-gradient(90deg,#0e3d7e,#338ced,#9dc8f7,#ffffff)'}` }), m.signed ? `${fmt(hi)} (up)` : `${fmt(hi)}${k === 'measured' ? ' absorbance' : ''}`));
