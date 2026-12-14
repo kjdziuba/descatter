@@ -207,7 +207,7 @@ class State:
                 self.put(f"ab_delta_{k}", self.layers[k] - snap["layers"][k], f"B minus A: {k}")
 
 
-def create_app(roots: list[Path]) -> FastAPI:
+def create_app(roots: list[Path], scenes: Path | None = None) -> FastAPI:
     app = FastAPI(title="Spectral explorer", docs_url=None, redoc_url=None, openapi_url=None)
     st = State(roots)
     app.state.st = st
@@ -494,8 +494,15 @@ def create_app(roots: list[Path]) -> FastAPI:
                 lines += [f"Settings: `{json.dumps(s, default=str)}`", ""]
         return Response("\n".join(lines), media_type="text/markdown")
 
+    if scenes is not None and Path(scenes).is_dir():
+        app.mount("/scenes-data", StaticFiles(directory=scenes), name="scenes-data")
+
     if WEB.exists():
         app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+
+        @app.get("/scenes")
+        def scenes_page():
+            return FileResponse(WEB / "scenes.html")
 
         @app.get("/")
         def index():
@@ -509,11 +516,15 @@ def main() -> None:
     ap.add_argument("--data", action="append", default=[],
                     help="folder to scan for cubes (repeatable). Default: $EXPLORER_DATA or ~/Projects/explorer_data")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--scenes", default=None, help="folder written by python -m explorer.scenes; served at /scenes")
     a = ap.parse_args()
     roots = [Path(p).expanduser() for p in (a.data or os.environ.get("EXPLORER_DATA", "~/Projects/explorer_data").split(os.pathsep))]
     os.environ.setdefault("OMP_NUM_THREADS", "8")
     print(f"Spectral explorer on http://127.0.0.1:{a.port}  (data: {', '.join(map(str, roots))})")
-    uvicorn.run(create_app(roots), host="127.0.0.1", port=a.port, log_level="warning")
+    scenes = Path(a.scenes).expanduser() if a.scenes else None
+    if scenes:
+        print(f"Visual scenes on http://127.0.0.1:{a.port}/scenes  (from {scenes})")
+    uvicorn.run(create_app(roots, scenes), host="127.0.0.1", port=a.port, log_level="warning")
 
 
 if __name__ == "__main__":

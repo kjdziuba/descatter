@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spectral explorer: scenes</title>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">Spectral explorer</div>
+    <nav id="tabs">
+      <a data-scene="steps">Processing steps</a>
+      <a data-scene="learning">Model learning</a>
+      <a data-scene="cube">Inside the cube</a>
+      <a data-scene="pipelines">All pipelines</a>
+    </nav>
+    <div class="dataset" id="dataset"></div>
+  </header>
+  <main id="stage"></main>
+  <div id="tip" class="tip" hidden></div>
+  <script type="module" src="/src/scenes/main.js"></script>
+</body>
+</html>
