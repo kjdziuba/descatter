@@ -196,7 +196,8 @@ export async function mount(root, base, man) {
     const f1 = s.class_f1_unseen_slide.length ? (s.class_f1_unseen_slide.reduce((a, b) => a + b) / s.class_f1_unseen_slide.length) : null;
     const stats = el('div', { class: 'stats num' },
       `Classes on an unseen slide: F1 ${f1 == null ? 'n/a' : f1.toFixed(2)}` +
-      (s.slide_identity == null ? '' : ` · Slide guessed from spectrum: ${pct(s.slide_identity)} (chance ${pct(1 / slides.length)})`));
+      (s.slide_identity == null ? '' : ` · Slide guessed from spectrum: ${pct(s.slide_identity)} (chance ${pct(1 / slides.length)})`) +
+      (i === 0 && s.wax_variance_share != null ? ` · The wax region holds ${pct(s.wax_variance_share)} of the variation here` : ''));
     const st = el('div', { class: 'stop', onclick: () => go(i) }, el('div', { class: 'nm' }, `${i + 1}. ${s.name}`), el('div', { class: 'how' }, s.how),
       el('div', { class: 'stats', style: 'margin-top:6px' }, 'Share of the main variation that follows'), bars, stats);
     stops.append(st); return st;

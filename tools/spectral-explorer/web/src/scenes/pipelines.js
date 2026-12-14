@@ -29,6 +29,10 @@ export async function mount(root, base, man) {
 
   const PADL = 200;
   const curveBox = el('div', { class: 'chart' }), gridBox = el('div', { class: 'chart' });
+  const key = el('div', { class: 'legend', style: 'position:absolute;top:8px;right:20px;z-index:2' },
+    ...slides.map((s, k) => el('span', {}, el('i', { style: `background:none;border:1.5px solid ${k < 3 ? C.s[k] : C.other};width:8px;height:8px` }), `${s} held out`)),
+    el('span', {}, el('i', { style: 'background:#efefef' }), 'mean'), el('span', {}, el('i', { style: 'background:#5a5a5a' }), 'slid labels (mean)'));
+  curveBox.append(key);
   const rows = F.flatMap((f, fi) => f.options.map((o, oi) => ({ fi, oi, label: oi === 0 ? f.label : '', opt: o })));
   gridBox.style.height = (rows.length * 15 + F.length * 6 + 16) + 'px';
   left.append(curveBox, gridBox);
@@ -107,7 +111,7 @@ export async function mount(root, base, man) {
         el('div', { style: `position:absolute;left:0;top:0;bottom:0;width:${s.median_swing / maxS * 100}%;background:#efefef;border-radius:3px` }),
         el('div', { style: `position:absolute;top:-3px;bottom:-3px;width:2px;left:calc(${s.median_swing_slid / maxS * 100}% - 1px);background:#6e6e6e` })),
       el('span', { class: 'num', style: 'text-align:right' }, s.median_swing.toFixed(3))),
-      el('p', { style: 'margin:2px 0 0 138px;font-size:11.5px' }, `best on average: ${bestOpt[0]} (${bestOpt[1].toFixed(2)})`));
+      el('p', { style: 'margin:2px 0 0 138px;font-size:11.5px' }, `averaged over every other setting, ${bestOpt[0]} does best (${bestOpt[1].toFixed(2)})`));
   }
   const pipe = el('div', { class: 'box' });
   side.append(matters, pipe);

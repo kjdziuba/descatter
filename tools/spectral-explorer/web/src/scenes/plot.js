@@ -64,6 +64,7 @@ export class Plot {
   }
   line(xs, ys, color, width = 1.5, dash = null, alpha = 1) {
     const g = this.ctx; g.save(); g.strokeStyle = color; g.lineWidth = width; g.globalAlpha = alpha; g.lineJoin = 'round';
+    { const [t, r, b, l] = this.pad; g.beginPath(); g.rect(l, t - 2, this.w - l - r, this.h - t - b + 4); g.clip(); }
     if (dash) g.setLineDash(dash);
     for (const [a, b] of this.segs(xs)) {
       g.beginPath();

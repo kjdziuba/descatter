@@ -69,9 +69,9 @@ function cmapTexture(fn) {
 const blockRamp = v => { const c = seq(v * 1.05); const w = Math.max(0, v - 0.85) / 0.15; return c.map(u => u * (1 - w) + w); };
 
 const MODES = {
-  measured: { label: 'measured', signed: false, note: 'The absorbance as recorded. Wax around the tissue is part of the measurement: cut the top down to 1462 cm⁻¹ to see it light up.' },
+  measured: { label: 'measured', signed: false, note: 'The absorbance as recorded. Move the top to 1462 cm⁻¹ (a wax band) to see where paraffin is left.' },
   chemistry: { label: 'after scatter correction', signed: false, note: 'What is left after subtracting the fitted baseline and the scatter-shaped distortion. Tissue only.' },
-  scatter: { label: 'what the correction removed', signed: true, note: 'The scatter-shaped part the correction subtracted. Red pushes absorbance up, blue pushes it down. Look at where it sits: the tissue edges, and around Amide I.' },
+  scatter: { label: 'what the correction removed', signed: true, note: 'The scatter-shaped part the correction subtracted. Red pushes absorbance up, blue pushes it down. Real scatter should sit at tissue edges and holes. Where it lights up inside the tissue, in structures whose chemistry differs from the average (round bodies such as corpora amylacea, for example), the correction is probably removing real chemistry, because it measures everything against the average spectrum.' },
 };
 
 export async function mount(root, base) {
@@ -215,7 +215,7 @@ export async function mount(root, base) {
     mode = k; const m = MODES[k];
     uni.vol.value = tex3[k]; uni.signedv.value = m.signed ? 1 : 0; uni.cmap.value = m.signed ? cmaps.div : cmaps.seq;
     uni.tissueOnly.value = k === 'measured' ? (hideWax ? 1 : 0) : 1;
-    noteEl.textContent = m.note;
+    noteEl.textContent = m.note + (k === 'measured' && d.background_empty > 0.5 ? ' Pixels outside the tissue are stored as zeros in these files, so only the tissue shows.' : '');
     const [lo, hi] = d.ranges[k];
     legend.innerHTML = '';
     legend.append(el('span', {}, m.signed ? `${fmt(lo)} (down)` : fmt(lo), el('span', { class: 'ramp', style: `background:${m.signed ? 'linear-gradient(90deg,#338ced,#383838,#eb6263)' : 'linear-gradient(90deg,#0e3d7e,#338ced,#9dc8f7,#ffffff)'}` }), m.signed ? `${fmt(hi)} (up)` : `${fmt(hi)}${k === 'measured' ? ' absorbance' : ''}`));
@@ -238,11 +238,19 @@ export async function mount(root, base) {
   side.append(ctl, chartBox);
   const plot = new Plot(chartBox, { xlabel: 'wavenumber, cm⁻¹', xrev: true, pad: [52, 14, 34, 52] });
   const deq = (k, v) => { const [lo, hi] = d.ranges[k]; return MODES[k].signed ? (v - 128) / 127 * hi : lo + v / 255 * (hi - lo); };
-  const column = (k, x, y) => { const a = vols[k], out = new Float32Array(Z); for (let z = 0; z < Z; z++) out[z] = deq(k, a[z * H * W + y * W + x]); return out; };
+  const column = (k, x, y) => {
+    const out = new Float32Array(Z);
+    if (k === 'scatter' && d.scatter_coef) { const c = d.scatter_coef[y][x]; for (let z = 0; z < Z; z++) out[z] = c * d.scatter_basis[z]; return out; }
+    const a = vols[k]; for (let z = 0; z < Z; z++) out[z] = deq(k, a[z * H * W + y * W + x]); return out;
+  };
   const medCache = {};
   function median(k) {
     if (medCache[k]) return medCache[k];
     const idx = []; for (let i = 0; i < W * H; i += 3) if (mask[i] > 127) idx.push(i);
+    if (k === 'scatter' && d.scatter_coef) {
+      const cs = idx.map(i => d.scatter_coef[Math.floor(i / W)][i % W]).sort((a, b) => a - b), c = cs[cs.length >> 1];
+      return (medCache[k] = Float32Array.from(d.scatter_basis, v => v * c));
+    }
     const out = new Float32Array(Z), tmp = new Float32Array(idx.length);
     for (let z = 0; z < Z; z++) { idx.forEach((i, j) => { tmp[j] = vols[k][z * H * W + i]; }); tmp.sort(); out[z] = deq(k, tmp[tmp.length >> 1]); }
     return (medCache[k] = out);

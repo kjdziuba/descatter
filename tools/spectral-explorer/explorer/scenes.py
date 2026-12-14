@@ -250,7 +250,7 @@ def synthetic_cubes() -> list[Cube]:
 
 # ------------------------------------------------------- scene 1: steps ---
 STEPS = [
-    ("Measured", "Absorbance as recorded, 950 to 1800 cm⁻¹.", {}),
+    ("Measured", "Absorbance as recorded, 950 to 1800 cm⁻¹.", {"cut": []}),
     ("Wax bands removed", "1340 to 1490 cm⁻¹ dropped, because the paraffin wax absorbs there.", {"cut": None}),
     ("Scatter corrected", "Each spectrum fitted as: average tissue spectrum × thickness + smooth baseline + "
      "scatter-shaped distortion. The baseline and distortion are subtracted and the thickness divided out.",
@@ -347,6 +347,11 @@ def scene_steps(D: Data, out: Path, n_points=5000):
             Z = Z @ R
         prev = Z
         # what drives the three main directions (weighted by their variance)
+        wax = np.zeros(len(res.wn), bool)
+        for lo_, hi_ in D.cut:
+            wax |= (res.wn >= lo_) & (res.wn <= hi_)
+        var = Xs.var(0)
+        wax_share = float(var[wax].sum() / (var.sum() + 1e-12)) if wax.any() else None
         lab_s = D.y[sample] >= 0
         drivers = {
             "class": eta2(Z[lab_s], D.y[sample][lab_s], ev) if lab_s.sum() > 10 else None,
@@ -380,7 +385,7 @@ def scene_steps(D: Data, out: Path, n_points=5000):
             "drivers": drivers, "class_f1_unseen_slide": rl(cls, 3), "slide_identity": sid,
             "wn": rl(res.wn, 2), "spectra": {"offset": offset, "n": len(sample), "b": int(q.shape[1]),
                                               "scale": scale, "wn": rl(res.wn[step2], 2)},
-            "bands": bands, "seconds": round(time.time() - t0, 1),
+            "bands": bands, "seconds": round(time.time() - t0, 1), "wax_variance_share": wax_share,
         })
         offset += len(q.tobytes())
         print(f"  step {name}: F1 unseen slide {np.round(cls, 3)}, slide id {sid}, drivers {drivers}")
@@ -483,7 +488,8 @@ def scene_learning(D: Data, out: Path, heldout: int, steps_total=3000, n_frames=
     res = D.process(s, ref_rows=ref_rows)
     X = res.X[:, ::2]
     wn = res.wn[::2]
-    mu, sd = X[train_rows].mean(0), X[train_rows].std(0) + 1e-6
+    mu = X[train_rows].mean(0)
+    sd = np.full(X.shape[1], float(X[train_rows].std()) + 1e-6)      # one scale for all channels: noisy channels don't count extra
     Xn = ((X - mu) / sd).astype(np.float64)
     K = max(1, len(D.class_names))
     r = np.random.default_rng(3)
@@ -532,8 +538,11 @@ def scene_learning(D: Data, out: Path, heldout: int, steps_total=3000, n_frames=
             _, zh, _, Xrh, Lh = model.forward(Xn[ho])
             rec = Xrh * sd + mu
             err = np.sqrt(((Xrh - Xn[ho]) ** 2).mean(1))
+            ho_var = ((Xn[ho] - Xn[ho].mean(0)) ** 2).sum()
+            tr5 = Xn[tr[:5000]]
+            unexpl_unseen = float(((Xrh - Xn[ho]) ** 2).sum() / ho_var)
             _, _, _, Xrt, Lt = model.forward(Xn[tr[:5000]])
-            err_tr = float(np.sqrt(((Xrt - Xn[tr[:5000]]) ** 2).mean()))
+            err_tr = float(((Xrt - tr5) ** 2).sum() / ((tr5 - tr5.mean(0)) ** 2).sum())
             pred = Lh.argmax(1)
             P = np.exp(Lh - Lh.max(1, keepdims=True))
             P /= P.sum(1, keepdims=True)
@@ -552,11 +561,11 @@ def scene_learning(D: Data, out: Path, heldout: int, steps_total=3000, n_frames=
                 "z": rl(zp, 3), "recon_rgb": png(rgb_img(rec[:, bands])),
                 "pred": png(D.label_image(heldout, pred, (80 + 175 * (conf - conf.min()) / (1 - conf.min() + 1e-9)).astype(np.uint8))),
                 "err": png(e_img.reshape(H, W, 4)),
-                "loss_train": round(err_tr, 4), "loss_unseen": round(float(np.sqrt((err ** 2).mean())), 4),
+                "loss_train": round(err_tr, 4), "loss_unseen": round(unexpl_unseen, 4),
                 "f1_unseen": None if f1 is None else round(f1, 3), "f1_train": round(f1t, 3),
                 "probes": [rl(rec[p["row"]], 5) for p in probes],
             })
-            print(f"  learning step {t}: loss train {err_tr:.3f} unseen {np.sqrt((err**2).mean()):.3f} F1 unseen {f1}")
+            print(f"  learning step {t}: variation not captured, train {err_tr:.3f} unseen {unexpl_unseen:.3f}; F1 unseen {f1}")
         if t == steps_total:
             break
         if ptr + bs > len(order):
@@ -619,7 +628,7 @@ def scene_cube(D: Data, out: Path, ci: int, max_side=128, n_bands=192):
     q_meas = np.clip((flatA - lo) / (hi - lo) * 255, 0, 255)
     clo, chi = np.percentile(chem[tis], [0.5, 99.5])
     q_chem = np.where(tis[:, None], np.clip((chem - clo) / (chi - clo) * 255, 0, 255), 0)
-    smax = np.percentile(np.abs(scat[tis]), 99.5) + 1e-12
+    smax = np.percentile(np.abs(scat[tis]), 98) + 1e-12      # colour scale; the chart uses exact values
     q_scat = np.where(tis[:, None], np.clip(128 + 127 * scat / smax, 1, 255), 128)
     blobs = []
     for name, q in (("measured", q_meas), ("chemistry", q_chem), ("scatter", q_scat)):
@@ -634,6 +643,8 @@ def scene_cube(D: Data, out: Path, ci: int, max_side=128, n_bands=192):
             "volumes": blobs, "ranges": {"measured": [float(lo), float(hi)], "chemistry": [float(clo), float(chi)],
                                          "scatter": [-float(smax), float(smax)]},
             "mask": png((mask * 255).astype(np.uint8)),
+            "scatter_coef": rl(np.where(tis, C[:, 3], 0).reshape(H2, W2), 6), "scatter_basis": rl(disp, 6),
+            "background_empty": float(np.mean(np.abs(flatA[~tis]).max(1) < 1e-6)) if (~tis).any() else 1.0,
             "scatter_edge_vs_inside": [float(np.median(rel[near])) if near.any() else None,
                                        float(np.median(rel[inner])) if inner.any() else None],
             "wax_bands": [1462, 1373], "cut": D.cut}
@@ -779,7 +790,7 @@ def main():
     else:
         reg = discover([Path(p).expanduser() for p in a.data])
         cubes = [loader() for cid, (label, loader) in sorted(reg.items()) if not cid.startswith("synth:")]
-        title = f"{len(cubes)} cores from {', '.join(a.data)}"
+        title = f"{' + '.join(Path(p).expanduser().name for p in a.data)} \u00b7 {len(cubes)} cores"     # folder names only, never full paths
     D = Data(cubes)
     print(f"{len(cubes)} cubes, {len(D.X)} tissue pixels, {len(D.wn)} channels, slides {D.slides}, classes {D.class_names}")
     manifest = {"title": title, "created": time.strftime("%Y-%m-%d %H:%M"),

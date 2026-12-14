@@ -61,7 +61,7 @@ export async function mount(root, base, man) {
     const k = d.points.label[i];
     tip(`${k >= 0 ? classes[k].name : 'not annotated'}<div class="k">${d.points.unseen[i] ? 'unseen core ' + short(d.heldout) : 'training slides'}</div>`, e);
   } });
-  cloud.setAxisNames(['number 1', 'number 2', 'number 3']);
+  cloud.setAxisNames(['main direction', 'second', 'third']);
   const midTitle = el('div', { class: 'ptitle' });
   mid.append(midTitle);
   let show = 'both';
@@ -81,11 +81,39 @@ export async function mount(root, base, man) {
     }
     cloud.setStyle(col, sz, al);
   }
-  // normalise each frame to unit RMS radius so the cloud stays in view as it grows
+  // per frame: centre, turn onto the cloud's own main directions, and stretch the weaker ones
+  // (divide by spread^0.75) so a flat cloud still shows its shape. Signs follow the previous frame.
+  function eig3(A) {
+    const a = A.map(r => r.slice()), V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let it = 0; it < 50; it++) {
+      let p = 0, q = 1; for (const [i, j] of [[0, 2], [1, 2]]) if (Math.abs(a[i][j]) > Math.abs(a[p][q])) { p = i; q = j; }
+      if (Math.abs(a[p][q]) < 1e-12) break;
+      const th = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), sn = Math.sin(th);
+      for (let k = 0; k < 3; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - sn * y; a[k][q] = sn * x + c * y; }
+      for (let k = 0; k < 3; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - sn * y; a[q][k] = sn * x + c * y; }
+      for (let k = 0; k < 3; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = c * x - sn * y; V[k][q] = sn * x + c * y; }
+    }
+    return [0, 1, 2].map(i => ({ val: a[i][i], vec: [V[0][i], V[1][i], V[2][i]] })).sort((x, y) => y.val - x.val);
+  }
+  let prevZ = null;
   const Z = F.map(f => {
-    const z = Float32Array.from(f.z.flat()); let s = 0;
-    for (let i = 0; i < z.length; i++) s += z[i] * z[i];
-    const r = Math.sqrt(s / (z.length / 3)) || 1; for (let i = 0; i < z.length; i++) z[i] /= r; return z;
+    const z = Float32Array.from(f.z.flat()), m = z.length / 3, mu = [0, 0, 0];
+    for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) mu[k] += z[3 * i + k] / m;
+    const Cv = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (let i = 0; i < m; i++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) Cv[a][b] += (z[3 * i + a] - mu[a]) * (z[3 * i + b] - mu[b]) / m;
+    const E = eig3(Cv), out = new Float32Array(z.length);
+    for (let k = 0; k < 3; k++) {
+      const v = E[k].vec, sc = 0.9 / Math.pow(Math.max(E[k].val, 1e-12), 0.375);
+      let dot = 0;
+      for (let i = 0; i < m; i++) {
+        const u = ((z[3 * i] - mu[0]) * v[0] + (z[3 * i + 1] - mu[1]) * v[1] + (z[3 * i + 2] - mu[2]) * v[2]) * sc;
+        out[3 * i + k] = u; if (prevZ) dot += u * prevZ[3 * i + k];
+      }
+      if (dot < 0) for (let i = 0; i < m; i++) out[3 * i + k] *= -1;
+    }
+    let r = 0; for (let i = 0; i < out.length; i++) r += out[i] * out[i];
+    r = Math.sqrt(r / m) || 1; for (let i = 0; i < out.length; i++) out[i] *= 1.2 / r;
+    prevZ = out; return out;
   });
 
   // ---- probe spectrum
@@ -101,18 +129,19 @@ export async function mount(root, base, man) {
   timeline.append(el('div', { style: 'display:flex;align-items:center' }, playBtn), lossBox, f1Box);
   const ep = F.map(f => Math.max(f.epoch, 0.005));
   const lx = ep.map(v => Math.log10(v));
-  const lossP = new Plot(lossBox, { ylabel: 'rebuild error (standard deviations per channel)', xlabel: 'passes over the training data (log scale)', pad: [26, 14, 32, 44] });
+  const lossP = new Plot(lossBox, { ylabel: 'share of each set\'s variation the rebuild misses', xlabel: 'passes over the training data (log scale)', pad: [26, 14, 32, 44] });
   const f1P = new Plot(f1Box, { ylabel: 'tissue class F1', xlabel: 'passes over the training data (log scale)', pad: [26, 14, 32, 44] });
   const lt = F.map(f => f.loss_train), lu = F.map(f => f.loss_unseen);
   const ft = F.map(f => f.f1_train), fu = F.map(f => f.f1_unseen ?? 0);
   const xt = [-2, -1, 0, 1, 2].filter(v => v >= lx[0] - 0.01 && v <= lx[nf - 1] + 0.01);
   const xfmt = v => (10 ** v >= 1 ? (10 ** v).toFixed(0) : (10 ** v).toString());
   let pos = 0;
-  lossP.setDomain(lx[0], lx[nf - 1], 0, Math.max(...lt, ...lu) * 1.08);
+  lossP.setDomain(lx[0], lx[nf - 1], 0, Math.min(1.2, Math.max(...lt, ...lu) * 1.08));
+  const peak = fu.indexOf(Math.max(...fu));
   f1P.setDomain(lx[0], lx[nf - 1], 0, 1);
   const curX = () => lx[Math.floor(pos)] + (lx[Math.min(nf - 1, Math.floor(pos) + 1)] - lx[Math.floor(pos)]) * (pos - Math.floor(pos));
   lossP.draw = p => {
-    p.axes({ xticks: xt, xfmt });
+    p.axes({ xticks: xt, xfmt, yfmt: v => Math.round(v * 100) + '%' });
     p.line(lx, lt, '#9c9c9c', 1.5); p.line(lx, lu, C.s[0], 2);
     p.text('training slides', p.X(lx[nf - 1]) - 4, p.Y(lt[nf - 1]) - 9, '#9c9c9c', 'right');
     p.text('unseen core', p.X(lx[nf - 1]) - 4, p.Y(lu[nf - 1]) + 10, C.s[0], 'right');
@@ -121,6 +150,7 @@ export async function mount(root, base, man) {
   f1P.draw = p => {
     p.axes({ xticks: xt, xfmt });
     p.line(lx, ft, '#9c9c9c', 1.5); p.line(lx, fu, C.s[0], 2);
+    if (peak > 0 && fu[peak] - fu[nf - 1] > 0.05) { p.dot(lx[peak], fu[peak], 3.5, C.s[0]); p.text(`peak ${fu[peak].toFixed(2)}`, p.X(lx[peak]), p.Y(fu[peak]) - 10, C.s[0], 'center'); }
     p.text('training slides', p.X(lx[nf - 1]) - 4, p.Y(ft[nf - 1]) + 10, '#9c9c9c', 'right');
     p.text('unseen core', p.X(lx[nf - 1]) - 4, p.Y(fu[nf - 1]) - 9, C.s[0], 'right');
     p.vline(curX(), '#efefef');
@@ -159,10 +189,14 @@ export async function mount(root, base, man) {
     chartTitle.innerHTML = `<b>Pixel ${probe + 1}</b> · ${pr.what}`;
     probeNote.textContent = 'Where the blue line misses the white one, the 3 numbers have not captured that part of the spectrum. Watch which bands it learns first.';
     const fr = F[i];
-    head.textContent = `Step ${fr.step.toLocaleString()} of ${d.steps_total.toLocaleString()}: the unseen core is rebuilt with error ${fr.loss_unseen.toFixed(2)} ` +
-      `(training slides ${fr.loss_train.toFixed(2)}), and its tissue classes are named with F1 ${fr.f1_unseen == null ? 'n/a' : fr.f1_unseen.toFixed(2)} ` +
-      `(training slides ${fr.f1_train.toFixed(2)}).`;
-    midTitle.innerHTML = `<b>The 3 numbers per pixel</b> · each dot is one pixel, placed by the 3 numbers the network keeps`;
+    const pk = F[peak];
+    const over = i > peak && pk.f1_unseen - (fr.f1_unseen ?? 0) > 0.05;
+    head.textContent = `Step ${fr.step.toLocaleString()} of ${d.steps_total.toLocaleString()}: the rebuild misses ${Math.round(fr.loss_unseen * 100)}% of the unseen core's variation ` +
+      `(${Math.round(fr.loss_train * 100)}% on the training slides), and names its tissue classes with F1 ${fr.f1_unseen == null ? 'n/a' : fr.f1_unseen.toFixed(2)} ` +
+      `(training slides ${fr.f1_train.toFixed(2)}).` +
+      (over ? ` On the unseen core it peaked at ${pk.f1_unseen.toFixed(2)} at step ${pk.step.toLocaleString()} and has fallen since, while the training score kept rising: ` +
+        'after that point it learns detail that does not carry over to a new slide.' : '');
+    midTitle.innerHTML = `<b>The 3 numbers per pixel</b> · each dot is one pixel, placed by the 3 numbers the network keeps (turned to their main directions; weaker directions stretched so the shape shows)`;
     lossP.render(); f1P.render();
   }
   function setPos(p) {
