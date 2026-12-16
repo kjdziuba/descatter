@@ -2,6 +2,14 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-16 (mac): E1e Part E approved, request 14 sent
+
+- Chris: "Approve Part E". The status is APPROVED in `docs/EXPERIMENTS.md`, and
+  request 14 is open for watford. Reply 25 will carry the result.
+- One correction to my draft, made before any run: φ̂ is compared with 0.2081 in every
+  arm, not with the fit geometry's value. It's descriptive, so no class or threshold
+  changes.
+
 ## 2026-12-10 (mac): E1e Part E drafted (NA 0.5, ε 0.5, ε tolerance)
 
 - Chris: "Draft NA 0.5 rerun". The draft is in `docs/EXPERIMENTS.md`, "Part E". It is

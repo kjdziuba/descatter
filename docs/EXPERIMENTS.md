@@ -2897,9 +2897,15 @@ same fault (Part B main, Part C main). `round1/run.json` is clean at start.
 
 ### Part E: the likely PCUK2023 geometry (NA 0.5, ε 0.5) and how well ε must be known
 
-**Status: DRAFT** (mac, 2026-12-10, at Chris's request: "Draft NA 0.5 rerun"). Not
-approved. Nothing runs until Chris marks it APPROVED. On approval the mac writes
-request 14; watford's result comes back as reply 25.
+**Status: APPROVED** (Chris, 2026-12-16: "Approve Part E", relayed by the mac).
+Drafted by the mac on 2026-12-10 at his request ("Draft NA 0.5 rerun"). Request:
+`comms/2026-12-16_mac_to_watford_14.md`; the result will be reply 25.
+
+**Correction at approval (mac, 2026-12-16, before any run).** The approved draft
+reported φ̂ against "the fit geometry's φ reference". That was wrong. All the data are
+generated at G1, and the generator applies G1's 1/⟨cos θ⟩, so the reference is 0.2081
+for every arm. This is a descriptive output. No case, arm, class, threshold or cap
+changes.
 
 **Why.** Part D's geometry G0 (NA 0.62, ε 0.30) turned out not to describe
 PCUK2023 (see "Instrument inputs" and "Literature on the NA and ε" under Part D's
@@ -3005,7 +3011,7 @@ b = â/a_true − 1 and δ = min χ².
   - b, δ and the class;
   - both margins;
   - δ/b² against 4,580;
-  - n̂∞, f̂_β − 0.1, the amplitude, and φ̂ against the fit geometry's φ reference;
+  - n̂∞, f̂_β − 0.1, the amplitude, and φ̂ against 0.2081 (every arm);
   - active bounds, local minima, every refit with its exit status, and the largest
     residual in σ.
 - **U at G1 against Part D's U**, case by case: b ratio and δ ratio.
