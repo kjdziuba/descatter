@@ -1,0 +1,263 @@
+{
+  "exp": "e1e_part_e",
+  "run_id": "round1",
+  "git": {
+    "commit": "dc15d925636923fb72c806d3f4b4b3232db2866f",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_e/round1_cases.jsonl"
+    ]
+  },
+  "git_at_start": {
+    "commit": "dc15d925636923fb72c806d3f4b4b3232db2866f",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "n_m": 1.44,
+    "geometries": {
+      "G1": [
+        0.5,
+        0.5
+      ],
+      "eps_0.40": [
+        0.5,
+        0.4
+      ],
+      "eps_0.45": [
+        0.5,
+        0.45
+      ],
+      "eps_0.55": [
+        0.5,
+        0.55
+      ],
+      "eps_0.60": [
+        0.5,
+        0.6
+      ],
+      "NA_0.45": [
+        0.45,
+        0.5
+      ],
+      "NA_0.55": [
+        0.55,
+        0.5
+      ],
+      "G0": [
+        0.62,
+        0.3
+      ],
+      "cone": [
+        0.5,
+        null
+      ]
+    },
+    "data_geometry": "G1",
+    "phi_reference": 0.20805190334187237,
+    "delta_crit": 45.8,
+    "seed_base": 998000,
+    "cap_h": 6.9785,
+    "workers": 18,
+    "jobs": [
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 3.0,
+        "label": "UD-0.04a3.0",
+        "seed": 998000,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 3.5,
+        "label": "UD-0.04a3.5",
+        "seed": 998001,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": -0.04,
+        "a_um": 4.0,
+        "label": "UD-0.04a4.0",
+        "seed": 998002,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "UD+0.06a3.0",
+        "seed": 998003,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "UD+0.06a3.5",
+        "seed": 998004,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "UD+0.06a4.0",
+        "seed": 998005,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 3.0,
+        "label": "UD+0.10a3.0",
+        "seed": 998006,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 3.5,
+        "label": "UD+0.10a3.5",
+        "seed": 998007,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "U",
+        "delta": 0.1,
+        "a_um": 4.0,
+        "label": "UD+0.10a4.0",
+        "seed": 998008,
+        "fit_geometry": null
+      },
+      {
+        "kind": "case",
+        "arm": "M",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "M_G1_a3.0",
+        "seed": 998009,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "case",
+        "arm": "M",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "M_G1_a3.5",
+        "seed": 998010,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "case",
+        "arm": "M",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "M_G1_a4.0",
+        "seed": 998011,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "posb_a3.0",
+        "seed": 998912,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "posb_a3.5",
+        "seed": 998913,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_bias",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "posb_a4.0",
+        "seed": 998914,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "posm_a3.0",
+        "seed": 998965,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "posm_a3.5",
+        "seed": 998966,
+        "fit_geometry": "G1"
+      },
+      {
+        "kind": "pos_misfit",
+        "arm": "ctrl",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "posm_a4.0",
+        "seed": 998967,
+        "fit_geometry": "G1"
+      }
+    ],
+    "stage": "U, M and the positive controls"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 7408.2,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 2.0577,
+    "cases": 18
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_e.py",
+    "round1"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "ALL_PASS": true,
+  "positive_bias": {
+    "requires": "b = +7.0 +/- 0.1 % and chi2 <= 1e-3, three radii",
+    "exercises": "the fixed refit through the G1 aperture-aware model",
+    "would_catch": "a fit that cannot move the radius with the aperture in it",
+    "passes": true,
+    "rows": [
+      {
+        "a_um": 3.0,
+        "bias_pct": 7.000000136157403,
+        "chi2": 6.76792989389188e-16
+      },
+      {
+        "a_um": 3.5,
+        "bias_pct": 6.9999998860937,
+        "chi2": 3.354628097007109e-16
+      },
+      {
+        "a_um": 4.0,
+        "bias_pct": 6.999999916759236,
+        "chi2": 2.022102887750647e-16
+      }
+    ]
+  },
+  "positive_misfit": {
+    "requires": "delta >= 45.8, three radii",
+    "exercises": "delta in the G1 fit model",
+    "would_catch": "a delta measured from the wrong floor",
+    "passes": true,
+    "rows": [
+      {
+        "a_um": 3.0,
+        "delta": 178.61202878916896,
+        "ge_crit": true,
+        "bias_pct": 9.149720680620854
+      },
+      {
+        "a_um": 3.5,
+        "delta": 180.39700516220492,
+        "ge_crit": true,
+        "bias_pct": 5.620543872403272
+      },
+      {
+        "a_um": 4.0,
+        "delta": 180.10684751287104,
+        "ge_crit": true,
+        "bias_pct": 6.1071389519588015
+      }
+    ]
+  },
+  "negative_arm_M": {
+    "requires": "b = 0 and delta < 0.01, three radii",
+    "exercises": "the wiring and the fast-vs-reference agreement; the truth is a start, so it cannot test the search",
+    "would_catch": "a generator/fit mismatch at the matched geometry",
+    "passes": true,
+    "note": "b = 0 and delta ~ 0 are CONSTRUCTED here, not a finding",
+    "rows": [
+      {
+        "a_um": 3.0,
+        "bias_pct": -1.0650337278761413e-07,
+        "delta": 7.424908402710106e-16,
+        "SNR10": 320.4137458376716
+      },
+      {
+        "a_um": 3.5,
+        "bias_pct": -9.180334270553203e-08,
+        "delta": 2.4324133764175356e-16,
+        "SNR10": 353.5113885432057
+      },
+      {
+        "a_um": 4.0,
+        "bias_pct": -7.167394455720455e-08,
+        "delta": 3.8956430141180896e-16,
+        "SNR10": 335.19037085055004
+      }
+    ]
+  }
+}
