@@ -1,0 +1,94 @@
+{
+  "exp": "e1e_part_e",
+  "run_id": "task0",
+  "git": {
+    "commit": "59ef4a308180f16466714f24eb328cc6b24e6661",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_e/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "59ef4a308180f16466714f24eb328cc6b24e6661",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "purpose": "Part E task 0: geometry table, descriptive outputs, f, gate",
+    "geometries": {
+      "G1": [
+        0.5,
+        0.5
+      ],
+      "eps_0.40": [
+        0.5,
+        0.4
+      ],
+      "eps_0.45": [
+        0.5,
+        0.45
+      ],
+      "eps_0.55": [
+        0.5,
+        0.55
+      ],
+      "eps_0.60": [
+        0.5,
+        0.6
+      ],
+      "NA_0.45": [
+        0.45,
+        0.5
+      ],
+      "NA_0.55": [
+        0.55,
+        0.5
+      ],
+      "G0": [
+        0.62,
+        0.3
+      ],
+      "cone": [
+        0.5,
+        null
+      ]
+    },
+    "phi_reference": 0.20805190334187237,
+    "budget_h": 7.0
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 77.65,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "f": 2.241493477070851,
+    "wall_h": 0.0215
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_e.py",
+    "task0"
+  ]
+}
