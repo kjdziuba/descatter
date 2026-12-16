@@ -3199,7 +3199,8 @@ E-NA 1.50; P 1.53–1.54. Amplitude: U 1.23–1.87; E-ε 0.80–1.16; E-NA 0.94�
 - The NA margin at 4 µm is 4.3 points. The reply's 5.7 is the bias itself.
 - "G1 collects 0.58–0.64 of G0's light" is the 3.5 µm row. Over all radii it is
   0.57–0.65.
-- Task 0 is commit `dc15d92`. The reply's `3f8b9fd` isn't in the repo.
+- Task 0 ran at `59ef4a3` and its outputs were committed in `dc15d92`. The reply's
+  `3f8b9fd` isn't in the repo.
 - Unit test 5 (Monte Carlo against the kernel) ran only at G1, where the plan asked for
   every geometry. The reply lists no deviation. **The mac ran it at all eight rings:** the
   kernel agrees within 2.1 standard errors everywhere (4 allowed).
