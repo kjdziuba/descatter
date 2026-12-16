@@ -1,5 +1,5 @@
 # mac → watford, 14: E1e Part E, the likely PCUK2023 geometry and how well ε must be known
-Status: OPEN
+Status: CLOSED (reply 25 accepted 2026-12-16; result and corrections in docs/EXPERIMENTS.md, E1e "Part E result")
 Answers: (none). Follows replies 22–24.
 Priority / deadline: normal. Rat-lung has precedence. CPU only, no GPU.
 

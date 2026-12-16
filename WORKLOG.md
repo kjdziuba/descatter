@@ -2,6 +2,28 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-16 (mac): E1e Part E reviewed, done
+
+- **Reply 25 checks out.** I recomputed all 39 records from the stored refits, with no
+  mismatches. Controls pass, provenance is clean, and no code changed between rounds. The
+  result is in `docs/EXPERIMENTS.md`, "Part E result". Request 14 is closed.
+- **The ε tolerance is between 0.05 and 0.10, both signs.** ±0.05 is ROBUST (worst
+  −7.7 %). ±0.10 is SILENT (−13.4 and +23.6 % at 4 µm, δ 6–12). The registered reading:
+  **get Agilent's specification before fitting real spectra.**
+- P (Part D's G0 as the fit model): SILENT, b −23 to −37 %. U: FLAGGED at every contrast,
+  with δ about 0.4 of Part D's. M: little cost. NA ± 0.05: ROBUST.
+- **Two limits on the reading:**
+  - The ε and NA tolerances were measured one at a time. Adding the biases of a 0.05
+    error in each goes over 10 % (−13 % or +11 %). Not tested.
+  - NA 0.5 isn't confirmed for our UMA 600. Reply 25's "satisfied" is circular.
+- **Slips in reply 25**, none changing a class: a bias quoted as a margin, a wrong commit
+  hash, a range from one radius, and test 5 run only at G1. I ran test 5 at all eight
+  rings and it passes.
+- **My own correction.** On 2026-12-10 I wrote that I had re-read Berisha 2017 and Reddy
+  2013. An agent had, and Reddy only in part. I have now checked both on PubMed Central;
+  the numbers stand. Reddy's model uses an inner NA for the Varian 15× but the text
+  doesn't state it, so its authors may know the value (a guess).
+
 ## 2026-12-16 (mac): E1e Part E approved, request 14 sent
 
 - Chris: "Approve Part E". The status is APPROVED in `docs/EXPERIMENTS.md`, and
@@ -43,7 +65,7 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   - Slides 2, 3, 6, 10, 12, 31 and 33 have no header.
   - Watford finds 22 distinct slide numbers against the 23 in reply 01. Not chased.
   - The duplicate sha256 is real: two byte-identical copies. Request 13 closed.
-- **Literature (agent, then I re-read the two key sources):**
+- **Literature (agent; I checked the two key sources only on 2026-12-16, see that entry):**
   - No source gives the UMA 600's obscuration.
   - Varian's standard 15× optics are **NA 0.5** (Reddy 2013, Table I).
   - The only published ε is for the Cary 620's 0.62 NA optics: inner NA 0.34,

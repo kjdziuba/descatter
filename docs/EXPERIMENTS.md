@@ -1427,9 +1427,13 @@ wax index rescales the radius by the same fraction, by an exact symmetry. See
 "Part B result". (Part B was stopped once at the smoke, reply 17, and resumed with
 18 workers.) **Part C DONE, MIXED** (reply 19, `e3b5f01`, mac review 2026-12-04):
 size spread ROBUST, the modelled aperture FLAGGED at every contrast, nothing SILENT.
-See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED). **Part D APPROVED**
-(Chris, 2026-12-09): an aperture-aware fit, with a Cassegrain-like annulus in place
-of Part C's cone. Request `comms/2026-12-09_mac_to_watford_12.md`.
+See "Part C result". Request `comms/2026-12-04_mac_to_watford_10.md` (CLOSED). **Part D DONE**
+(reply 22, mac review 2026-12-10): ignoring the aperture is FLAGGED, and a wrong
+aperture model is SILENT. See "Part D result". Request
+`comms/2026-12-09_mac_to_watford_12.md` (CLOSED). **Part E DONE** (reply 25, mac review
+2026-12-16): at the likely PCUK2023 geometry the obscuration ε must be known to about
+±0.05; ±0.10 is SILENT. See "Part E result". Request
+`comms/2026-12-16_mac_to_watford_14.md` (CLOSED).
 Requests: Part A `comms/2026-12-03_mac_to_watford_07.md` (CLOSED); x1
 `comms/2026-12-04_mac_to_watford_08.md` (CLOSED); Part B `comms/2026-12-04_mac_to_watford_09.md` (CLOSED). Chris approved Part A, not the reading
 thresholds below, which the mac wrote before any run.
@@ -2848,13 +2852,17 @@ cubes but no header, so their instrument isn't confirmed (a guess: the same camp
 - **No header records the NA, the obscuration, the pixel size or the substrate.**
   Both optical numbers must come from the literature or the manufacturer.
 
-**Literature on the NA and ε** (mac, 2026-12-10; a search agent, then the mac re-read
-the two key sources on PMC and matched them on PubMed):
+**Literature on the NA and ε** (mac, 2026-12-10, from a search agent):
+- **Correction (mac, 2026-12-16).** This section first said that the mac had re-read the
+  two key sources. It hadn't: an agent read them, and Reddy et al. only in part. The mac
+  has since checked both against the PubMed Central full text. Berisha et al. §4.1 and
+  Reddy et al. Table I say what is reported here. Reddy et al. use an inner NA in their
+  model (Appendix), but the text gives no value for it. The figures weren't checked.
 - **No source gives the obscuration of the UMA 600's 15× objective or condenser.**
 - **NA: the standard Varian 15× optics are NA 0.5, not 0.62.** Reddy et al. 2013
   (doi:10.1366/11-06568), Table I: a Varian 7000 with a UMA-400 has a 15× condenser
   and objective at NA 0.5, with a 5.5 µm pixel. Three more sources were reported by
-  the agent but not re-read by the mac:
+  the agent but not read by the mac:
   - Kole et al. 2012 (doi:10.1021/ac302513f), 0.5 NA;
   - Sreedhar et al. 2015 (doi:10.3791/52332), 0.5 NA;
   - an Agilent app note (5991-5228JAJP, 2014): 15× 0.5 NA in standard magnification
@@ -2897,7 +2905,8 @@ same fault (Part B main, Part C main). `round1/run.json` is clean at start.
 
 ### Part E: the likely PCUK2023 geometry (NA 0.5, ε 0.5) and how well ε must be known
 
-**Status: APPROVED** (Chris, 2026-12-16: "Approve Part E", relayed by the mac).
+**Status: DONE** (2026-12-16; see "Part E result" below). **APPROVED** (Chris,
+2026-12-16: "Approve Part E", relayed by the mac).
 Drafted by the mac on 2026-12-10 at his request ("Draft NA 0.5 rerun"). Request:
 `comms/2026-12-16_mac_to_watford_14.md`; the result will be reply 25.
 
@@ -3075,6 +3084,139 @@ Part D expectations were wrong):
   under 1 MB each. No installs.
 - Clean, committed tree at every launch. Use the structural fix from `36c4319`: no
   write into `results/` before a Run opens. Rat-lung has precedence.
+
+### Part E result (DONE, 2026-12-16; reviewed by the mac the same day)
+
+Reply `comms/2026-12-16_watford_to_mac_25.md`; results in `results/e1e_part_e/`
+(`8666491`). 33 cases and 6 control fits, none capped. Wall 6.114 h of the 7 h cap:
+task 0 0.022, round 1 2.058, round 2 2.059, round 3 1.975.
+
+**The mac recomputed all 39 records from the stored refits**: the global best refit,
+b, δ, the class, δ/b², SNR₁₀, the number of local minima, and the ratios to Part D's
+U. There are no mismatches. No best fit has a parameter on a bound, and none sits
+above its profile's minimum. The case solver and the generator are the same as
+Part D's apart from the geometry table and two extra φ outputs (mac's diff).
+
+**Controls: all pass** (round 1, before any E or P case).
+
+| control | required | got |
+|---|---|---|
+| positive, bias | b = +7.0 ± 0.1 %, χ² ≤ 1e-3 | +7.000 % at all three radii, χ² 2e-16 – 7e-16 |
+| positive, misfit | δ ≥ 45.8 | 178.6 / 180.4 / 180.1 |
+| negative (arm M) | b = 0, δ < 0.01 | \|b\| ≤ 1.1e-7 %, δ 2e-16 – 7e-16; φ̂ within 1e-10 of 0.2081 |
+
+**Result** (b and δ at a = 3 / 3.5 / 4 µm; data at G1; Δ = +0.06 unless stated):
+
+| arm | b (%) | δ | classes per radius | arm class |
+|---|---|---|---|---|
+| **ε 0.40 (−0.10)** | −1.0 / −6.6 / −13.4 | 4.0 / 5.6 / 5.8 | R / R / S | **SILENT** |
+| **ε 0.45 (−0.05)** | −0.3 / −3.9 / −7.7 | 1.1 / 1.5 / 1.8 | R / R / R | **ROBUST** |
+| **ε 0.55 (+0.05)** | −0.3 / +6.4 / +5.4 | 1.2 / 1.6 / 2.9 | R / R / R | **ROBUST** |
+| **ε 0.60 (+0.10)** | −1.2 / +13.9 / +23.6 | 5.0 / 7.0 / 12.2 | R / S / S | **SILENT** |
+| P, Part D's G0 in the fit | −25.5 / −37.3 / −22.7 | 35.0 / 53.8 / 69.1 | S / F / F | **SILENT** |
+| U, aperture ignored, Δ −0.04 | −12.9 / −18.4 / −23.4 | 174 / 292 / 447 | F / F / F | **FLAGGED** |
+| U, Δ +0.06 | −15.3 / −28.3 / −37.5 | 130 / 207 / 322 | F / F / F | **FLAGGED** |
+| U, Δ +0.10 | −13.9 / −29.3 / −38.6 | 151 / 234 / 365 | F / F / F | **FLAGGED** |
+| M, matched | 0 / 0 / 0 | ~1e-16 | (constructed) | (no information) |
+| E-NA, NA 0.45 | +1.3 / +4.9 / +5.7 | 1.6 / 1.7 / 1.9 | R / R / R | **ROBUST** |
+| E-NA, NA 0.55 | −0.9 / −3.2 / −5.4 | 1.3 / 1.5 / 1.6 | R / R / R | **ROBUST** |
+
+**The ε tolerance: between 0.05 and 0.10, for both signs.**
+
+**M's cost.** SNR₁₀ 320 / 354 / 335, which is 1.01 / 0.94 / 0.89 of Part B
+(**"little"** at every radius) and 1.10 / 1.19 / 1.19 of Part D's M.
+
+**Margins and δ/b²** (against 10 %, δ_crit 45.8 and 4,580):
+- ε ± 0.05 is ROBUST with 2.3 points to spare at worst (ε 0.45 at 4 µm). The next
+  tightest is 3.6 points (ε 0.55 at 3.5 µm).
+- The failing ε cases miss δ_crit by 34–40. Their δ/b² is 220–362, so a larger ε error
+  of the same shape stays SILENT.
+- E-NA: at least 4.3 points to spare (NA 0.45 at 4 µm).
+- P: SILENT because of 3 µm alone, where δ is 10.8 short of δ_crit. At 3.5 and 4 µm it
+  is flagged, but only at 1.2 and 1.5 × δ_crit.
+- U: δ is 2.8–9.8 × δ_crit. δ/b² is below 4,580 in four of nine cases (3.5 and 4 µm at
+  both positive contrasts), against one of nine in Part D.
+
+**Part D's list** (best fits). φ̂ against 0.2081: U 0.169–0.187; E-ε 0.204–0.212;
+E-NA 0.207–0.209; P 0.192–0.210. n̂∞: U 1.41–1.57 (tracks the contrast); E-ε 1.49–1.51;
+E-NA 1.50; P 1.53–1.54. Amplitude: U 1.23–1.87; E-ε 0.80–1.16; E-NA 0.94–1.06; P 1.28–1.70.
+|f̂_β − 0.1| ≤ 0.004 in every case. Largest residual: U 1.8–3.0σ; P 0.8–1.2σ; E
+0.15–0.59σ. One local minimum in every case except U at Δ +0.10, 4 µm and P at 3.5 µm
+(two each). P's second minimum is at b = −11.6 % with δ 64.5, against −37.3 % with 53.8.
+
+**U against Part D's U** (same contrast and radius):
+
+| Δ | b ratio at 3 / 3.5 / 4 µm | δ ratio |
+|---|---|---|
+| −0.04 | 0.38 / 0.60 / 0.71 | 0.40 / 0.41 / 0.43 |
+| +0.06 | 0.87 / 0.92 / 0.95 | 0.37 / 0.38 / 0.39 |
+| +0.10 | 0.90 / 0.98 / 0.98 | 0.37 / 0.39 / 0.39 |
+
+**Reading.**
+1. **ε has to be known to about ±0.05, and nothing warns you if it isn't.** At ±0.10
+   the radius is wrong by 13–24 % at 4 µm with δ at 6–12, far below 45.8.
+   - Straight-line interpolation puts the 10 % crossing at about −0.07, and at +0.06
+     to +0.07. That is a guess, not a result: b isn't linear in ε.
+   - The 3 µm sphere hardly feels ε (|b| ≤ 1.2 % at every offset). The failures are at
+     3.5 µm (one sign) and 4 µm (both).
+2. **The ±0.05 tolerances for ε and the NA each hold alone, not together.** Part E
+   changes one at a time. Adding the measured biases gives −13.1 % at 4 µm for
+   (NA 0.55, ε 0.45), and +11.3 / +11.1 % at 3.5 / 4 µm for (NA 0.45, ε 0.55). Both are
+   over 10 %. That sum assumes the errors add, which is **not tested**. So both
+   numbers should come from the manufacturer.
+3. **The NA isn't settled.** Reply 25 calls the NA requirement "satisfied" because the
+   literature's 0.5 is inside the tolerance. But 0.5 is the value G1 was built on, so
+   that is circular. What Part E shows is that an NA error up to ±0.05 is tolerable. That
+   our 15× is NA 0.5 rests on a UMA-400 (Reddy 2013), not on our UMA 600.
+4. **Using the Cary 620 placeholder would have broken the radius** by 23–37 %, if G1 is
+   right. The warning is absent at 3 µm and weak at 3.5 and 4 µm.
+5. **Ignoring the aperture is still FLAGGED, but the flag is weaker than at G0.** δ falls
+   to 0.37–0.43 of Part D's, while at positive contrast the bias keeps 0.87–0.98 of its
+   size. The bias shrinks much more at Δ −0.04, which is still the only negative
+   contrast, so that stays confounded with the sign. E1d's caveat also stands: δ will be
+   large on real data anyway.
+6. **A matched model costs little, but ±10 % is still marginal at tissue SNR.** It needs
+   an SNR of 320–354 against tissue's 295. Part D's G0 needed 281–298.
+
+**Against the decision table.**
+- "ε ± 0.05 ROBUST, ± 0.10 not": **met.** The literature isn't enough; get Agilent's
+  specification before fitting real spectra.
+- "P not ROBUST": **met.** G0 must not be used as the instrument model.
+- "Any SILENT": P and ε ± 0.10 are closed in that form.
+- "U ROBUST at G1" and "M's cost large": **not met.**
+
+**Mac's expectations, scored.**
+- U FLAGGED: **right.** |b| at 0.7–1 × Part D's: right at the positive contrasts,
+  **wrong** at −0.04 (0.38–0.71).
+- M little cost: **right.**
+- ε ± 0.05 ROBUST: **right.** ± 0.10 mixed: **wrong**, both fail. The + side fails
+  harder: right.
+- P SILENT: **right.**
+- E-NA ROBUST: **right.** Thin margins at 4 µm: 4.3 and 4.6 points, wider than Part D's
+  2.8 and 3.8.
+
+**Corrections to reply 25** (none changes a class or the tolerance):
+- The NA margin at 4 µm is 4.3 points. The reply's 5.7 is the bias itself.
+- "G1 collects 0.58–0.64 of G0's light" is the 3.5 µm row. Over all radii it is
+  0.57–0.65.
+- Task 0 is commit `dc15d92`. The reply's `3f8b9fd` isn't in the repo.
+- Unit test 5 (Monte Carlo against the kernel) ran only at G1, where the plan asked for
+  every geometry. The reply lists no deviation. **The mac ran it at all eight rings:** the
+  kernel agrees within 2.1 standard errors everywhere (4 allowed).
+  - The deliberately wrong weighting is barely caught on narrow rings: 4.3 standard
+    errors at G1 against a threshold of 4, and only 2.2 at ε 0.55 and 1.2 at NA 0.45. So
+    test 5 can't police the weighting there. Test 7 does, at G1 (it must differ by ≥ 1e-3;
+    watford reports a pass). Any later test 5 needs more samples.
+- The plan's table gives NA 0.55's θ_out as 22.4°; it is 22.45°. Mac's rounding.
+
+**Seen in passing, not registered.** The misfit control's 1σ ripple moves the matched fit
+by +9.1 / +5.6 / +6.1 %, against +6.3 / +2.4 / +3.3 % at G0. So the Part D lead, that
+modelling the aperture protects against unmodelled structure, is weaker at G1.
+
+**Provenance.** Task 0 ran at `59ef4a3`, and rounds 1–3 at `dc15d92`, `0485cf6` and
+`5a520ea`. All four were clean at start with no commit change during the run, and no file
+in `scripts/`, `descatter/` or `tests/` changed after `59ef4a3`. The unit tests (58
+passed) are watford's report; the mac ran only test 5.
 
 ## E2: regression vs posterior sampling on simulations (H2)
 
