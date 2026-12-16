@@ -1,0 +1,253 @@
+{
+  "exp": "e1e_part_e",
+  "run_id": "round2",
+  "git": {
+    "commit": "0485cf6d88f086b87b1fb9dffaaf328de2011f15",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e1e_part_e/round2_cases.jsonl",
+      "?? results/e1e_part_e/round2_projection.json"
+    ]
+  },
+  "git_at_start": {
+    "commit": "0485cf6d88f086b87b1fb9dffaaf328de2011f15",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "n_m": 1.44,
+    "geometries": {
+      "G1": [
+        0.5,
+        0.5
+      ],
+      "eps_0.40": [
+        0.5,
+        0.4
+      ],
+      "eps_0.45": [
+        0.5,
+        0.45
+      ],
+      "eps_0.55": [
+        0.5,
+        0.55
+      ],
+      "eps_0.60": [
+        0.5,
+        0.6
+      ],
+      "NA_0.45": [
+        0.45,
+        0.5
+      ],
+      "NA_0.55": [
+        0.55,
+        0.5
+      ],
+      "G0": [
+        0.62,
+        0.3
+      ],
+      "cone": [
+        0.5,
+        null
+      ]
+    },
+    "data_geometry": "G1",
+    "phi_reference": 0.20805190334187237,
+    "delta_crit": 45.8,
+    "seed_base": 998000,
+    "cap_h": 4.9208,
+    "workers": 18,
+    "jobs": [
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.40",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "eps_0.40_a3.0",
+        "seed": 998200,
+        "fit_geometry": "eps_0.40"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.40",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "eps_0.40_a3.5",
+        "seed": 998201,
+        "fit_geometry": "eps_0.40"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.40",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "eps_0.40_a4.0",
+        "seed": 998202,
+        "fit_geometry": "eps_0.40"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.45",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "eps_0.45_a3.0",
+        "seed": 998203,
+        "fit_geometry": "eps_0.45"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.45",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "eps_0.45_a3.5",
+        "seed": 998204,
+        "fit_geometry": "eps_0.45"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.45",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "eps_0.45_a4.0",
+        "seed": 998205,
+        "fit_geometry": "eps_0.45"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.55",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "eps_0.55_a3.0",
+        "seed": 998206,
+        "fit_geometry": "eps_0.55"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.55",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "eps_0.55_a3.5",
+        "seed": 998207,
+        "fit_geometry": "eps_0.55"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.55",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "eps_0.55_a4.0",
+        "seed": 998208,
+        "fit_geometry": "eps_0.55"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.60",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "eps_0.60_a3.0",
+        "seed": 998209,
+        "fit_geometry": "eps_0.60"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.60",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "eps_0.60_a3.5",
+        "seed": 998210,
+        "fit_geometry": "eps_0.60"
+      },
+      {
+        "kind": "case",
+        "arm": "E-eps:eps_0.60",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "eps_0.60_a4.0",
+        "seed": 998211,
+        "fit_geometry": "eps_0.60"
+      },
+      {
+        "kind": "case",
+        "arm": "P:G0",
+        "delta": 0.06,
+        "a_um": 3.0,
+        "label": "P_G0_a3.0",
+        "seed": 998212,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "case",
+        "arm": "P:G0",
+        "delta": 0.06,
+        "a_um": 3.5,
+        "label": "P_G0_a3.5",
+        "seed": 998213,
+        "fit_geometry": "G0"
+      },
+      {
+        "kind": "case",
+        "arm": "P:G0",
+        "delta": 0.06,
+        "a_um": 4.0,
+        "label": "P_G0_a4.0",
+        "seed": 998214,
+        "fit_geometry": "G0"
+      }
+    ],
+    "stage": "round2",
+    "projection": {
+      "slowest_prev_case_h": 2.0573055555555557,
+      "rounds": 1,
+      "spent": {
+        "task0": 0.0215,
+        "round1": 2.0577,
+        "round2": 0.0,
+        "round3": 0.0,
+        "total_h": 2.0792,
+        "remaining_h": 4.9208
+      },
+      "gate_total_h": 4.136505555555556,
+      "budget_h": 7.0,
+      "over_budget": false
+    },
+    "write_after_open": "round2_projection.json"
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "wall_time_s": 7412.808,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "wall_h": 2.059,
+    "cases": 15
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter/scripts/e1e_part_e.py",
+    "round2"
+  ]
+}
