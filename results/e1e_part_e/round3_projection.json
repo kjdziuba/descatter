@@ -1,0 +1,15 @@
+{
+  "slowest_prev_case_h": 2.058638888888889,
+  "rounds": 1,
+  "spent": {
+    "task0": 0.0215,
+    "round1": 2.0577,
+    "round2": 2.059,
+    "round3": 0.0,
+    "total_h": 4.1382,
+    "remaining_h": 2.8617999999999997
+  },
+  "gate_total_h": 6.196838888888889,
+  "budget_h": 7.0,
+  "over_budget": false
+}
