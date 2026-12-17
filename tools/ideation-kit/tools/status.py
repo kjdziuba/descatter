@@ -83,7 +83,7 @@ def write_status(rows):
             agents[aid] = a
     lines = ["# STATUS (live index of the ideation run)", "",
              f"Updated {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC. Open any file below to peek.", "",
-             "| Output | Status | Model / effort | File |", "|---|---|---|---|"]
+             "| Output | Status | Model / effort | File | Chat |", "|---|---|---|---|---|"]
     for p in rows:
         rel = p.relative_to(OUT) if str(p).startswith(str(OUT)) else p
         aid = p.stem
@@ -92,7 +92,12 @@ def write_status(rows):
         status = "done" if ok else (a.get("status") or ("todo" if not p.exists() else "in progress / incomplete"))
         me = " / ".join(x for x in (a.get("model"), a.get("effort")) if x) or ""
         link = f"[{rel}]({rel})" if p.exists() else ""
-        lines.append(f"| {rel} | {status} | {me} | {link} |")
+        tr = OUT / "transcripts" / (str(rel)[:-3].replace("/", "_") + ".md")
+        chat = f"[chat](transcripts/{tr.name})" if tr.exists() else ""
+        lines.append(f"| {rel} | {status} | {me} | {link} | {chat} |")
+    orch = sorted((OUT / "transcripts").glob("orchestrator_*.md")) if (OUT / "transcripts").exists() else []
+    if orch:
+        lines += ["", "Orchestrator chats: " + ", ".join(f"[{o.stem}](transcripts/{o.name})" for o in orch)]
     gates = sorted((OUT / "gates").glob("*")) if (OUT / "gates").exists() else []
     if gates:
         lines += ["", "Gates and briefs: " + ", ".join(f"[{g.name}](gates/{g.name})" for g in gates)]

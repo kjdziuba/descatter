@@ -172,6 +172,15 @@ writes `outputs/gates/explain_lessons.md` with suggested edits to his
 - Either way: an agent whose output passes `tools/status.py --check` is never
   re-run; at most the agents in flight when the limit hit are repeated.
 
+## Reading the agents' chats
+
+`run.sh` starts `tools/watch_transcripts.sh`, which every 2 minutes turns the
+Claude Code session logs of this folder (`~/.claude/projects/...`) into
+readable Markdown, one file per agent and stage, in `outputs/transcripts/`
+(prompt, thinking where the log keeps it, messages, tool calls, shortened tool
+results), and refreshes `outputs/STATUS.md`, which links each output and its chat.
+It only reads the logs, so it cannot disturb the run.
+
 ## Output conventions (all agents)
 
 - Markdown with a YAML header: `agent_id`, `stage`, `question`, `model`,

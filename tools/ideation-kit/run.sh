@@ -36,6 +36,10 @@ PROMPT="$(cat LAUNCH_PROMPT.md)
 HEADLESS = yes
 VARIANT = $VARIANT"
 
+# Live index and readable chats for every agent (outputs/STATUS.md, outputs/transcripts/)
+tools/watch_transcripts.sh & WATCH=$!
+trap 'kill $WATCH 2>/dev/null; PY=python3; command -v python3.12 >/dev/null && PY=python3.12; $PY tools/transcripts.py >/dev/null 2>&1; $PY tools/status.py --write >/dev/null 2>&1' EXIT
+
 try=0
 while [ "$try" -lt "$MAX_TRIES" ]; do
   try=$((try+1))
