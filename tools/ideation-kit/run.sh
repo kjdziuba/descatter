@@ -22,6 +22,12 @@ MAX_TRIES="${MAX_TRIES:-14}"
 DESCATTER="${DESCATTER:-../descatter}"
 TOKENIZATION="${TOKENIZATION:-../spectral-tokenization}"
 mkdir -p outputs/logs outputs/gates
+# Refuse to start a second copy (a double start wastes allowance and races on files).
+LOCK=outputs/run.lock
+if [ -f "$LOCK" ] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; then
+  echo "Another run is already active (PID $(cat "$LOCK")). Not starting a second one."; exit 3
+fi
+echo $$ > "$LOCK"
 # Pin the Fable version the agents get when the orchestrator asks for "fable"
 # (older Claude Code builds map "fable" to 5.1).
 export ANTHROPIC_DEFAULT_FABLE_MODEL="${ANTHROPIC_DEFAULT_FABLE_MODEL:-claude-fable-5-2}"
@@ -41,7 +47,7 @@ VARIANT = $VARIANT"
 
 # Live index and readable chats for every agent (outputs/STATUS.md, outputs/transcripts/)
 tools/watch_transcripts.sh & WATCH=$!
-trap 'kill $WATCH 2>/dev/null; PY=python3; command -v python3.12 >/dev/null && PY=python3.12; $PY tools/transcripts.py >/dev/null 2>&1; $PY tools/status.py --write >/dev/null 2>&1' EXIT
+trap 'rm -f outputs/run.lock; kill $WATCH 2>/dev/null; PY=python3; command -v python3.12 >/dev/null && PY=python3.12; $PY tools/transcripts.py >/dev/null 2>&1; $PY tools/status.py --write >/dev/null 2>&1' EXIT
 
 try=0
 while [ "$try" -lt "$MAX_TRIES" ]; do
