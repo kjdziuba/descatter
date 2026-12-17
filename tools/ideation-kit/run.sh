@@ -22,6 +22,9 @@ MAX_TRIES="${MAX_TRIES:-14}"
 DESCATTER="${DESCATTER:-../descatter}"
 TOKENIZATION="${TOKENIZATION:-../spectral-tokenization}"
 mkdir -p outputs/logs outputs/gates
+# Pin the Fable version the agents get when the orchestrator asks for "fable"
+# (older Claude Code builds map "fable" to 5.1).
+export ANTHROPIC_DEFAULT_FABLE_MODEL="${ANTHROPIC_DEFAULT_FABLE_MODEL:-claude-fable-5-2}"
 
 notify() {  # desktop notification on a Mac; plain echo elsewhere
   echo "[$(date '+%F %T')] $1"
