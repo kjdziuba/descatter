@@ -84,8 +84,7 @@ def main():
             if not name:
                 continue
             target = OUT / (name + ".md")
-            if target.exists() and name.startswith("orchestrator_") is False and target.read_text(encoding="utf-8", errors="replace").count("\n") > text.count("\n"):
-                continue  # keep the longer transcript if an agent was re-dispatched
+            # logs are processed oldest first, so a re-dispatched agent's newest chat wins
             target.write_text(text, encoding="utf-8")
             n += 1
     print("wrote %d transcripts to %s" % (n, OUT.relative_to(KIT)))

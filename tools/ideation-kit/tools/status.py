@@ -78,16 +78,19 @@ def write_status(rows):
         try: state = json.loads(sp.read_text())
         except Exception: state = {}
     agents = {}
-    for st in (state.get("stages") or {}).values():
+    for sk, st in (state.get("stages") or {}).items():
         for aid, a in (st.get("agents") or {}).items():
-            agents[aid] = a
+            agents[(sk, aid)] = a
     lines = ["# STATUS (live index of the ideation run)", "",
              f"Updated {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC. Open any file below to peek.", "",
              "| Output | Status | Model / effort | File | Chat |", "|---|---|---|---|---|"]
     for p in rows:
         rel = p.relative_to(OUT) if str(p).startswith(str(OUT)) else p
         aid = p.stem
-        a = agents.get(aid) or agents.get(str(rel)) or {}
+        srel = str(rel)
+        sk = ("s0" if srel.startswith("00_") else "s1" if "/r1/" in srel else "s2" if ("/r2/" in srel or srel.endswith("shortlist.md"))
+              else "s3" if "/checks/" in srel else "s4" if srel.startswith("final/") else "")
+        a = agents.get((sk, aid)) or agents.get((sk, srel)) or {}
         ok = not check(p)
         status = "done" if ok else (a.get("status") or ("todo" if not p.exists() else "in progress / incomplete"))
         me = " / ".join(x for x in (a.get("model"), a.get("effort")) if x) or ""
