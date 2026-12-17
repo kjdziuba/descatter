@@ -3,6 +3,7 @@
 
 Usage:
   python3 tools/status.py            # table of every expected output
+  python3 tools/status.py --write    # also (re)write outputs/STATUS.md, a live index
   python3 tools/status.py --check F  # exit 0 if F follows its template
 Standard library only.
 """
@@ -69,6 +70,34 @@ def expected():
     e += [OUT / "final" / "synthesis.md", OUT / "final" / "redteam.md"]
     return e
 
+def write_status(rows):
+    import json, datetime
+    state = {}
+    sp = OUT / "STATE.json"
+    if sp.exists():
+        try: state = json.loads(sp.read_text())
+        except Exception: state = {}
+    agents = {}
+    for st in (state.get("stages") or {}).values():
+        for aid, a in (st.get("agents") or {}).items():
+            agents[aid] = a
+    lines = ["# STATUS (live index of the ideation run)", "",
+             f"Updated {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC. Open any file below to peek.", "",
+             "| Output | Status | Model / effort | File |", "|---|---|---|---|"]
+    for p in rows:
+        rel = p.relative_to(OUT) if str(p).startswith(str(OUT)) else p
+        aid = p.stem
+        a = agents.get(aid) or agents.get(str(rel)) or {}
+        ok = not check(p)
+        status = "done" if ok else (a.get("status") or ("todo" if not p.exists() else "in progress / incomplete"))
+        me = " / ".join(x for x in (a.get("model"), a.get("effort")) if x) or ""
+        link = f"[{rel}]({rel})" if p.exists() else ""
+        lines.append(f"| {rel} | {status} | {me} | {link} |")
+    gates = sorted((OUT / "gates").glob("*")) if (OUT / "gates").exists() else []
+    if gates:
+        lines += ["", "Gates and briefs: " + ", ".join(f"[{g.name}](gates/{g.name})" for g in gates)]
+    (OUT / "STATUS.md").write_text("\n".join(lines) + "\n")
+
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--check":
         probs = check(Path(sys.argv[2]))
@@ -82,6 +111,10 @@ def main():
         done += ok
         print(f"{'done' if ok else 'todo':5} {p.relative_to(KIT)}" + ("" if ok or probs == ['missing'] else "   <- " + " | ".join(probs)))
     print(f"\n{done}/{len(rows)} outputs pass their check")
+    if "--write" in sys.argv:
+        OUT.mkdir(exist_ok=True)
+        write_status(rows)
+        print("wrote outputs/STATUS.md")
 
 if __name__ == "__main__":
     main()

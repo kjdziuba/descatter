@@ -56,6 +56,14 @@ at most 5 at a time.
 - On start, if STATE.json exists, resume from the first stage that is not done.
   Never re-run an agent whose output passes the check.
 
+## Live index for Chris
+
+After you dispatch agents and after each agent finishes, run
+`python3 tools/status.py --write`. It rewrites `outputs/STATUS.md`: one row per
+expected output with status, model/effort (from STATE) and a link, so Chris can
+peek at any agent's file while the run goes on. Record each agent in STATE
+(`stages.<s>.agents.<agent_id>` with status, model, effort) before dispatching it.
+
 ## Gates
 
 Stop at G1, G2 and G3 (see WORKFLOW.md). At every gate:
