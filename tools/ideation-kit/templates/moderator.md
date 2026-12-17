@@ -11,6 +11,7 @@ date: <YYYY-MM-DD>
 
 ## Distinct ideas (table: id, title, proposer(s), votes, rubric scores)
 ## Each idea: strongest attack, answered?, facts corrected
+## Model spec per Q1 survivor
 ## Survivors for Stage 3 (with reasons, including the high-risk pick)
 ## Dissent worth Chris's attention
 ## One paragraph for Chris

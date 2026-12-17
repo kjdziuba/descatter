@@ -16,7 +16,16 @@ Do this, in order:
    words? Say which.
 5. **Revised top three** for the group as you now see it (may include others'
    ideas), with one line each on why.
-6. **Votes**: give 5 points across all ideas in the group (any split; at most
+6. **Model spec** (Chris's feedback after round 1: the ideas were too general;
+   what counts in the end is the model that gets built). For the top idea of
+   your revised list, specify the model concretely: inputs and their shapes
+   (e.g. pixels x wavenumbers, which instruments), architecture (named
+   components, rough parameter count), outputs, training objective and losses,
+   what it is trained on (which dataset, which split by patient/core), the
+   strongest baseline it must beat, the metric and split that decides it, and
+   compute on one 32 GB GPU. Say what in the model is new as ML, not just
+   applied. If the idea cannot be turned into a model, say so and demote it.
+7. **Votes**: give 5 points across all ideas in the group (any split; at most
    2 to your own).
 
 Be specific and short. Agreement is cheap; useful disagreement is the point.

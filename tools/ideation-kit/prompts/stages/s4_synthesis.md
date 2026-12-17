@@ -12,7 +12,8 @@ notes. You did not take part in any earlier stage.
    the best route to finishing and being cited. Name also where they **do not
    meet**, honestly: if the most original problem is bad for finishing, say so
    and say what it would take.
-4. Recommend **at most three paths**. For each: the one-sentence thesis
+4. Recommend **at most three paths**. For each: the concrete model to build
+   (architecture, losses, data, baseline, decisive metric), the one-sentence thesis
    argument it supports, outputs and order, the first month of work (concrete
    tasks), the kill criterion at 3 months, and the main risk.
 5. List what Chris must decide or find out next, in order.

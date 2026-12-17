@@ -14,4 +14,5 @@ date: <YYYY-MM-DD>
 ## Defend or concede
 ## Duplicates in the group
 ## Revised top three for the group
+## Model spec for the top revised idea
 ## Votes (5 points)
