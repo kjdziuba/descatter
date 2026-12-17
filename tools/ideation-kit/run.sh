@@ -31,6 +31,9 @@ echo $$ > "$LOCK"
 # Pin the Fable version the agents get when the orchestrator asks for "fable"
 # (older Claude Code builds map "fable" to 5.1).
 export ANTHROPIC_DEFAULT_FABLE_MODEL="${ANTHROPIC_DEFAULT_FABLE_MODEL:-claude-fable-5-2}"
+# Headless Claude Code stops background agents 10 min after the orchestrator's last turn;
+# round-1 agents need 20-45 min, so wait up to 2 h.
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="${CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS:-7200000}"
 
 notify() {  # desktop notification on a Mac; plain echo elsewhere
   echo "[$(date '+%F %T')] $1"
@@ -77,7 +80,8 @@ while [ "$try" -lt "$MAX_TRIES" ]; do
   fi
   # No gate, not complete: usage limit, network or crash.
   if [ ! -f outputs/AUTO_RESUME ]; then
-    notify "Stopped, probably a usage limit (exit $code; see $log). Run ./run.sh to resume, or ./auto.sh on first"
+    echo "---- last lines of $log ----"; tail -n 15 "$log"
+    notify "Stopped without a gate (exit $code). Cause is in the last lines of $log (usage limit, error or timeout). Run ./run.sh to resume, or ./auto.sh on first"
     exit 2
   fi
   notify "Stopped without a gate (exit $code; see $log). Auto-resume is on: retrying in $WAIT_MIN min"
