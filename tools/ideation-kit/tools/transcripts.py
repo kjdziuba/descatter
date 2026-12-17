@@ -49,8 +49,9 @@ def convert(path):
         return None, None
     first = " ".join(b.get("text", "") for b in blocks(rows[0].get("message")) if b.get("type") == "text")
     m = re.search(r"Write your answer to\s+`?([^\s`]+\.md)", first)
-    name = m.group(1).replace("outputs/", "")[:-3].replace("/", "_") if m else ("orchestrator_" + path.stem[:8])
-    stage = m.group(1).replace("outputs/", "").rsplit("/", 1)[0] if m else "orchestrator"
+    rel = m.group(1).split("outputs/", 1)[-1] if m else ""
+    name = rel[:-3].replace("/", "_") if m else ("orchestrator_" + path.stem[:8])
+    stage = (rel.rsplit("/", 1)[0] if "/" in rel else "stage0") if m else "orchestrator"
     model = next((r["message"].get("model") for r in rows if r.get("type") == "assistant" and r.get("message", {}).get("model")), "?")
     md = ["# Transcript: %s" % name, "", "Stage/folder: `%s` | model: `%s` | log: `%s` | turns: %d" % (stage, model, path.name, len(rows)), ""]
     for i, r in enumerate(rows):
