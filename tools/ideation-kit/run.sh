@@ -58,14 +58,16 @@ while [ "$try" -lt "$MAX_TRIES" ]; do
   if [ -f outputs/RUN_COMPLETE ]; then
     notify "Run complete: outputs/final/synthesis.md"; exit 0
   fi
-  waiting=$(ls outputs/gates/*.waiting 2>/dev/null | head -1)
-  if [ -n "$waiting" ]; then
-    g=$(basename "$waiting" .waiting)
-    if [ ! -f "outputs/gates/$g.go" ]; then
-      notify "Paused at gate $g. Read outputs/gates/${g}_brief.md, then ./go.sh $g and ./run.sh"
-      exit 0
-    fi
-    try=0; continue            # gate already approved: carry on at once
+  # A gate is open if it has a .waiting file and no .go file.
+  open_gate=""
+  for w in outputs/gates/*.waiting; do
+    [ -e "$w" ] || continue
+    g=$(basename "$w" .waiting)
+    [ -f "outputs/gates/$g.go" ] || { open_gate="$g"; break; }
+  done
+  if [ -n "$open_gate" ]; then
+    notify "Paused at gate $open_gate. Read outputs/gates/${open_gate}_brief.md, then ./go.sh $open_gate and ./run.sh"
+    exit 0
   fi
   # No gate, not complete: usage limit, network or crash.
   if [ ! -f outputs/AUTO_RESUME ]; then
