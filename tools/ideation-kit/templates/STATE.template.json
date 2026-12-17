@@ -1,0 +1,16 @@
+{
+  "kit_version": "v1-2026-12-17",
+  "variant": "quality",
+  "started_utc": null,
+  "repo_paths": {"descatter": "../descatter", "tokenization": "../spectral-tokenization"},
+  "usage_readings": [],
+  "stages": {
+    "s0": {"status": "todo", "agents": {}},
+    "s1": {"status": "todo", "agents": {}},
+    "s2": {"status": "todo", "agents": {}},
+    "s3": {"status": "todo", "agents": {}},
+    "s4": {"status": "todo", "agents": {}}
+  },
+  "gates": {"G1": null, "G2": null, "G3": null},
+  "notes": []
+}

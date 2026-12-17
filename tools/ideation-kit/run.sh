@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Runner: starts or resumes the ideation run headless and stops at each gate
+# until you approve it with ./go.sh.
+#
+# If it stops on a usage limit (or any stop that is not a gate):
+#   auto-resume OFF (default): it stops and waits for you to run ./run.sh again.
+#   auto-resume ON:            it waits WAIT_MIN minutes (default 30) and resumes.
+# Toggle any time, even while it is running (checked at every stop):
+#   ./auto.sh on     ./auto.sh off     ./auto.sh      (shows the setting)
+#
+#   ./run.sh                 # run / resume (quality variant)
+#   VARIANT=economy ./run.sh # economy variant
+#   WAIT_MIN=30 MAX_TRIES=14 ./run.sh   # auto-resume spacing and cap (30 min x 14 = 7 h)
+#
+# On a Mac, run it under caffeinate so the laptop does not sleep:
+#   caffeinate -i ./run.sh
+set -u
+cd "$(dirname "$0")"
+VARIANT="${VARIANT:-quality}"
+WAIT_MIN="${WAIT_MIN:-30}"
+MAX_TRIES="${MAX_TRIES:-14}"
+DESCATTER="${DESCATTER:-../descatter}"
+TOKENIZATION="${TOKENIZATION:-../spectral-tokenization}"
+mkdir -p outputs/logs outputs/gates
+
+notify() {  # desktop notification on a Mac; plain echo elsewhere
+  echo "[$(date '+%F %T')] $1"
+  command -v osascript >/dev/null && osascript -e "display notification \"$1\" with title \"Ideation run\"" >/dev/null 2>&1 || true
+}
+
+ADD_DIRS=()
+[ -d "$DESCATTER" ] && ADD_DIRS+=(--add-dir "$DESCATTER")
+[ -d "$TOKENIZATION" ] && ADD_DIRS+=(--add-dir "$TOKENIZATION")
+
+PROMPT="$(cat LAUNCH_PROMPT.md)
+HEADLESS = yes
+VARIANT = $VARIANT"
+
+try=0
+while [ "$try" -lt "$MAX_TRIES" ]; do
+  try=$((try+1))
+  log="outputs/logs/run_$(date -u +%Y%m%dT%H%M%SZ).log"
+  notify "Starting attempt $try (log: $log)"
+  claude -p "$PROMPT" \
+    --model opus --effort high \
+    --permission-mode acceptEdits \
+    --allowedTools "Read" "Write" "Edit" "Glob" "Grep" "WebSearch" "WebFetch" "Agent" "Bash(python3 tools/status.py:*)" \
+    "${ADD_DIRS[@]}" > "$log" 2>&1
+  code=$?
+
+  if [ -f outputs/RUN_COMPLETE ]; then
+    notify "Run complete: outputs/final/synthesis.md"; exit 0
+  fi
+  waiting=$(ls outputs/gates/*.waiting 2>/dev/null | head -1)
+  if [ -n "$waiting" ]; then
+    g=$(basename "$waiting" .waiting)
+    if [ ! -f "outputs/gates/$g.go" ]; then
+      notify "Paused at gate $g. Read outputs/gates/${g}_brief.md, then ./go.sh $g and ./run.sh"
+      exit 0
+    fi
+    try=0; continue            # gate already approved: carry on at once
+  fi
+  # No gate, not complete: usage limit, network or crash.
+  if [ ! -f outputs/AUTO_RESUME ]; then
+    notify "Stopped, probably a usage limit (exit $code; see $log). Run ./run.sh to resume, or ./auto.sh on first"
+    exit 2
+  fi
+  notify "Stopped without a gate (exit $code; see $log). Auto-resume is on: retrying in $WAIT_MIN min"
+  sleep $((WAIT_MIN*60))
+  [ -f outputs/AUTO_RESUME ] || { notify "Auto-resume was turned off while waiting. Run ./run.sh to resume"; exit 2; }
+done
+notify "Gave up after $MAX_TRIES attempts. Check the last log in outputs/logs/"
+exit 1
