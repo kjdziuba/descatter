@@ -9,8 +9,9 @@
     "s1": {"status": "todo", "agents": {}},
     "s2": {"status": "todo", "agents": {}},
     "s3": {"status": "todo", "agents": {}},
+    "s3b": {"status": "todo", "agents": {}},
     "s4": {"status": "todo", "agents": {}}
   },
-  "gates": {"G1": null, "G2": null, "G3": null},
+  "gates": {"G1": null, "G2": null, "G3": null, "G3b": null},
   "notes": []
 }

@@ -13,7 +13,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 OUT = KIT / "outputs"
 TPL = KIT / "templates"
-LIMITS = {"0": 1200, "1": 3000, "2": 1800, "2m": 2500, "3": 1500, "4": 4000}
+LIMITS = {"0": 1200, "1": 3000, "2": 1800, "2m": 2500, "3": 1500, "3b": 2500, "4": 4000}
 YAML_KEYS = ["agent_id", "stage", "question", "model", "effort", "tool_calls_used", "words", "date"]
 ROLES = ["A", "B", "C", "D", "E"]
 
@@ -23,6 +23,8 @@ def template_for(p: Path):
     if "/r1/" in s: return "round1.md", "1"
     if "/r2/" in s: return "round2.md", "2"
     if p.name == "shortlist.md": return "moderator.md", "2m"
+    if "/gaps/checks/" in s: return "prior_art.md", "3"
+    if "/gaps/" in s: return "gap.md", "3b"
     if "/checks/" in s: return ("prior_art.md" if "/q1/" in s else "reality.md"), "3"
     if p.name == "synthesis.md": return "synthesis.md", "4"
     if p.name == "redteam.md": return None, "3"
@@ -67,6 +69,13 @@ def expected():
         e += [OUT / q / "shortlist.md"]
         checks = sorted((OUT / q / "checks").glob("*.md")) if (OUT / q / "checks").exists() else []
         e += checks or [OUT / q / "checks" / "(none yet)"]
+    if (OUT / "gates" / "GAP_ROUND").exists():
+        g = OUT / "q1" / "gaps"
+        designs = sorted(g.glob("GAP-*.md")) if g.exists() else []
+        for d in designs:
+            e += [d, g / "checks" / d.name]
+        if not designs:
+            e += [g / "(none yet)"]
     e += [OUT / "final" / "synthesis.md", OUT / "final" / "redteam.md"]
     return e
 
@@ -89,7 +98,7 @@ def write_status(rows):
         aid = p.stem
         srel = str(rel)
         sk = ("s0" if srel.startswith("00_") else "s1" if "/r1/" in srel else "s2" if ("/r2/" in srel or srel.endswith("shortlist.md"))
-              else "s3" if "/checks/" in srel else "s4" if srel.startswith("final/") else "")
+              else "s3b" if "/gaps/" in srel else "s3" if "/checks/" in srel else "s4" if srel.startswith("final/") else "")
         a = agents.get((sk, aid)) or agents.get((sk, srel)) or {}
         ok = not check(p)
         status = "done" if ok else (a.get("status") or ("todo" if not p.exists() else "in progress / incomplete"))

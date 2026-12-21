@@ -66,7 +66,7 @@ peek at any agent's file while the run goes on. Record each agent in STATE
 
 ## Gates
 
-Stop at G1, G2 and G3 (see WORKFLOW.md). At every gate:
+Stop at G1, G2, G3 and, if Stage 3b runs, G3b (see WORKFLOW.md). At every gate:
 1. dispatch the **explainer** (WORKFLOW.md, "Explainer") to write
    `outputs/gates/<G>_brief.md` and `outputs/gates/<G>_brief_plain.md`;
 2. write `outputs/gates/<G>.waiting` (one line: UTC time);

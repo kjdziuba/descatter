@@ -20,7 +20,7 @@ Then:
    - check every output with `python3 tools/status.py --check <path>`,
      re-dispatch a failed agent once;
    - update STATE after every agent;
-   - stop at gates G1, G2 and G3 and wait for my "go".
+   - stop at gates G1, G2, G3 (and G3b if Stage 3b runs) and wait for my "go".
 4. After the first two Stage 1 agents finish, ask me for the usage reading
    again and re-project the remaining usage against ESTIMATE.md. If the next
    stage will not fit in what is left of the window, stop at the stage

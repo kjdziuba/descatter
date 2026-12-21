@@ -1,7 +1,9 @@
 # Stage 4: where Q1 and Q2 meet
 
 You read the Q1 shortlist, the Q2 shortlist, all Stage 3 checks, and Chris's
-notes. You did not take part in any earlier stage.
+notes, and, if they exist, the Stage 3b gap designs (`outputs/q1/gaps/`) with
+their re-checks. A gap design whose re-check is NOVEL or INCREMENTAL-with-gap
+replaces the original idea's model in your matrix. You did not take part in any earlier stage.
 
 1. Drop or downgrade any Q1 idea the prior-art hunter found ALREADY DONE and
    any Q2 strategy found UNSOUND, saying so.

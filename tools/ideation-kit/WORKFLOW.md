@@ -12,6 +12,8 @@ Stage 2  round 2: cross-talk inside each group of 5
          + 1 convergence moderator per group             -> GATE G2
 Stage 3  checks: prior-art hunters (Q1 survivors),
          reality checks (Q2 survivors)                  -> GATE G3
+Stage 3b (optional) gap round: 1 designer per chosen Q1 gap,
+         + 1 fresh prior-art re-check per design        -> GATE G3b
 Stage 4  where Q1 and Q2 meet (1 synthesis agent)
          + 1 red-team reader of the synthesis
 ```
@@ -38,6 +40,8 @@ shared blind spots.
 | 2 moderators | 2 | Fable 5.2, effort max | Opus 5.5, xhigh |
 | 3 prior-art hunters (Q1) | 6 | Opus 5.5, effort max | 3 x Opus 5.5, xhigh |
 | 3 reality checks (Q2) | 3 | Opus 5.5, effort max | 2 x Opus 5.5, xhigh |
+| 3b gap designers (Q1) | 1 per chosen gap (default 4) | **Fable 5.2, effort max** | Opus 5.5, xhigh |
+| 3b re-check of each design | 1 per gap | Opus 5.5, effort max | Opus 5.5, xhigh |
 | 4 synthesis | 1 | Fable 5.2, effort max | Opus 5.5, max |
 | 4 red-team of synthesis | 1 | Opus 5.5, effort max | (skipped) |
 | explainer (at G1, G2, G3, end) | 4 | Opus 5.5, high | Opus 5.5, high |
@@ -57,6 +61,8 @@ not hard limits.
 | 2 moderator | <= 10 | <= 2,500 | 10-15 min |
 | 3 prior-art hunter | <= 50 | <= 1,500 | 20-40 min |
 | 3 reality check | <= 30 | <= 1,500 | 15-25 min |
+| 3b gap designer | <= 50 | <= 2,500 | 30-45 min |
+| 3b re-check | <= 50 | <= 1,500 | 20-40 min |
 | 4 synthesis | <= 20 | <= 4,000 | 20-30 min |
 | 4 red-team | <= 30 | <= 1,500 | 15-20 min |
 | explainer | <= 5 | <= 300 gist + 500 plain | 3-5 min |
@@ -136,6 +142,27 @@ list, or veto one, by writing in `outputs/q*/chris_notes.md`.
   Output `outputs/q2/checks/<idea_id>.md`.
 - Hunters get the survivor's text and FULL context; they do not get the
   agents' discussion.
+
+## Stage 3b (optional): gap round (GATE G3b)
+
+Added Dec 21 after the first run: every Q1 idea came back INCREMENTAL or
+ALREADY DONE, because ideas were generated before the literature was read and
+nobody revised an idea after its check. This stage closes that loop.
+
+- Runs only if `outputs/gates/GAP_ROUND` exists when G3 is passed. The file
+  lists Q1 survivor ids, one per line. If it is empty: every survivor whose
+  check verdict is INCREMENTAL. If the file is missing, go straight to Stage 4.
+- **Designer** per chosen id: `prompts/common_rules.md` +
+  `prompts/stages/s3b_gap.md` + the survivor's shortlist entry + its check
+  + FULL context + `outputs/99_answers_from_chris.md` +
+  `outputs/chris_hunches.md` if present + `templates/gap.md`.
+  Output `outputs/q1/gaps/GAP-<id>.md`. Designers run in parallel and do not
+  see each other.
+- **Re-check** per design: a fresh prior-art hunter
+  (`prompts/stages/s3_prior_art.md`, `templates/prior_art.md`) that gets ONLY
+  the "Gap statement" and "Model spec" sections, not the designer's own
+  search log. Output `outputs/q1/gaps/checks/GAP-<id>.md`.
+- Then GATE G3b (explainer brief as at every gate). Stage 4 reads these files too.
 
 ## Stage 4: where Q1 and Q2 meet
 

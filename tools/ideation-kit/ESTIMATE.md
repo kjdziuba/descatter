@@ -97,3 +97,10 @@ checks), with these cuts:
 Recommendation: given your preference for quality over cost, run **quality**.
 If you want a cheaper sanity check first, run economy once; ideas that come up
 in both runs are the strongest signal you can get.
+
+## Stage 3b gap round (added Dec 21, calibrated on the first run)
+
+First-run calibration: one 5-hour window holds about 5 Fable-5.2-max agents.
+Gap round with 4 gaps = 4 Fable-max designers + 4 Opus-max re-checks + 1
+explainer: about 1 to 1.5 windows (guess from that calibration, not measured).
+With auto-resume off it stops at a limit and waits for Chris.
