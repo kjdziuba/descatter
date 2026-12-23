@@ -3318,6 +3318,8 @@ bag's mean and SD of the same tokens.
 | mean error | 1.24 | 1.01 | 0.83 | 0.85 | 0.38 | **0.28** |
 | flagged | 0 % | 17 % | 82 % | 87 % | 91 % | **96 %** |
 
+  In smoke 1 (8 families, 20 epochs instead of 8) the summary MLP was slightly better than
+  the meter, 0.23 against 0.25, so the Set Transformer's edge isn't settled.
   Its 90 % interval held the truth in 84 % of bags. These numbers say the machinery works.
   They say nothing about unseen errors, which is the question.
 
