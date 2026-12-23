@@ -3420,7 +3420,7 @@ of bar that failed here.
 
 ## P3b: does the 1800–2700 cm⁻¹ window expose a wrong aperture? (simulation only)
 
-**Status:** **DRAFT**, not approved. Written 2026-12-23 by the same project thread, after
+**Status:** **APPROVED** (Chris, 2026-12-23, decision card: "Approve and run it"). Written 2026-12-23 by the same project thread, after
 the ideation spec became readable. The question, arms and thresholds P1–P4 are the spec's
 (ideation run, GAP-Q1-S1, "First experiment"). Nothing here has been run on a wrong
 aperture beyond the four fingerprint-only checks listed below.
