@@ -2,31 +2,16 @@
   "exp": "e4",
   "run_id": "ratio",
   "git": {
-    "commit": "57d51db5174658863b3813d73959fb80d1660a25",
+    "commit": "97ebbab86100ac053a826f1571f2d88820cf5e40",
     "branch": "claude/project-thread-n83mn4",
-    "dirty": true,
-    "dirty_files": [
-      "M descatter/twoview.py",
-      " M scripts/e4_train.py",
-      " M tests/test_twoview.py",
-      "?? results/e4/ratio/",
-      "?? scripts/e4_ratio.py",
-      "?? scripts/e4_verdict.py",
-      "?? tests/test_e4_verdict.py"
-    ]
+    "dirty": false,
+    "dirty_files": []
   },
   "git_at_start": {
-    "commit": "57d51db5174658863b3813d73959fb80d1660a25",
+    "commit": "97ebbab86100ac053a826f1571f2d88820cf5e40",
     "branch": "claude/project-thread-n83mn4",
-    "dirty": true,
-    "dirty_files": [
-      "M descatter/twoview.py",
-      " M scripts/e4_train.py",
-      " M tests/test_twoview.py",
-      "?? scripts/e4_ratio.py",
-      "?? scripts/e4_verdict.py",
-      "?? tests/test_e4_verdict.py"
-    ]
+    "dirty": false,
+    "dirty_files": []
   },
   "git_moved_during_run": false,
   "commit_changed_during_run": false,
@@ -83,7 +68,7 @@
     "OPENBLAS_NUM_THREADS": null,
     "MKL_NUM_THREADS": null
   },
-  "wall_time_s": 3.153,
+  "wall_time_s": 2.106,
   "peak_vram_mib": null,
   "status": "ok",
   "notes": {},
