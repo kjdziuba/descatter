@@ -2,6 +2,20 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-23 (chat): P3 drafted, a label-free simulator-error meter
+
+- Path 3 of Chris's ideation run, from a claude.ai project thread, on branch
+  `claude/project-thread-gdnpa9`. The ideation spec is on the Mac (offline), so the design
+  is **provisional** until compared with it. Plan: `docs/EXPERIMENTS.md`, "P3", DRAFT.
+- New code: `descatter/fastmie.py` (batched exact Mie with the annular aperture, checked
+  against miepython, scattnlay and `aperture.py`), `worlds.py`, `meter.py`,
+  `scripts/p3_meter.py`. No existing file in `descatter/` changed.
+- Two smokes on CPU. Optics and particle errors barely move the f_β error; errors in the
+  spectrum's shape do. On error types it was trained on, the meter's error is 0.28 (log2
+  units), against 0.38 for a small network and 0.83 for the misfit.
+- One control failed in smoke 1 and was rewritten afterwards; see P3.
+- **Not run:** the registered test on unseen error types. It needs Chris's approval.
+
 ## 2026-12-16 (mac): E1e Part E reviewed, done
 
 - **Reply 25 checks out.** I recomputed all 39 records from the stored refits, with no

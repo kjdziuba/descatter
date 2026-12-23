@@ -1,0 +1,64 @@
+{
+  "exp": "p3",
+  "run_id": "smoke2_smoke",
+  "git": {
+    "commit": "4675da1f6c5b2fbc260a2a58ceaeab811ea50adb",
+    "branch": "claude/project-thread-gdnpa9",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/p3/smoke2_smoke/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "4675da1f6c5b2fbc260a2a58ceaeab811ea50adb",
+    "branch": "claude/project-thread-gdnpa9",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "cmd": "smoke",
+    "run_dir": "/home/user/p3_runs/smoke2",
+    "run_id": "smoke2",
+    "n": "240000",
+    "epochs": "12",
+    "per_family": "150",
+    "meter_epochs": "8",
+    "seed": "0"
+  },
+  "data_files": [],
+  "seeds": {
+    "seed": 0
+  },
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.16.0+cu132",
+    "miepython": "3.4.0",
+    "dynesty": null,
+    "emcee": null
+  },
+  "env": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 136.711,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {},
+  "argv": [
+    "/home/user/descatter/scripts/p3_meter.py",
+    "smoke",
+    "--run-dir",
+    "/home/user/p3_runs/smoke2",
+    "--run-id",
+    "smoke2"
+  ]
+}

@@ -3249,3 +3249,114 @@ truths on a prior boundary.
 
 **Status:** PLACEHOLDER. Needs a decision on the prior's training data
 (RESEARCH_BRIEF §4).
+
+---
+
+## P3: can a network tell, without labels, how wrong the simulator makes us? (simulation only)
+
+**Status:** **DRAFT**, not approved. Written 2026-12-23 by the claude.ai project thread
+"Build label-free simulator error meter" (Path 3 of the ideation run). Smoke tests and
+controls have run; the registered test below has not.
+
+**Provisional.** The ideation run's own Path 3 spec is on Chris's Mac, which was
+offline. This design was made from the one-line scope (about 2.7 M parameters, no labels,
+simulation and public data only) and from E1d/E1e. Every design choice here is an
+assumption until it has been compared with that spec.
+
+**Why.** Parts D and E showed that a wrong simulator can bias the answer while the misfit
+stays low (SILENT: ε off by 0.10, or the wrong objective). So the misfit can't be the
+warning light. P3 asks whether a *bag* of spectra from one slide carries a better one:
+the simulator error is shared by the whole slide, while chemistry and size vary.
+
+**Prior work (searched 2026-12-23, not exhaustive).**
+- Schmitt et al. (arXiv:2112.08866; extended, arXiv:2406.03154) *detect* a wrong
+  simulator from an MMD in summary space. That is baseline B3's idea.
+- Deng and Zheng (CVPR 2021, arXiv:2007.02915) predict a *classifier's* accuracy on
+  unlabelled sets by training on many synthetic shifted sets. P3 is this recipe with
+  physical simulator errors in place of image augmentations.
+- SPIN (arXiv:2605.05652, preprint) adapts inference to a wrong simulator using unlabelled
+  data; it doesn't report an error size.
+- So the recipe is known. What would be new is an error size for a *physics* simulator,
+  tested on kinds of error it never saw.
+
+**Set-up.**
+- *S0*, the simulator we believe: Part E's matched model (sphere in wax, exact Mie, NA 0.5,
+  ε 0.5), 183 channels, tissue noise. 18 unknowns per spectrum.
+  It reproduces Part E's generated data to within 1σ (`tests/test_worlds.py`).
+- *Corrector*: a network trained on S0 only, spectrum → 18 unknowns, refined twice from the
+  residual. On S0 its f_β RMSE is 0.0047 and its misfit is 1.6σ, against 1σ for a perfect fit. It is the thing whose error is being estimated.
+- *Worlds*: S0 with one error dialled in, at 10 levels (`descatter/worlds.py`).
+  - *Shape errors* (change the spectrum itself): Amide I band shift, wavenumber
+    calibration, band width, band lineshape, an unmodelled water band, fringe, vapour lines.
+  - *Optics and particle errors*: obscuration, NA, size spread, core–shell, wax index,
+    stray light.
+- *Bag*: 64 spectra from one simulated slide.
+- *Target*: log2 of (RMSE of f_β on the bag ÷ RMSE of f_β on S0). 1 means twice as wrong.
+- *Meter*: a Set Transformer over the bag (2.7 M parameters). Each spectrum's token holds
+  the residual, the spectrum, the estimate and its claimed variance. No labels.
+
+**Baselines**, calibrated on the same training bags: B0 a constant; B1 the corrector's
+claimed SD; B2 the misfit; B3 distance from S0 in feature space; B4 a small network on the
+bag's mean and SD of the same tokens.
+
+**What the smoke tests changed** (both are in `results/p3/`; every family was in training).
+- *Smoke 1, 8 families.* Only the band shift and the fringe raised the f_β error. The six
+  optics and particle errors left it at the S0 level even at full strength; size spread
+  moved the radius instead (+0.58 µm at the top levels). So for this corrector and this
+  target there was little to measure. Five more shape errors were added, and the optics
+  ones became the test for false alarms.
+- *A control failed in smoke 1.* Training on shuffled targets gave Spearman 0.23, where
+  the plan's draft wanted |ρ| < 0.1. One network is one smooth function of the bag, so it
+  can rank-correlate by chance. The control was **rewritten after seeing this**: over five
+  shuffles, the error must not beat the constant's by more than 5 %. In smoke 2 the
+  ratios were 0.98–1.04 (Spearman −0.29 to +0.16), a pass.
+- *Smoke 2, 13 families, seen in training.* Mean error of the log2 ratio, and share of
+  ≥ 2× worse bags flagged at 5 % false alarms:
+
+| | constant | claimed SD | misfit | shift | summary MLP | meter |
+|---|---|---|---|---|---|---|
+| mean error | 1.24 | 1.01 | 0.83 | 0.85 | 0.38 | **0.28** |
+| flagged | 0 % | 17 % | 82 % | 87 % | 91 % | **96 %** |
+
+  Its 90 % interval held the truth in 84 % of bags. These numbers say the machinery works.
+  They say nothing about unseen errors, which is the question.
+
+**Registered test: hold out kinds of error.** Similar families are held out together, so a
+near-copy can't leak: {band shift, calibration}, {band width, lineshape}, {water band},
+{fringe, vapour}, {obscuration, NA}, {size spread, core–shell, wax index}, {stray light}.
+That is 7 folds. In each, the meter and all baselines train without the group, then are
+tested on it. Three seeds, averaged. 400 training bags per family, 300 test bags per held-out
+family, 1,000 S0 bags (half set the 5 % threshold, half check it). Data seeds 101–103,
+network seeds 11–13; none was used in a smoke. The corrector is the smoke's.
+
+| | criterion | passes if |
+|---|---|---|
+| A, size | mean absolute error of the log2 ratio, averaged over the 7 shape families | ≤ 0.85 × the best baseline's, 95 % bootstrap interval of the ratio below 1, and lower than that baseline in ≥ 5 of 7 families |
+| B, warning | share of shape-error bags at least 2× worse than S0 that are flagged at 5 % false alarms | ≥ 70 % pooled, and < 50 % in at most one family (families with < 20 such bags are left out and listed) |
+| C, not a mere change detector | share flagged among optics and particle bags that are changed (level ≥ 0.4) but harmless (true ratio < 1.2) | ≤ 20 % |
+
+- **WORKS:** A, B and C. **ALARM ONLY:** B and C, not A. **FAILS:** anything else.
+- The best baseline is the one with the lowest mean error over the 7 families, which
+  favours the baselines.
+- If the summary MLP is as good as the meter, the Set Transformer isn't needed; say so.
+
+**Controls** (from smoke 2, plus one inside the test). *Positive:* strong errors
+(level > 0.7, ≥ 2× worse) of families seen in training flagged in ≥ 90 % of bags: 99 %, a
+pass. *Negative:* the five shuffles above, a pass. *Negative, in the test:* the false-alarm
+rate on the unused half of the S0 bags must be 2–8 %; if not, B and C are void.
+
+**Limits, known now.**
+- An error that S0 can imitate perfectly by changing its unknowns, evenly across a slide,
+  is invisible to any label-free method. The band shift comes closest.
+- The target is f_β only. An error that spoils the radius but not f_β counts as harmless
+  here. E1d and E1e are about the radius, so P3 as drafted does not test their SILENT cases.
+- Thirteen families written by us aren't the real world's errors. Passing earns a test on
+  real spectra; it doesn't show the meter is right on them. Real spectra have no truth
+  here, so that test needs its own design.
+
+**Expectation, before the test:** B passes, A fails, so ALARM ONLY; about 30 % for WORKS.
+This is a guess, in line with the ideation run's "below 50 %".
+
+**Budget.** CPU, in the cloud container: about 2 h, projected from smoke 2. No GPU and no
+watford time. Run: `scripts/p3_meter.py`, commands `regbags`, `fold` (once per group),
+`verdict`. They refuse to start while this section says DRAFT.

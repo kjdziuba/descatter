@@ -8,3 +8,4 @@ miepython
 dynesty
 emcee
 zenodo-get
+scattnlay  # tests and E1d generators only

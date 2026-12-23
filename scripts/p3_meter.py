@@ -4,9 +4,13 @@
     python -m scripts.p3_meter bags      --run-dir DIR [--per-family 300]
     python -m scripts.p3_meter smoke     --run-dir DIR
 
+    python -m scripts.p3_meter regbags   --run-dir DIR --per-family 400
+    python -m scripts.p3_meter fold      --run-dir DIR --group axis   (once per group)
+    python -m scripts.p3_meter verdict   --run-dir DIR
+
 ``smoke`` is in-distribution (every error family is in training) and runs the
-controls. It never trains with a family left out: that is the registered test
-(docs/EXPERIMENTS.md, "P3") and needs Chris's approval first.
+controls. The last three are the registered test, which holds error families out;
+they refuse to run until P3 is APPROVED in docs/EXPERIMENTS.md.
 """
 
 from __future__ import annotations
@@ -22,7 +26,7 @@ import torch.multiprocessing as mp
 
 from descatter import meter as mt
 from descatter import worlds as wd
-from descatter.provenance import Run
+from descatter.provenance import REPO_ROOT, Run
 
 BAG = 64
 WORKERS = 4
@@ -233,11 +237,143 @@ def cmd_smoke(a, pool):
     return rep
 
 
+# --------------------------------------------------------------------------
+# The registered test: hold out a group of error families
+# --------------------------------------------------------------------------
+METER_SEEDS = (11, 12, 13)
+
+
+def require_approval():
+    text = (REPO_ROOT / "docs" / "EXPERIMENTS.md").read_text()
+    section = text.split("\n## P3:")[1].split("\n## ")[0]
+    if "**Status:** **APPROVED" not in section:
+        raise SystemExit("P3 is not APPROVED in docs/EXPERIMENTS.md; not running")
+
+
+def cmd_regbags(a, pool):
+    require_approval()
+    stages, out = load_corrector(a.run_dir), {}
+    for name, n, seed, fams in (("train", a.per_family, 101, FAMS),
+                                ("test", 300, 102, FAMS[1:]), ("s0", 1000, 103, FAMS[:1])):
+        d = make_bags(pool, stages, n, seed, fams)
+        torch.save(d, a.run_dir / f"reg_{name}.pt")
+        out[name] = len(d["x"])
+    return out
+
+
+def run_fold(tr, te, s0, group, epochs, seeds=METER_SEEDS):
+    """Train everything without ``group``; test on its families and on S0 bags.
+
+    The first half of ``s0`` sets each method's 5 % false-alarm threshold, the
+    second half checks it. Test levels and labels are never used for fitting.
+    """
+    held = torch.tensor([FAMS.index(f) for f in wd.GROUPS[group]])
+    keep, test = ~torch.isin(tr["family"], held), torch.isin(te["family"], held)
+    tr = {k: v[keep] for k, v in tr.items()}
+    te = {k: v[test] for k, v in te.items()}
+    none = tr["family"] == 0
+    r0 = float(tr["err"][none][..., 0].pow(2).mean().sqrt())
+    t, tt = target(tr, r0), target(te, r0)
+    ref = {"x": tr["x"][none]}
+    cal, sets, p = scores(tr, ref), {"te": te, "s0": s0}, {}
+    for n, d in sets.items():
+        p[n] = {"constant": torch.full((len(d["x"]),), float(t.mean()))}
+        for q, v in scores(d, ref).items():
+            p[n][q] = mt.isotonic(cal[q], t)(v)
+    for name, cls, tok in (("summary_mlp", mt.SummaryMLP, None),
+                           ("meter", mt.ErrorMeter, token_target(tr, r0))):
+        runs = []
+        for seed in seeds:
+            torch.manual_seed(seed)
+            net = mt.fit_meter(cls(), tr["x"], t, tok, epochs, seed)
+            runs.append({n: mt.predict(net, d["x"])[0] for n, d in sets.items()})
+        for n in sets:
+            p[n][name] = torch.stack([r[n] for r in runs]).mean(0)
+    half = len(s0["x"]) // 2
+    thr = {q: v[:half].quantile(0.95) for q, v in p["s0"].items()}
+    rows = []
+    for f in wd.GROUPS[group]:
+        j = te["family"] == FAMS.index(f)
+        big = tt[j] >= 1.0
+        harmless = (te["level"][j] >= 0.395) & (tt[j] < np.log2(1.2))
+        rows.append({"family": f, "n_big": int(big.sum()), "n_harmless": int(harmless.sum()),
+                     "methods": {q: {
+                         "abs_err": (v[j] - tt[j]).abs().tolist(),
+                         "spearman": mt.spearman(v[j], tt[j]),
+                         "flag_big": (v[j] > thr[q])[big].float().tolist(),
+                         "flag_harmless": (v[j] > thr[q])[harmless].float().tolist(),
+                         "fpr_s0": float((p["s0"][q][half:] > thr[q]).float().mean())}
+                         for q, v in p["te"].items()}})
+    return rows
+
+
+def cmd_fold(a, pool):
+    require_approval()
+    torch.set_num_threads(4)
+    t0 = time.time()
+    rows = run_fold(*(torch.load(a.run_dir / f"reg_{n}.pt") for n in ("train", "test", "s0")),
+                    a.group, a.meter_epochs)
+    print(a.group, f"{(time.time() - t0) / 60:.1f} min", flush=True)
+    return rows
+
+
+def cmd_verdict(a, pool):
+    root = REPO_ROOT / "results" / "p3"
+    rows = sum((json.loads((root / f"{a.run_id}_fold_{g}" / "report.json").read_text())
+                for g in wd.GROUPS), [])
+    rep = verdict(rows)
+    print(json.dumps(rep, indent=1))
+    return rep
+
+
+def verdict(rows, n_boot=4000, seed=0):
+    """Criteria A, B and C of docs/EXPERIMENTS.md, "P3"."""
+    harm = [r for r in rows if r["family"] not in wd.OPTICS]
+    optics = [r for r in rows if r["family"] in wd.OPTICS]
+    names = list(rows[0]["methods"])
+    err = {m: [np.array(r["methods"][m]["abs_err"]) for r in harm] for m in names}
+    mean = {m: float(np.mean([e.mean() for e in err[m]])) for m in names}
+    best = min((m for m in names if m != "meter"), key=mean.get)
+    rng, boot = np.random.default_rng(seed), []
+    for _ in range(n_boot):
+        idx = [rng.integers(0, len(e), len(e)) for e in err[best]]
+        boot.append(np.mean([e[i].mean() for e, i in zip(err["meter"], idx)])
+                    / np.mean([e[i].mean() for e, i in zip(err[best], idx)]))
+    ci = [float(v) for v in np.percentile(boot, [2.5, 97.5])]
+    wins = sum(a.mean() < b.mean() for a, b in zip(err["meter"], err[best]))
+
+    def pooled(rs, m, key):
+        v = sum((r["methods"][m][key] for r in rs), [])
+        return float(np.mean(v)) if v else None
+
+    used = [r for r in harm if r["n_big"] >= 20]
+    per = {r["family"]: float(np.mean(r["methods"]["meter"]["flag_big"])) for r in used}
+    flagged = pooled(used, "meter", "flag_big")
+    false = pooled(optics, "meter", "flag_harmless")
+    A = mean["meter"] <= 0.85 * mean[best] and ci[1] < 1 and wins >= 5
+    B = flagged is not None and flagged >= 0.70 and sum(v < 0.5 for v in per.values()) <= 1
+    C = false is not None and false <= 0.20
+    return {"mean_abs_err": mean, "best_baseline": best, "ratio": mean["meter"] / mean[best],
+            "ratio_ci95": ci, "families_won": int(wins),
+            "flagged_big": {m: pooled(used, m, "flag_big") for m in names},
+            "flagged_big_by_family": per,
+            "families_left_out_of_B": [r["family"] for r in harm if r["n_big"] < 20],
+            "flagged_harmless_optics": {m: pooled(optics, m, "flag_harmless") for m in names},
+            "fpr_s0": {m: float(np.mean([r["methods"][m]["fpr_s0"] for r in rows]))
+                       for m in names},
+            "spearman": {r["family"]: {m: r["methods"][m]["spearman"] for m in names}
+                         for r in rows},
+            "A": bool(A), "B": bool(B), "C": bool(C),
+            "verdict": "WORKS" if A and B and C else "ALARM ONLY" if B and C else "FAILS"}
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["corrector", "bags", "smoke"])
+    p.add_argument("cmd", choices=["corrector", "bags", "smoke", "regbags", "fold",
+                                    "verdict"])
     p.add_argument("--run-dir", type=Path, required=True)
     p.add_argument("--run-id", default="smoke")
+    p.add_argument("--group", choices=list(wd.GROUPS))
     p.add_argument("--n", type=int, default=240_000)
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--per-family", type=int, default=150)
@@ -246,7 +382,7 @@ def main():
     a = p.parse_args()
     a.run_dir.mkdir(parents=True, exist_ok=True)
     cfg = {k: str(v) for k, v in vars(a).items()}
-    with Run("p3", f"{a.run_id}_{a.cmd}", config=cfg, seeds={"seed": a.seed}) as run:
+    with Run("p3", f"{a.run_id}_{a.cmd}" + (f"_{a.group}" if a.group else ""), config=cfg, seeds={"seed": a.seed}) as run:
         with mp.get_context("spawn").Pool(WORKERS, _init) as pool:
             rep = globals()[f"cmd_{a.cmd}"](a, pool)
         (run.dir / "report.json").write_text(json.dumps(rep, indent=2) + "\n")
