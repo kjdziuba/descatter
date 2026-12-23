@@ -166,11 +166,17 @@ def case(job):
             "noise_free_delta_A": delta0["A"], "noise_free_delta_AB": delta0["AB"],
             "b_A": (pA[:, 1] / a - 1).tolist(), "b_AB": (pAB[:, 1] / a - 1).tolist(),
             "chi2_A": cA.tolist(), "chi2_AB": cAB.tolist(),
-            "chi2_B": z.pow(2).sum(1).tolist(), "seconds": time.time() - t0}
+            "z_B": z.tolist(), "seconds": time.time() - t0}
 
 
 def summarise(rows, null):
     """``null``: independent correct-model draws, which set each 5 % critical value."""
+    # A's fit predicts B only as well as noise allows, so B's residual is whitened with
+    # its own covariance under the correct model at that radius.
+    cov = {r["a_um"]: np.linalg.inv(np.cov(np.array(r["z_B"]).T)) for r in null}
+    for r in (*rows, *null):
+        z = np.array(r["z_B"])
+        r["chi2_B"] = np.einsum("ij,jk,ik->i", z, cov[r["a_um"]], z).tolist()
     crit = {(r["a_um"], k): float(np.quantile(r[k], 0.95))
             for r in null for k in ("chi2_A", "chi2_B", "chi2_AB")}
     out = []
@@ -225,11 +231,10 @@ def main():
         else:
             rep = {"cases": [{k: v for k, v in r.items() if not isinstance(v, list)}
                              | {"median_chi2": {k: float(np.median(r[k])) for k in
-                                                ("chi2_A", "chi2_B", "chi2_AB")},
+                                                ("chi2_A", "chi2_AB")},
                                 "sd_b_A": float(np.std(r["b_A"])),
                                 "sd_b_AB": float(np.std(r["b_AB"]))} for r in rows],
-                   "expected_chi2": {"chi2_A": len(NU_A) - 7, "chi2_AB": len(NU_AB) - 7,
-                                     "chi2_B": ">= 6; more, because A's fit is uncertain"}}
+                   "expected_chi2": {"chi2_A": len(NU_A) - 7, "chi2_AB": len(NU_AB) - 7}}
         (run.dir / "report.json").write_text(json.dumps(rep, indent=1) + "\n")
         print(json.dumps(rep, indent=1))
 

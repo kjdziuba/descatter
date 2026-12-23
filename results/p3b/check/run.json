@@ -1,0 +1,60 @@
+{
+  "exp": "p3b",
+  "run_id": "check",
+  "git": {
+    "commit": "22792937f360a1a2101b8340bc01c2a2e4670a54",
+    "branch": "p3b-local",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/p3b/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "22792937f360a1a2101b8340bc01c2a2e4670a54",
+    "branch": "p3b-local",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "cmd": "check",
+    "run_id": "check",
+    "draws": 100,
+    "workers": 2
+  },
+  "data_files": [],
+  "seeds": {
+    "first": 30000
+  },
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.16.0+cu132",
+    "miepython": "3.4.0",
+    "dynesty": null,
+    "emcee": null
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 175.697,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {},
+  "argv": [
+    "/home/user/p3b/scripts/p3b_window.py",
+    "check",
+    "--draws",
+    "100",
+    "--workers",
+    "2"
+  ]
+}
