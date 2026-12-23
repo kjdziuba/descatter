@@ -1,0 +1,72 @@
+{
+  "exp": "p3",
+  "run_id": "reg_fold_shape",
+  "git": {
+    "commit": "907d31f31ea112ba18b5821417a19cf95209e131",
+    "branch": "claude/project-thread-gdnpa9",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/p3/reg_fold_axis/",
+      "?? results/p3/reg_fold_shape/",
+      "?? results/p3/reg_regbags/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "907d31f31ea112ba18b5821417a19cf95209e131",
+    "branch": "claude/project-thread-gdnpa9",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/p3/reg_fold_axis/",
+      "?? results/p3/reg_regbags/"
+    ]
+  },
+  "git_moved_during_run": false,
+  "commit_changed_during_run": false,
+  "config": {
+    "cmd": "fold",
+    "run_dir": "/home/user/p3_runs/reg",
+    "run_id": "reg",
+    "group": "shape",
+    "n": "240000",
+    "epochs": "12",
+    "per_family": "150",
+    "meter_epochs": "8",
+    "seed": "0"
+  },
+  "data_files": [],
+  "seeds": {
+    "seed": 0
+  },
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.16.0+cu132",
+    "miepython": "3.4.0",
+    "dynesty": null,
+    "emcee": null
+  },
+  "env": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 1181.377,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {},
+  "argv": [
+    "/home/user/descatter/scripts/p3_meter.py",
+    "fold",
+    "--run-dir",
+    "/home/user/p3_runs/reg",
+    "--run-id",
+    "reg",
+    "--group",
+    "shape"
+  ]
+}

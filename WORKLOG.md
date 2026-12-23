@@ -14,7 +14,11 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   spectrum's shape do. On error types it was trained on, the meter's error is 0.28 (log2
   units), against 0.38 for a small network and 0.83 for the misfit.
 - One control failed in smoke 1 and was rewritten afterwards; see P3.
-- **Not run:** the registered test on unseen error types. It needs Chris's approval.
+- **Registered test run after Chris approved it: FAILS.** On unseen error types the meter is
+  1.12 × worse than the plain misfit at sizing the error, and flags 65 % of bad slides
+  (70 % needed). Distance from the simulator flags 91 %. See "P3 result".
+- The ideation spec turned out to differ (radius, a second window at 1800–2700 cm⁻¹). Its
+  own first experiment is written up as **P3b, DRAFT**, and not run.
 
 ## 2026-12-16 (mac): E1e Part E reviewed, done
 

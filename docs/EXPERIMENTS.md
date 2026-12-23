@@ -3255,7 +3255,8 @@ truths on a prior boundary.
 ## P3: can a network tell, without labels, how wrong the simulator makes us? (simulation only)
 
 **Status:** **APPROVED** (Chris, 2026-12-23, on the project thread's decision card:
-"Approve and run now"). Written 2026-12-23 by the claude.ai project thread
+"Approve and run now"). **DONE 2026-12-23. Verdict: FAILS**, see "P3 result".
+Written 2026-12-23 by the claude.ai project thread
 "Build label-free simulator error meter" (Path 3 of the ideation run). Smoke tests and
 controls ran before approval; the registered test had not.
 
@@ -3363,3 +3364,55 @@ This is a guess, in line with the ideation run's "below 50 %".
 **Budget.** CPU, in the cloud container: about 2 h, projected from smoke 2. No GPU and no
 watford time. Run: `scripts/p3_meter.py`, commands `regbags`, `fold` (once per group),
 `verdict`. They refuse to start while this section says DRAFT.
+
+### P3 result (DONE, 2026-12-23)
+
+`results/p3/reg_verdict/report.json`; per-fold records in `results/p3/reg_fold_*`.
+
+**Verdict: FAILS.** A and B fail, C passes.
+
+| | required | meter | |
+|---|---|---|---|
+| A, size | error ≤ 0.85 × the best baseline's, ≥ 5 of 7 families | **1.12 ×** the misfit's (95 % interval 1.08–1.15), 1 of 7 | fail |
+| B, warning | ≥ 70 % flagged, at most one family < 50 % | **65 %**; water band 40 % and vapour 35 % | fail |
+| C, harmless changes | ≤ 20 % flagged | **0 %** | pass |
+
+The in-test control passes: 4.9 % false alarms on unused S0 bags (2–8 % allowed).
+
+| over the 7 unseen shape families | constant | claimed SD | misfit | shift | summary MLP | meter |
+|---|---|---|---|---|---|---|
+| mean error, log2 | 1.46 | 1.19 | **1.02** | 1.03 | 1.42 | 1.13 |
+| ≥ 2× worse bags flagged | 0 % | 15 % | 82 % | **91 %** | 48 % | 65 % |
+| harmless optics bags flagged | 0 % | 0 % | 6 % | 13 % | 0 % | 0 % |
+
+**Reading.**
+1. **The meter learned the error types it was shown, not error in general.** Its error was
+   0.28 on seen families (smoke 2) and 1.13 on unseen ones: off by a factor of about 2.2 in
+   the size of the error.
+2. **The simple scores transfer better.** The misfit beats it on size. Distance from S0
+   ("shift") flags 91 %, and at least 72 % in every shape family. It would have met B and
+   C's numbers. That is a description after the fact, not a registered result.
+3. The shift and misfit scores can't tell harmful from harmless *shape* changes: they flag
+   89–100 % of the few harmless shape bags (54 bags, mostly calibration and vapour).
+4. The Set Transformer did beat the summary MLP on unseen families (1.13 against 1.42), so
+   reading spectra one by one helps. It isn't enough.
+5. On the optics families, whose f_β error stays near S0's, the meter's error is 0.17–0.21
+   against 0.58–0.75 for the misfit. There it predicts how hard a slide is, not how wrong
+   the simulator is.
+
+**Expectation, scored:** "B passes, A fails, ALARM ONLY" was wrong on B.
+
+**What it closes.** This design, with this target: a network trained on a list of simulator
+errors doesn't size errors outside the list. It says nothing about the spec's version
+(radius, two windows), except that its bar, transfer to unseen families, is the same kind
+of bar that failed here.
+
+**Deviations from the plan.**
+- It took about 2.5 h, not 2.
+- Round 3 (water band) was stopped by my mistake before it gave any result, and was rerun
+  from the start with the same seeds.
+- Rounds 3–7 ran side by side with one thread each instead of four. Seeds, data and code
+  are the same; only rounding can differ.
+- `run.json` shows a dirty tree, because each round's own output folder was uncommitted.
+  No code changed during the test.
+
