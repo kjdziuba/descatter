@@ -101,8 +101,8 @@ def test_identical_instruments_give_identical_views():
     n, k = _nk()
     g = op.FTIR.geometry.matrices()
     one = torch.tensor([3.5], dtype=ph.DTYPE)
-    A, ok = op.observe(NU, one, n[None], k[None], one * 0 + 0.2, [(op.FTIR, g), (op.FTIR, g)])
-    assert ok.all() and torch.equal(A[:, 0], A[:, 1])
-    A, _ = op.observe(NU, one, n[None], k[None], one * 0 + 0.2,
-                      [(op.FTIR, g), (op.QCL, op.QCL.geometry.matrices())])
+    A = op.observe(NU, one, n[None], k[None], one * 0 + 0.2, [(op.FTIR, g), (op.FTIR, g)])
+    assert A.isfinite().all() and torch.equal(A[:, 0], A[:, 1])
+    A = op.observe(NU, one, n[None], k[None], one * 0 + 0.2,
+                   [(op.FTIR, g), (op.QCL, op.QCL.geometry.matrices())])
     assert (A[:, 0] - A[:, 1]).abs().max() > 1e-3

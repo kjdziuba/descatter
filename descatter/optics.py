@@ -34,7 +34,7 @@ from descatter import mie_torch as mt
 from descatter.medium import WAX_N
 from descatter.physics import DTYPE, TRANSMITTANCE_FLOOR
 
-__all__ = ["Geometry", "Instrument", "FTIR", "QCL", "observe", "kernel"]
+__all__ = ["Geometry", "Instrument", "FTIR", "QCL", "observe", "to_absorbance", "kernel"]
 
 
 def kernel(psi, ill: tuple[float, float], col: tuple[float, float],
@@ -120,6 +120,15 @@ def _smooth(t: torch.Tensor, step: float, fwhm: float) -> torch.Tensor:
     return torch.nn.functional.conv1d(flat, g[None, None]).reshape(t.shape)
 
 
+def to_absorbance(q: torch.Tensor, phi_eff: torch.Tensor, step: float,
+                  fwhm: float) -> torch.Tensor:
+    """Apparent absorbance from the lost-light efficiency. Raises nothing for
+    unphysical ``phi Q >= 1``: it returns nan there, so no caller can miss it."""
+    t = 1.0 - phi_eff[..., None] * q
+    t = torch.where((t > TRANSMITTANCE_FLOOR).all(-1, keepdim=True), t, torch.nan)
+    return -torch.log10(_smooth(t, step, fwhm))
+
+
 def observe(nu: torch.Tensor, a_um: torch.Tensor, n: torch.Tensor, k: torch.Tensor,
             phi: torch.Tensor, views, n_m: float = WAX_N):
     """Noise- and baseline-free absorbance of one sphere on several instruments.
@@ -127,17 +136,14 @@ def observe(nu: torch.Tensor, a_um: torch.Tensor, n: torch.Tensor, k: torch.Tens
     ``views`` is a list of ``(instrument, (G+, G-))``. ``n``, ``k`` are
     ``(..., W)``; ``a_um`` and ``phi`` are ``(...)``. The Mie series is
     evaluated once and shared, which is the point: the views may only differ
-    through their optics. Returns ``(..., V, W)`` and a validity mask.
+    through their optics. Returns ``(..., V, W)``.
     """
     m, x = mt.sphere_mx(nu, a_um[..., None], n, k, n_m)
     a, b = mt.mie_ab(m, x)
     q_ext, _ = mt.q_ext_sca(a, b, x)
     step = float((nu[-1] - nu[0]) / (len(nu) - 1))
-    out, ok = [], []
+    out = []
     for inst, (gp, gm) in views:
         q = q_ext - mt.q_collected(a, b, x, gp.to(x.device), gm.to(x.device))
-        t = 1.0 - phi[..., None] / inst.geometry.mean_cos(n_m) * q
-        ok.append((t > TRANSMITTANCE_FLOOR).all(-1))
-        t = _smooth(t.clamp_min(TRANSMITTANCE_FLOOR), step, inst.fwhm_cm1)
-        out.append(-torch.log10(t))
-    return torch.stack(out, -2), torch.stack(ok, -1).all(-1)
+        out.append(to_absorbance(q, phi / inst.geometry.mean_cos(n_m), step, inst.fwhm_cm1))
+    return torch.stack(out, -2)
