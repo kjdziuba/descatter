@@ -25,7 +25,8 @@ def test_size_and_wax_blindness():
     net = tv.TwoViewNet(NU)
     assert 4.0e6 < sum(p.numel() for p in net.parameters()) < 4.4e6
     torch.nn.init.normal_(net.head.weight)
-    b = _batch()
+    b = _batch(80)
+    net.fit_components(b["y"])
     y2 = b["y"].clone()
     y2[..., (NU >= 1340) & (NU <= 1490)] += 5.0
     with torch.no_grad():
@@ -45,7 +46,9 @@ def test_truth_rebuilds_to_the_noise_and_a_wrong_radius_does_not():
 
 def test_gradients_reach_network_and_optics():
     net = tv.TwoViewNet(NU, tv.Config(64, 1, 4, 64))
-    b = _batch(16)
+    b = _batch(80)
+    net.fit_components(b["y"])
+    b = {k: v[:16] for k, v in b.items()}
     o = torch.tensor([0.5, 0.3], dtype=ph.DTYPE, requires_grad=True)
     mean, _ = net(b["y"], o.expand(16, 2))
     loss, _ = tv.rebuild_loss(PHYS, mean, o.expand(16, 2), b["y"], b["sigma"],

@@ -142,9 +142,11 @@ class Config:
     d_model: int = 256
     layers: int = 6
     heads: int = 8
-    d_ff: int = 832
+    d_ff: int = 640
     patch: int = 7
     dropout: float = 0.0
+    n_pc: int = 60
+    pc_tokens: int = 4
 
 
 class TwoViewNet(nn.Module):
@@ -156,12 +158,19 @@ class TwoViewNet(nn.Module):
         w = len(nu) // cfg.patch * cfg.patch
         self.w, tokens = w, w // cfg.patch
         self.register_buffer("wax", ((nu >= 1340) & (nu <= 1490))[:w])
+        self.register_buffer("amide", ((nu > 1600) & (nu < 1700))[:w])
         d = cfg.d_model
         self.embed = nn.ModuleList(nn.Linear(2 * cfg.patch, d) for _ in range(2))
         self.pos = nn.Parameter(torch.randn(tokens, d) * 0.02)
         self.view = nn.Parameter(torch.randn(2, d) * 0.02)
         self.level = nn.Linear(4, d)      # mean and log-scale removed from each view
         self.optics = nn.Linear(2, d)
+        self.register_buffer("pc_mean", torch.zeros(2 * int((~self.wax).sum()), dtype=ph.DTYPE))
+        self.register_buffer("pc_axes", torch.zeros(2 * int((~self.wax).sum()), cfg.n_pc,
+                                                    dtype=ph.DTYPE))
+        self.register_buffer("pc_sd", torch.ones(cfg.n_pc, dtype=ph.DTYPE))
+        self.pc = nn.Sequential(nn.Linear(2 * cfg.n_pc, 2 * d), nn.GELU(),
+                                nn.Linear(2 * d, cfg.pc_tokens * d))
         self.query = nn.Parameter(torch.randn(1, 1, d) * 0.02)
         layer = nn.TransformerEncoderLayer(d, cfg.heads, cfg.d_ff, cfg.dropout, "gelu",
                                            batch_first=True, norm_first=True)
@@ -171,7 +180,29 @@ class TwoViewNet(nn.Module):
         nn.init.zeros_(self.head.weight)
         nn.init.zeros_(self.head.bias)
 
+    def _in_noise_units(self, y):
+        """Both spectra over the FTIR noise SD, wax channels removed, flattened."""
+        flat = y[:, 0] - y[:, 0].min(-1, keepdim=True).values
+        sigma = flat[:, self.amide].max(-1).values / SNR
+        return (y[..., ~self.wax] / sigma[:, None, None]).flatten(1)
+
+    @torch.no_grad()
+    def fit_components(self, y: torch.Tensor):
+        """Set the principal axes from simulated spectra. Call once, before training.
+
+        Radius shows up at a few noise SDs under absorption hundreds of SDs
+        tall. Fed plain normalised spectra the network barely beat guessing;
+        with components in noise units it learned the radius at once.
+        """
+        x = self._in_noise_units(y[..., : self.w])
+        self.pc_mean.copy_(x.mean(0))
+        _, sv, vt = torch.linalg.svd(x - self.pc_mean, full_matrices=False)
+        self.pc_axes.copy_(vt[: self.cfg.n_pc].T)
+        self.pc_sd.copy_(sv[: self.cfg.n_pc] / len(x) ** 0.5)
+
     def forward(self, y: torch.Tensor, optics: torch.Tensor):
+        c = (self._in_noise_units(y[..., : self.w]) - self.pc_mean) @ self.pc_axes
+        c = self.pc(torch.cat([torch.asinh(c), c / self.pc_sd], -1).float())
         y = y[..., : self.w].masked_fill(self.wax, 0.0)     # wax never reaches the network
         keep = ~self.wax
         mu = y.sum(-1, keepdim=True) / keep.sum()
@@ -186,7 +217,8 @@ class TwoViewNet(nn.Module):
         r = OPTICS_RANGE.to(y.device)
         opt = self.optics(((optics - r[:, 0]) / (r[:, 1] - r[:, 0]) * 2 - 1).float())
         q = self.query.expand(len(y), -1, -1)
-        h = self.encoder(torch.cat([q, lev[:, None], opt[:, None], *tok], 1))[:, 0]
+        h = self.encoder(torch.cat([q, lev[:, None], opt[:, None],
+                                    c.unflatten(-1, (self.cfg.pc_tokens, -1)), *tok], 1))[:, 0]
         mean, raw = self.head(h).chunk(2, -1)
         return mean, raw.clamp(-7.0, 2.0)                   # log SD
 

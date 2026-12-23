@@ -1,6 +1,6 @@
 """Train the two-view model on simulations (E4).
 
-    python scripts/e4_train.py --run-id smoke_two --smoke            # CPU, ~1.5 min
+    python scripts/e4_train.py --run-id smoke_two --smoke            # CPU, a few min
     python scripts/e4_train.py --run-id smoke_twice --smoke --control
     python scripts/e4_train.py --run-id full_two --device cuda       # needs approval
 
@@ -24,7 +24,7 @@ from descatter import twoview as tv
 from descatter.provenance import Run
 
 FULL = dict(cfg={}, batch=512, steps=60_000, pool=200_000, refresh=5_000, lr=3e-4, rebuild=0.1)
-SMOKE = dict(cfg=dict(d_model=96, layers=2, heads=4, d_ff=192), batch=128, steps=1_500,
+SMOKE = dict(cfg=dict(d_model=96, layers=2, heads=4, d_ff=192), batch=128, steps=1_000,
              pool=12_000, refresh=0, lr=1e-3, rebuild=0.0)
 
 
@@ -82,6 +82,7 @@ def main():
         run.notes["parameters"] = sum(p.numel() for p in net.parameters())
         test = pool(phys, 2_000, 10_000 + args.seed, args.control)      # never trained on
         train = pool(phys, c["pool"], 20_000 + args.seed, args.control)
+        net.fit_components(train["y"][:20_000])
         wax = (phys.nu >= 1340) & (phys.nu <= 1490)
         opt = torch.optim.AdamW(net.parameters(), lr=c["lr"], weight_decay=1e-2)
         sched = torch.optim.lr_scheduler.OneCycleLR(opt, c["lr"], c["steps"], pct_start=0.1)
@@ -103,7 +104,7 @@ def main():
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             opt.step()
             sched.step()
-            if step % (c["steps"] // 10) == 0:
+            if step % (c["steps"] // (4 if args.smoke else 20)) == 0:
                 hist.append({"step": step, "train_loss": float(loss), **evaluate(net, test)})
                 print(json.dumps(hist[-1]), flush=True)
         prior = float(100 * ((test["state"][:, 0] - tv.PRIOR_MEAN[0]).exp() - 1).abs().median())
