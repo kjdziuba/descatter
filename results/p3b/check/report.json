@@ -1,0 +1,117 @@
+{
+ "cases": [
+  {
+   "arm": "correct",
+   "a_um": 3.0,
+   "high_bands": false,
+   "a_label": 3.0,
+   "noise_free_b_A": 0.0,
+   "noise_free_b_AB": 0.0,
+   "noise_free_delta_A": 5.708204309816971e-25,
+   "noise_free_delta_AB": 7.809545244415383e-25,
+   "seconds": 99.96076893806458,
+   "median_chi2": {
+    "chi2_A": 355.2773329637209,
+    "chi2_B": 59.49701433708418,
+    "chi2_AB": 756.33851650731
+   },
+   "sd_b_A": 0.0444652252711402,
+   "sd_b_AB": 0.038086881858282816
+  },
+  {
+   "arm": "correct",
+   "a_um": 3.5,
+   "high_bands": false,
+   "a_label": 3.5,
+   "noise_free_b_A": 0.0,
+   "noise_free_b_AB": 0.0,
+   "noise_free_delta_A": 7.0179123270393125e-25,
+   "noise_free_delta_AB": 8.752766179870274e-25,
+   "seconds": 117.15344738960266,
+   "median_chi2": {
+    "chi2_A": 356.37676776344875,
+    "chi2_B": 43.35030055876659,
+    "chi2_AB": 766.9306891752445
+   },
+   "sd_b_A": 0.046908698080700154,
+   "sd_b_AB": 0.0317326868513997
+  },
+  {
+   "arm": "correct",
+   "a_um": 4.0,
+   "high_bands": false,
+   "a_label": 4.0,
+   "noise_free_b_A": 0.0,
+   "noise_free_b_AB": 0.0,
+   "noise_free_delta_A": 6.983750720612041e-25,
+   "noise_free_delta_AB": 1.0238118748275378e-24,
+   "seconds": 71.51962351799011,
+   "median_chi2": {
+    "chi2_A": 357.78730862687553,
+    "chi2_B": 50.94160671459153,
+    "chi2_AB": 757.2667748635201
+   },
+   "sd_b_A": 0.04635253401847428,
+   "sd_b_AB": 0.019108753999818318
+  },
+  {
+   "arm": "correct",
+   "a_um": 3.0,
+   "high_bands": false,
+   "a_label": 3.0,
+   "noise_free_b_A": 0.07000000000000295,
+   "noise_free_b_AB": 0.07000000000000006,
+   "noise_free_delta_A": 1.1410799326832785e-23,
+   "noise_free_delta_AB": 9.057627576685106e-25,
+   "seconds": 25.3015615940094,
+   "median_chi2": {
+    "chi2_A": 371.18144524851283,
+    "chi2_B": 73.2597439857228,
+    "chi2_AB": 773.8278005645841
+   },
+   "sd_b_A": 0.04285908390609488,
+   "sd_b_AB": 0.042335504298770164
+  },
+  {
+   "arm": "correct",
+   "a_um": 3.5,
+   "high_bands": false,
+   "a_label": 3.5,
+   "noise_free_b_A": 0.0700000000000005,
+   "noise_free_b_AB": 0.07000000000000006,
+   "noise_free_delta_A": 1.174684739026353e-23,
+   "noise_free_delta_AB": 3.429535648772944e-23,
+   "seconds": 6.820141077041626,
+   "median_chi2": {
+    "chi2_A": 361.13368164315654,
+    "chi2_B": 49.86392837487278,
+    "chi2_AB": 760.4918781687634
+   },
+   "sd_b_A": 0.03941027790092889,
+   "sd_b_AB": 0.032153262139172537
+  },
+  {
+   "arm": "correct",
+   "a_um": 4.0,
+   "high_bands": false,
+   "a_label": 4.0,
+   "noise_free_b_A": 0.07000000000000006,
+   "noise_free_b_AB": 0.07000000000000006,
+   "noise_free_delta_A": 5.4272869591574536e-24,
+   "noise_free_delta_AB": 7.129073003805278e-24,
+   "seconds": 12.818671464920044,
+   "median_chi2": {
+    "chi2_A": 348.2705634210587,
+    "chi2_B": 43.51504828079392,
+    "chi2_AB": 748.1744258274538
+   },
+   "sd_b_A": 0.012459898903108231,
+   "sd_b_AB": 0.008281088773850927
+  }
+ ],
+ "expected_chi2": {
+  "chi2_A": 357,
+  "chi2_AB": 760,
+  "chi2_B": ">= 6; more, because A's fit is uncertain"
+ }
+}

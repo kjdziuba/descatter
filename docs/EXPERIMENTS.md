@@ -3416,3 +3416,56 @@ of bar that failed here.
 - `run.json` shows a dirty tree, because each round's own output folder was uncommitted.
   No code changed during the test.
 
+---
+
+## P3b: does the 1800–2700 cm⁻¹ window expose a wrong aperture? (simulation only)
+
+**Status:** **DRAFT**, not approved. Written 2026-12-23 by the same project thread, after
+the ideation spec became readable. The question, arms and thresholds P1–P4 are the spec's
+(ideation run, GAP-Q1-S1, "First experiment"). Nothing here has been run on a wrong
+aperture beyond the four fingerprint-only checks listed below.
+
+**How the spec differs from P3.** P3 was designed without it.
+
+| | P3 (approved, above) | the spec |
+|---|---|---|
+| error being estimated | α/β fraction | **scatterer radius** |
+| input | 950–1800 cm⁻¹ | that, plus a **second window, 1800–2700 cm⁻¹**, where tissue should have no bands, so the signal is scatter |
+| idea | learn from residuals across a slide | learn from the **disagreement between the two windows** |
+| pass mark | see P3 | mean Spearman ≥ 0.7 on unseen error families, 0.2 above the best baseline |
+
+P3's smokes support the spec's choice of radius: optics errors hardly touch f_β.
+The spec says to run this gate before building its meter, and to stop if P1 or P2 fails.
+
+**Question.** Parts D and E found wrong apertures that bias the radius while the
+fingerprint fit looks fine (SILENT). Does the second window give them away?
+
+**Set-up.** `scripts/p3b_window.py`. Data from E1e's truth (Δ = +0.06) at G1, noise from
+E1's rule, 3 / 3.5 / 4 µm. Seven free parameters. View A: 364 channels, 950–1800 cm⁻¹
+without wax. View B: 403 channels, 1800–2700 cm⁻¹ without 2280–2400 (CO₂), reduced to six
+Legendre coefficients. Fit apertures: correct; none; cone; G0; ε ± 0.05, 0.10, 0.15;
+NA ± 0.05. 200 noise draws per case: fit A, predict B, fit A and B together. B's misfit is
+whitened with its covariance under the correct model, from 1,000 separate draws that also
+set the 5 % critical value. Arm H adds six bands above 2800 cm⁻¹ to the data only.
+
+| | passes if |
+|---|---|
+| P1 | in every arm SILENT on A (\|b\| > 10 % with δ < 45.8 at some radius), B fires in ≥ 80 % of draws at ≥ 2 of 3 radii |
+| P2 | correct model: B fires in ≤ 7 % of draws at every radius |
+| P3 | median (shift of the radius when B is added ÷ bias) over the SILENT cases ≥ 0.5 |
+| P4 | arm H: B fires in ≤ 20 % of draws; otherwise those bands go into the simulator before any real spectrum |
+
+**Reading (the spec's).** P1 or P2 fails: stop, the spec's meter isn't worth building on
+this data. P3 fails: only a learned estimate is left, no floor from the shift.
+
+**Checks done.** The new fit reproduces Part E's bias and misfit in all four cases tried
+(ε ± 0.10 at 4 µm, no aperture at 3.5 µm, G0 at 3 µm), to the printed digit. With the
+correct aperture it returns b = 0, and a planted 7 % radius offset comes back as 7.000 % at
+all three radii. With noise, χ² is 355–358 on A (357 expected) and 756–767 on A and B
+together (760 expected).
+
+**Known gap.** The wax itself has bands in 1800–2700 cm⁻¹ or close to it, and real spectra
+may too; this test assumes none. That has to be checked on the public sample cores before
+any use on tissue.
+
+**Budget.** CPU, in the cloud container, well under an hour.
