@@ -1,0 +1,76 @@
+{
+  "exp": "e4",
+  "run_id": "smoke_twice",
+  "git": {
+    "commit": "390052330a3cd946949598385b35b3aabc8c4c46",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": true,
+    "dirty_files": [
+      "M docs/E4_TWO_VIEW_PLAN.md",
+      "?? results/e4/smoke_twice/",
+      "?? results/e4/smoke_two/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "390052330a3cd946949598385b35b3aabc8c4c46",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "cfg": {
+      "d_model": 96,
+      "layers": 2,
+      "heads": 4,
+      "d_ff": 192
+    },
+    "batch": 128,
+    "steps": 1000,
+    "pool": 12000,
+    "refresh": 0,
+    "lr": 0.001,
+    "rebuild": 0.0,
+    "run_id": "smoke_twice",
+    "device": "cpu",
+    "smoke": true,
+    "control": true,
+    "seed": 0
+  },
+  "data_files": [],
+  "seeds": {
+    "train": 0
+  },
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.16.0+cu132",
+    "miepython": "3.4.0",
+    "dynesty": null,
+    "emcee": null
+  },
+  "env": {
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 467.28,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {
+    "parameters": 261356
+  },
+  "argv": [
+    "/home/user/descatter/scripts/e4_train.py",
+    "--run-id",
+    "smoke_twice",
+    "--smoke",
+    "--control"
+  ]
+}

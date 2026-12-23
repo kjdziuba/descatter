@@ -48,12 +48,12 @@ Best achievable SD of the radius, 14 free band heights, range over radii
   optics *and* the amount of material differs between views, most of the gain
   goes (3.2-7.3 % against the control's 5.6-7.9 %). So the model has one
   obscuration and one laser angle per instrument, never per spectrum.
-- **A wrong obscuration (off by 0.10)** moves the radius by 7-17 % with FTIR
-  alone and by 6-10 % with both. The misfit it leaves is 13-27 times larger at
-  the same setting, but passes the detection threshold only at some settings.
+- **A wrong obscuration (off by 0.10)** moves the radius by 5-17 % with FTIR
+  alone and by 6-10 % with both. The misfit it leaves is 16-27 times larger at
+  the same setting, but passes the detection threshold in only 3 of 8 settings.
   "Two views expose the error" is therefore only partly true for one spectrum.
 - **A wrong laser angle (off by 0.15) is the new weak point**: 8-17 % error in
-  the radius, and in some cases it does not show. We need this number from Bruker.
+  the radius; of the six cases above 10 %, one does not show. We need this number from Bruker.
 
 Limits: one sphere, exact chemistry in both views, equal noise on both
 instruments (assumed), no laser fringes, no wax absorption, local theory.
@@ -68,6 +68,15 @@ turns the state back into both spectra.
 Training: (1) simulated pairs, with known truth and random optics; (2) real
 pairs, using only the loss that both spectra must be rebuilt, with the two optics
 numbers learned once for the whole data set.
+
+**Smoke test** (CPU, 8 min, a small version of the network, one seed;
+`results/e4/smoke_two`, `smoke_twice`). On held-out simulations the median radius
+error falls from 27.6 % (always guessing the average) to 4.9 % for FTIR + QCL and
+5.1 % for FTIR twice. So it trains, but **at this size the second instrument gives
+no real gain yet**; the theory above says there is one to find. The 90 % intervals
+cover 85 %, slightly too narrow.
+The first version, fed ordinary normalised spectra, was still at 25 % when I
+stopped it. Scaling the inputs by the noise fixed that.
 
 ## Stage A: simulation (would decide whether to go on)
 

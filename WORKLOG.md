@@ -2,6 +2,20 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-23 (chat): E4 drafted, two-microscope model built (branch only)
+
+- Project thread, on branch `claude/project-thread-n83mn4`; nothing is on main and no
+  request has been sent to watford. Chris asked for all three ideation models in parallel.
+- **New code:** exact Mie with gradients (`descatter/mie_torch.py`, matches miepython to
+  1e-6), FTIR and QCL optics (`optics.py`), the two-view model (`twoview.py`). `physics.py`,
+  `medium.py` and `aperture.py` are unedited.
+- **Exploratory result, no verdict:** in theory FTIR + QCL fixes the radius about 5 times
+  better than FTIR twice, but only if the optics are known or shared by all spectra. The
+  smoke-test network trains but shows no gain from the QCL yet.
+- **Plan:** `docs/E4_TWO_VIEW_PLAN.md`, DRAFT. Blockers for real data: same section or
+  serial, the QCL's illumination angle, the Cary 620's obscuration.
+- **Not done:** the ideation run's own specification hasn't been read (the Mac was offline).
+
 ## 2026-12-16 (mac): E1e Part E reviewed, done
 
 - **Reply 25 checks out.** I recomputed all 39 records from the stored refits, with no

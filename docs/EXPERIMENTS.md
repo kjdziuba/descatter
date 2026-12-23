@@ -3249,3 +3249,9 @@ truths on a prior boundary.
 
 **Status:** PLACEHOLDER. Needs a decision on the prior's training data
 (RESEARCH_BRIEF §4).
+
+## E4: does a second microscope separate scatter from chemistry? (FTIR + QCL)
+
+**Status:** DRAFT, not approved. Question, thresholds and the design checks already
+run are in `docs/E4_TWO_VIEW_PLAN.md`. On approval, copy the approved thresholds here
+before the deciding run.
