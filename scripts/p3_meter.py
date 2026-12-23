@@ -111,9 +111,9 @@ def load_corrector(run_dir):
 
 
 # --------------------------------------------------------------------------
-def make_bags(pool, stages, per_family, seed):
+def make_bags(pool, stages, per_family, seed, fams=FAMS):
     rng = np.random.default_rng(seed)
-    worlds = [wd.random_world(f, rng) for f in FAMS for _ in range(per_family)]
+    worlds = [wd.random_world(f, rng) for f in fams for _ in range(per_family)]
     th = wd.sample_latents(len(worlds), BAG, rng)
     y = torch.cat(par_render(pool, [(t, w, seed * 100_000 + i)
                                     for i, (t, w) in enumerate(zip(th, worlds))]))
@@ -130,7 +130,7 @@ def make_bags(pool, stages, per_family, seed):
 def cmd_bags(a, pool):
     stages = load_corrector(a.run_dir)
     out = {}
-    for name, n, seed in (("train", a.per_family, 1), ("test", a.per_family // 3, 2)):
+    for name, n, seed in (("train", a.per_family, 1), ("test", a.per_family * 2 // 5, 2)):
         t0 = time.time()
         d = make_bags(pool, stages, n, seed)
         torch.save(d, a.run_dir / f"bags_{name}.pt")
@@ -149,6 +149,15 @@ def scores(d, ref):
             "shift": ((f - g.mean(0)) / g.std(0).clamp_min(1e-3)).pow(2).mean(1).log()}
 
 
+def target(d, r0):
+    """log2 of the bag's f_beta RMSE over the corrector's RMSE on S0."""
+    return torch.log2(d["err"][..., 0].pow(2).mean(1).sqrt() / r0)
+
+
+def token_target(d, r0):
+    return torch.log2(d["err"][..., 0].abs() / r0 + 0.1)
+
+
 def evaluate(pred, t, none, big):
     """MAE and rank skill, plus detection at 5 % false alarms on S0 bags."""
     thr = pred[none].quantile(0.95)
@@ -161,9 +170,7 @@ def cmd_smoke(a, pool):
     tr, te = (torch.load(a.run_dir / f"bags_{n}.pt") for n in ("train", "test"))
     none = tr["family"] == 0
     r0 = float(tr["err"][none][..., 0].pow(2).mean().sqrt())
-    tgt = lambda d: torch.log2(d["err"][..., 0].pow(2).mean(1).sqrt() / r0)
-    tok = lambda d: torch.log2(d["err"][..., 0].abs() / r0 + 0.1)
-    t, tt = tgt(tr), tgt(te)
+    t, tt = target(tr, r0), target(te, r0)
     te_none, big = te["family"] == 0, tt > 1
     rep = {"r0_f_beta_rmse": r0, "bags_2x_worse": float(big.float().mean())}
 
@@ -171,11 +178,14 @@ def cmd_smoke(a, pool):
     for k, f in enumerate(FAMS):
         rows = {}
         for lo, hi in ((0.0, 0.35), (0.35, 0.7), (0.7, 1.01)):
-            s = (te["family"] == k) & (te["level"] > lo - (k == 0)) & (te["level"] <= hi)
+            s = (te["family"] == k) & (te["level"] > (lo if k else -1)) & (te["level"] <= hi)
+            if k == 0 and lo:
+                continue
             if s.any():
                 rows[f"{lo}-{min(hi, 1.0)}"] = {
                     "bags": int(s.sum()), "f_beta_rmse": float(te["err"][s][..., 0].pow(2).mean().sqrt()),
                     "a_bias_um": float(te["err"][s][..., 1].mean() * 5),
+                    "median_ratio": float((2 ** tt[s]).median()),
                     "misfit_rms_sigma": float(te["misfit"][s].mean().sqrt())}
         by[f] = rows
     rep["error_by_family"] = by
@@ -190,7 +200,7 @@ def cmd_smoke(a, pool):
         mt.fit_meter(mt.SummaryMLP(), tr["x"], t, None, a.meter_epochs, 0), te["x"])
     model = mt.ErrorMeter()
     rep["meter_params"] = mt.n_params(model)
-    mt.fit_meter(model, tr["x"], t, tok(tr), a.meter_epochs, 0)
+    mt.fit_meter(model, tr["x"], t, token_target(tr, r0), a.meter_epochs, 0)
     preds["meter"], lv = mt.predict(model, te["x"])
     rep["meter_minutes"] = (time.time() - t0) / 60
     torch.save(model.state_dict(), a.run_dir / "meter_smoke.pt")
@@ -201,16 +211,22 @@ def cmd_smoke(a, pool):
     zscore = (preds["meter"] - tt) / torch.exp(0.5 * lv)
     rep["meter_90pct_interval_coverage"] = float((zscore.abs() < 1.645).float().mean())
 
-    perm = torch.randperm(len(t), generator=torch.Generator().manual_seed(0))
-    neg, _ = mt.predict(mt.fit_meter(mt.SummaryMLP(), tr["x"], t[perm], None,
-                                     a.meter_epochs, 0), te["x"])
+    # A single network trained on shuffled targets is still one smooth function of the
+    # bag, so it can rank-correlate with the truth by chance (0.23 in smoke 1). What it
+    # must not do is beat the constant, and its sign must be random over shuffles.
+    shuf = []
+    for q in range(5):
+        perm = torch.randperm(len(t), generator=torch.Generator().manual_seed(q))
+        net = mt.fit_meter(mt.SummaryMLP(), tr["x"], t[perm], None, a.meter_epochs, q)
+        shuf.append(evaluate(mt.predict(net, te["x"])[0], tt, te_none, big))
     order = torch.randperm(BAG, generator=torch.Generator().manual_seed(0))
     p2, _ = mt.predict(model, te["x"][:, order])
     strong = big & (te["level"] > 0.7)
     thr = preds["meter"][te_none].quantile(0.95)
     rep["controls"] = {
-        "negative_shuffled_targets_spearman": mt.spearman(neg, tt),
-        "negative_s0_bags_mean_abs_prediction": float(preds["meter"][te_none].abs().mean()),
+        "negative_shuffled_mae_over_constant": [
+            q["mae_log2"] / rep["in_distribution"]["constant"]["mae_log2"] for q in shuf],
+        "negative_shuffled_spearman": [q["spearman"] for q in shuf],
         "positive_strong_errors_detected": float((preds["meter"][strong] > thr).float().mean()),
         "order_invariance_max_change": float((p2 - preds["meter"]).abs().max())}
     print(json.dumps(rep, indent=1))
@@ -224,8 +240,8 @@ def main():
     p.add_argument("--run-id", default="smoke")
     p.add_argument("--n", type=int, default=240_000)
     p.add_argument("--epochs", type=int, default=12)
-    p.add_argument("--per-family", type=int, default=300)
-    p.add_argument("--meter-epochs", type=int, default=20)
+    p.add_argument("--per-family", type=int, default=150)
+    p.add_argument("--meter-epochs", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
     a.run_dir.mkdir(parents=True, exist_ok=True)

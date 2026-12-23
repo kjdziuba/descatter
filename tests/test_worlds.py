@@ -47,3 +47,15 @@ def test_bags_differ_and_stay_in_range():
     th = wd.sample_latents(50, 64, np.random.default_rng(1))
     assert (th >= wd.LO).all() and (th <= wd.HI).all()
     assert th[..., 0].mean(1).std() > 0.1
+
+
+def test_gaussian_dispersion_is_the_kramers_kronig_partner():
+    nu = torch.arange(-4000, 7000, 1.0, dtype=torch.float64)
+    dn, k = wd._nk(_th(3.0), nu, gauss=1.0, extra=0.02)
+    num = ph.kk_dn(k, pad_factor=1.0)
+    mid = (nu > 950) & (nu < 1800)
+    assert torch.max((num - dn)[0, mid].abs()) < 0.01 * dn[0, mid].abs().max()
+
+
+def test_groups_cover_every_family_once():
+    assert sorted(sum(wd.GROUPS.values(), ())) == sorted(wd.FAMILIES)

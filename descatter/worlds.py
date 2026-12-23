@@ -13,6 +13,7 @@ from functools import lru_cache
 
 import numpy as np
 import torch
+from scipy.special import dawsn
 
 from descatter import aperture as ap
 from descatter import fastmie as fm
@@ -49,8 +50,25 @@ FAMILIES = {
     "band_shift": "both Amide I lineshapes moved by +-8 cm^-1",
     "stray_light": "10 % of the light bypasses the sample",
     "fringe": "etalon fringe, 10 sigma, period 200 cm^-1, random phase per slide",
+    "calibration": "wavenumber axis stretched by +-0.3 % (5 cm^-1 at Amide I)",
+    "band_width": "every band 25 % wider or narrower, same peak",
+    "lineshape": "bands 60 % Gaussian instead of Lorentzian",
+    "extra_band": "an unmodelled broad band at 1645 cm^-1 (water bend), k = 0.02",
+    "vapour": "20 narrow additive lines over 1500-1800 cm^-1, up to 20 sigma (synthetic)",
 }
-SIGNED = ("obscuration", "aperture_na", "wax_index", "band_shift")
+SIGNED = ("obscuration", "aperture_na", "wax_index", "band_shift", "calibration",
+          "band_width")
+#: Families that resemble each other are held out together. The first smoke showed
+#: that the OPTICS ones hardly move f_beta, so they test for false alarms.
+GROUPS = {
+    "axis": ("band_shift", "calibration"), "shape": ("band_width", "lineshape"),
+    "extra": ("extra_band",), "additive": ("fringe", "vapour"),
+    "aperture": ("obscuration", "aperture_na"),
+    "particle": ("size_spread", "core_shell", "wax_index"), "stray": ("stray_light",),
+}
+OPTICS = GROUPS["aperture"] + GROUPS["particle"] + GROUPS["stray"]
+_VAPOUR = np.random.default_rng(1645)
+_VAPOUR = (_VAPOUR.uniform(1500, 1800, 20), _VAPOUR.uniform(0.3, 1.0, 20))
 
 
 @dataclass(frozen=True)
@@ -81,21 +99,28 @@ def sample_latents(n_bags: int, bag: int, rng: np.random.Generator) -> torch.Ten
     return torch.tensor(np.stack(cols, -1), dtype=D)
 
 
-def _nk(th: torch.Tensor, shift: float):
-    """n - n_inf and k on NU from the bands, with the analytic Kramers-Kronig pair."""
+def _nk(th: torch.Tensor, nu: torch.Tensor, shift: float = 0.0, width: float = 1.0,
+        gauss: float = 0.0, extra: float = 0.0):
+    """n - n_inf and k at ``nu`` from the bands, with analytic Kramers-Kronig pairs."""
     c = torch.tensor([b[0] for b in ph.FIXED_BANDS]
                      + [ph.ALPHA_BAND[0] + shift, ph.BETA_MAJOR[0] + shift,
-                        ph.BETA_MINOR[0] + shift], dtype=D)
+                        ph.BETA_MINOR[0] + shift, 1645.0], dtype=D)
     w = torch.tensor([b[1] for b in ph.FIXED_BANDS]
-                     + [ph.ALPHA_BAND[1], ph.BETA_MAJOR[1], ph.BETA_MINOR[1]], dtype=D)
+                     + [ph.ALPHA_BAND[1], ph.BETA_MAJOR[1], ph.BETA_MINOR[1], 80.0], dtype=D)
     p0 = torch.tensor([b[2] for b in ph.FIXED_BANDS], dtype=D)
     fb, s = th[:, :1], ph.AMIDE_I_PEAK_K * ph.BETA_SCALE
     peaks = torch.cat([p0 * torch.exp(th[:, 7:]), (1 - fb) * ph.AMIDE_I_PEAK_K,
-                       fb * s, fb * s * ph.BETA_MINOR_RATIO], 1) * th[:, 3:4]
-    g = w[:, None] / 2
-    d = c[:, None] - NU
+                       fb * s, fb * s * ph.BETA_MINOR_RATIO,
+                       torch.full_like(fb, extra)], 1) * th[:, 3:4]
+    g = width * w[:, None] / 2
+    d = c[:, None] - nu
     den = d**2 + g**2
-    return peaks @ (g * d / den), peaks @ (g**2 / den)
+    dn, k = g * d / den, g**2 / den
+    if gauss:
+        t = d / (g / np.sqrt(np.log(2.0)))
+        dn = (1 - gauss) * dn + gauss * 2 / np.sqrt(np.pi) * torch.as_tensor(dawsn(t.numpy()))
+        k = (1 - gauss) * k + gauss * torch.exp(-t**2)
+    return peaks @ dn, peaks @ k
 
 
 def render(th: torch.Tensor, world: World = World(), chunk: int = 1024) -> torch.Tensor:
@@ -103,13 +128,17 @@ def render(th: torch.Tensor, world: World = World(), chunk: int = 1024) -> torch
     if th.shape[0] > chunk:
         return torch.cat([render(t, world, chunk) for t in th.split(chunk)])
     f, u, sg = world.family, world.level, world.sign
-    dn, k = _nk(th, 8.0 * u * sg if f == "band_shift" else 0.0)
+    nu = NU * (1 + 0.003 * u * sg) if f == "calibration" else NU
+    dn, k = _nk(th, nu, shift=8.0 * u * sg if f == "band_shift" else 0.0,
+                width=1 + 0.25 * u * sg if f == "band_width" else 1.0,
+                gauss=0.6 * u if f == "lineshape" else 0.0,
+                extra=0.02 * u if f == "extra_band" else 0.0)
     n_m = N_M + (0.04 * u * sg if f == "wax_index" else 0.0)
     ker = _kernel(NA0 + (0.12 * u * sg if f == "aperture_na" else 0.0),
                   EPS0 + (0.20 * u * sg if f == "obscuration" else 0.0))
     n = N_M + th[:, 4:5] + dn
     m = torch.complex(n, -k).reshape(-1) / n_m
-    x = (2 * torch.pi * ph.UM_TO_CM * n_m * th[:, 1:2] * NU).reshape(-1)
+    x = (2 * torch.pi * ph.UM_TO_CM * n_m * th[:, 1:2] * nu).reshape(-1)
     if f == "size_spread" and u > 0:
         t, w = np.polynomial.legendre.leggauss(9)
         r = 1.0 + 0.30 * u * 2.5 * t
@@ -127,6 +156,9 @@ def render(th: torch.Tensor, world: World = World(), chunk: int = 1024) -> torch
     y = -torch.log10(trans) + th[:, 5:6] + th[:, 6:7] * (NU - NU.mean()) / 1000.0
     if f == "fringe":
         y = y + 10 * SIGMA * u * torch.sin(2 * torch.pi * NU / 200.0 + world.phase)
+    if f == "vapour":
+        c, h = (torch.tensor(v, dtype=D)[:, None] for v in _VAPOUR)
+        y = y + 20 * SIGMA * u * (h * torch.exp(-((NU - c) / 3.0) ** 2)).sum(0)
     return y
 
 
