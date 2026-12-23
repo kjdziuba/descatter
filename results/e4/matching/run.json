@@ -1,0 +1,141 @@
+{
+  "exp": "e4",
+  "run_id": "matching",
+  "git": {
+    "commit": "401fc0fac7416eaf62657c2d92b3a523f04996bf",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e4/matching/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "401fc0fac7416eaf62657c2d92b3a523f04996bf",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "grid": [
+      [
+        3.0,
+        0.06,
+        0.1
+      ],
+      [
+        3.0,
+        0.06,
+        0.3
+      ],
+      [
+        3.0,
+        0.06,
+        0.45
+      ],
+      [
+        3.0,
+        0.06,
+        0.6
+      ],
+      [
+        4.0,
+        0.06,
+        0.1
+      ],
+      [
+        4.0,
+        0.06,
+        0.3
+      ],
+      [
+        4.0,
+        0.06,
+        0.45
+      ],
+      [
+        4.0,
+        0.06,
+        0.6
+      ],
+      [
+        3.0,
+        -0.04,
+        0.1
+      ],
+      [
+        3.0,
+        -0.04,
+        0.3
+      ],
+      [
+        3.0,
+        -0.04,
+        0.45
+      ],
+      [
+        3.0,
+        -0.04,
+        0.6
+      ],
+      [
+        4.0,
+        -0.04,
+        0.1
+      ],
+      [
+        4.0,
+        -0.04,
+        0.3
+      ],
+      [
+        4.0,
+        -0.04,
+        0.45
+      ],
+      [
+        4.0,
+        -0.04,
+        0.6
+      ]
+    ],
+    "phi_ratio_prior_sd": [
+      "0.0",
+      "0.01",
+      "0.03",
+      "0.1",
+      "0.3",
+      "inf"
+    ],
+    "chem": "bands",
+    "exploratory": true
+  },
+  "data_files": [],
+  "seeds": {},
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.16.0+cu132",
+    "miepython": "3.4.0",
+    "dynesty": null,
+    "emcee": null
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "wall_time_s": 20.019,
+  "peak_vram_mib": null,
+  "status": "ok",
+  "notes": {},
+  "argv": [
+    "/home/user/descatter/scripts/e4_matching.py"
+  ]
+}

@@ -1,0 +1,61 @@
+import numpy as np
+import torch
+
+from descatter import physics as ph
+from descatter import twoview as tv
+from scripts import e4_information as e4
+
+NU = ph.wavenumber_grid()
+PHYS = tv.TwoViewPhysics(NU)
+
+
+def _batch(n=6, **kw):
+    return tv.simulate(PHYS, n, torch.Generator().manual_seed(0), **kw)
+
+
+def test_physics_agrees_with_the_design_check():
+    p = e4.truth(3.5, 0.06, ("ftir", "qcl"), "bands")
+    s = torch.zeros(1, tv.N_STATE, dtype=ph.DTYPE)
+    s[0, 0], s[0, 1], s[0, 2] = np.log(3.5), 0.06, np.log(0.2)
+    y = PHYS(s, torch.tensor([[p[3], p[4]]]))[0].numpy()[:, e4.KEEP].ravel()
+    np.testing.assert_allclose(y, e4.spectra(p[None], ("ftir", "qcl"), "bands")[0], atol=1e-7)
+
+
+def test_size_and_wax_blindness():
+    net = tv.TwoViewNet(NU)
+    assert 4.0e6 < sum(p.numel() for p in net.parameters()) < 4.4e6
+    torch.nn.init.normal_(net.head.weight)
+    b = _batch()
+    y2 = b["y"].clone()
+    y2[..., (NU >= 1340) & (NU <= 1490)] += 5.0
+    with torch.no_grad():
+        assert torch.equal(net(b["y"], b["optics"])[0], net(y2, b["optics"])[0])
+
+
+def test_truth_rebuilds_to_the_noise_and_a_wrong_radius_does_not():
+    b = _batch(32)
+    wax = (NU >= 1340) & (NU <= 1490)
+    mean = (b["state"] - tv.PRIOR_MEAN) / tv.PRIOR_SD
+    right, ok = tv.rebuild_loss(PHYS, mean, b["optics"], b["y"], b["sigma"], wax, scale=1.0)
+    assert ok == 1 and abs(right - 0.534) < 0.03      # E log(1 + z^2), z standard normal
+    mean = mean.clone()
+    mean[:, 0] += 0.5
+    assert tv.rebuild_loss(PHYS, mean, b["optics"], b["y"], b["sigma"], wax, scale=1.0)[0] > 2 * right
+
+
+def test_gradients_reach_network_and_optics():
+    net = tv.TwoViewNet(NU, tv.Config(64, 1, 4, 64))
+    b = _batch(16)
+    o = torch.tensor([0.5, 0.3], dtype=ph.DTYPE, requires_grad=True)
+    mean, _ = net(b["y"], o.expand(16, 2))
+    loss, _ = tv.rebuild_loss(PHYS, mean, o.expand(16, 2), b["y"], b["sigma"],
+                              (NU >= 1340) & (NU <= 1490))
+    loss.backward()
+    assert o.grad.isfinite().all() and (o.grad != 0).all()
+    assert net.head.bias.grad.isfinite().all() and net.head.bias.grad.abs().sum() > 0
+
+
+def test_same_optics_control_really_is_one_instrument():
+    b = _batch(8, same_optics=True)
+    d = (b["y"][:, 0] - b["y"][:, 1]) / b["sigma"][:, :1]
+    assert abs(d.std() - 2**0.5) < 0.05
