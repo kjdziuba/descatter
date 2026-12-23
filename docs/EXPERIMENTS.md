@@ -3254,9 +3254,10 @@ truths on a prior boundary.
 
 ## P3: can a network tell, without labels, how wrong the simulator makes us? (simulation only)
 
-**Status:** **DRAFT**, not approved. Written 2026-12-23 by the claude.ai project thread
+**Status:** **APPROVED** (Chris, 2026-12-23, on the project thread's decision card:
+"Approve and run now"). Written 2026-12-23 by the claude.ai project thread
 "Build label-free simulator error meter" (Path 3 of the ideation run). Smoke tests and
-controls have run; the registered test below has not.
+controls ran before approval; the registered test had not.
 
 **Provisional.** The ideation run's own Path 3 spec is on Chris's Mac, which was
 offline. This design was made from the one-line scope (about 2.7 M parameters, no labels,
