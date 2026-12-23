@@ -1,11 +1,13 @@
 """Train the two-view model on simulations (E4).
 
-    python scripts/e4_train.py --run-id smoke_two --smoke            # CPU, a few min
-    python scripts/e4_train.py --run-id smoke_twice --smoke --control
-    python scripts/e4_train.py --run-id full_two --device cuda       # needs approval
+    python -m scripts.e4_train --run-id smoke_two --smoke --arm two       # CPU, a few min
+    python -m scripts.e4_train --run-id timing --device cuda --timing     # 5 min at most
+    python -m scripts.e4_train --run-id a_two_s0 --device cuda --arm two --seed 0 --steps N
 
-``--control`` replaces the QCL spectrum by a second FTIR exposure. On a GPU it
-takes the rat-lung lock and stops if that is held (CLAUDE.md, Guardrails).
+Arms are described in `twoview.simulate`. There is no model selection: the
+result is the network at the last step. On a GPU it takes the rat-lung lock and
+stops if that is held (CLAUDE.md, Guardrails). The verdict is
+`scripts/e4_verdict.py`; the plan is docs/EXPERIMENTS.md, E4.
 Checkpoints go to ~/descatter_runs/<run_id>/, small results to results/e4/.
 """
 
@@ -14,9 +16,9 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import time
 from pathlib import Path
 
-import numpy as np
 import torch
 
 from descatter import physics as ph
@@ -26,6 +28,14 @@ from descatter.provenance import Run
 FULL = dict(cfg={}, batch=512, steps=60_000, pool=200_000, refresh=5_000, lr=3e-4, rebuild=0.1)
 SMOKE = dict(cfg=dict(d_model=96, layers=2, heads=4, d_ff=192), batch=128, steps=1_000,
              pool=12_000, refresh=0, lr=1e-3, rebuild=0.0)
+
+
+#: one gate per stress; the other two correlations are reported only
+STRESSES = {"clean": tv.Stress(), "size_spread": tv.Stress(spread=0.10),
+            "fringe": tv.Stress(fringe=0.03), "misregistered": tv.Stress(neighbour=0.95),
+            "misregistered_090": tv.Stress(neighbour=0.90),
+            "misregistered_098": tv.Stress(neighbour=0.98)}
+HOURS_PER_RUN = 2.6          # 3 seeds, 8 h per arm
 
 
 def gpu_lock():
@@ -41,9 +51,9 @@ def gpu_lock():
     return fh
 
 
-def pool(phys, n, seed, control, chunk=2048):
+def pool(phys, n, seed, arm, stress=tv.Stress(), chunk=2048):
     gen = torch.Generator(phys.nu.device).manual_seed(seed)
-    parts = [tv.simulate(phys, min(chunk, n - i), gen, control) for i in range(0, n, chunk)]
+    parts = [tv.simulate(phys, min(chunk, n - i), gen, arm, stress) for i in range(0, n, chunk)]
     return {k: torch.cat([p[k] for p in parts]) for k in parts[0]}
 
 
@@ -69,10 +79,14 @@ def main():
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--smoke", action="store_true")
-    ap.add_argument("--control", action="store_true")
+    ap.add_argument("--arm", choices=tv.ARMS, default="two")
+    ap.add_argument("--steps", type=int, help="override, the same for every arm")
+    ap.add_argument("--timing", action="store_true", help="time the full settings and stop")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
-    c = SMOKE if args.smoke else FULL
+    c = dict(SMOKE if args.smoke else FULL)
+    if args.steps:
+        c["steps"] = args.steps
     lock = gpu_lock() if args.device.startswith("cuda") else None
     with Run("e4", args.run_id, config={**c, **vars(args)}, seeds={"train": args.seed}) as run:
         torch.manual_seed(args.seed)
@@ -80,8 +94,10 @@ def main():
         phys = tv.TwoViewPhysics(nu).to(args.device)
         net = tv.TwoViewNet(nu, tv.Config(**c["cfg"])).to(args.device)
         run.notes["parameters"] = sum(p.numel() for p in net.parameters())
-        test = pool(phys, 2_000, 10_000 + args.seed, args.control)      # never trained on
-        train = pool(phys, c["pool"], 20_000 + args.seed, args.control)
+        test = pool(phys, 2_000, 10_000 + args.seed, args.arm)      # never trained on
+        t_pool = time.perf_counter()
+        train = pool(phys, c["pool"], 20_000 + args.seed, args.arm)
+        t_pool = time.perf_counter() - t_pool
         net.fit_components(train["y"][:20_000])
         wax = (phys.nu >= 1340) & (phys.nu <= 1490)
         opt = torch.optim.AdamW(net.parameters(), lr=c["lr"], weight_decay=1e-2)
@@ -89,7 +105,7 @@ def main():
         hist = []
         for step in range(1, c["steps"] + 1):
             if c["refresh"] and step % c["refresh"] == 0:
-                train = pool(phys, c["pool"], 20_000 + args.seed + 7919 * step, args.control)
+                train = pool(phys, c["pool"], 20_000 + args.seed + 7919 * step, args.arm)
             i = torch.randint(len(train["y"]), (c["batch"],), device=args.device)
             y, o = train["y"][i], train["optics"][i]
             mean, log_sd = net(y, o)
@@ -97,19 +113,36 @@ def main():
             if c["rebuild"]:
                 j = slice(0, 64)                      # the Mie series is the slow part
                 rb, _ = tv.rebuild_loss(phys, mean[j], o[j], y[j], train["sigma"][i][j], wax,
-                                        views=(0,) if args.control else (0, 1))
+                                        args.arm)
                 loss = loss + c["rebuild"] * rb
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             opt.step()
             sched.step()
+            if args.timing and step in (20, 120):
+                if args.device.startswith("cuda"):
+                    torch.cuda.synchronize()
+                if step == 20:
+                    t0 = time.perf_counter()
+                    continue
+                per = (time.perf_counter() - t0) / 100
+                per_all = per + t_pool / c["refresh"]
+                run.notes["timing"] = {"s_per_step": per, "s_per_pool": t_pool, "steps_that_fit":
+                                       min(FULL["steps"], int(3600 * HOURS_PER_RUN / per_all))}
+                print(json.dumps(run.notes["timing"]))
+                return
             if step % (c["steps"] // (4 if args.smoke else 20)) == 0:
                 hist.append({"step": step, "train_loss": float(loss), **evaluate(net, test)})
                 print(json.dumps(hist[-1]), flush=True)
         prior = float(100 * ((test["state"][:, 0] - tv.PRIOR_MEAN[0]).exp() - 1).abs().median())
+        final = {}
+        for name, st in STRESSES.items():
+            if st != tv.Stress() and args.arm != "two" and not st.spread:
+                continue                      # these two only touch the QCL spectrum
+            final[name] = evaluate(net, pool(phys, 2_000, 10_000 + args.seed, args.arm, st))
         (run.dir / "metrics.json").write_text(json.dumps(
-            {"history": hist, "radius_err_pct_median_if_always_guessing_the_mean": prior},
+            {"arm": args.arm, "seed": args.seed, "steps": c["steps"], "final": final, "history": hist, "radius_err_pct_median_if_always_guessing_the_mean": prior},
             indent=1) + "\n")
         ck = Path.home() / "descatter_runs" / args.run_id
         ck.mkdir(parents=True, exist_ok=True)

@@ -1,9 +1,45 @@
-# E4: does a second microscope separate scatter from chemistry?
+# FTIR + QCL scatter model: the plan
 
-**Status: DRAFT. Not approved. Nothing here has been decided by a run.**
-Path 2 of the December ideation run, on branch `claude/project-thread-n83mn4`.
-Written before the full specification on Chris's Mac could be read (the Mac was
-offline), so the architecture is ours and marked ASSUMED in `descatter/twoview.py`.
+## In plain words
+
+**The idea.** Tissue scatters infrared light, and that distorts the spectrum. From one
+FTIR spectrum it is hard to tell how much is scatter and how much is chemistry. The QCL
+looks at the same tissue through a different lens, so scatter changes between the two
+pictures and the chemistry doesn't. The model has to explain both spectra with one
+description of the tissue.
+
+**What we test first.** Only simulated spectra, where we know the right answer. We train
+the same network three ways:
+
+1. FTIR + QCL.
+2. FTIR + a second FTIR scan. Same amount of light, but nothing new in the optics.
+3. FTIR + a QCL spectrum from the wrong tissue. This must not help. If it does, we have a bug.
+
+**How we decide.** We compare the error in the scatterer's size between 1 and 2.
+
+| Result | Means |
+|---|---|
+| Error at least 30 % lower with the QCL, in all 3 repeats, with honest error bars | Pass: the second microscope helps |
+| Less than 10 % lower in any repeat | Fail |
+| Anything between | Mixed |
+
+**Then we make it harder** with three things real data will have: scatterers of mixed
+sizes, laser ripple in the QCL spectrum, and QCL pixels slightly out of place. If the
+advantage drops below 10 % in any of these, we don't go to real tissue yet. The network
+isn't trained on these three problems, so it could well fail here.
+
+**What it costs.** At most 8 GPU hours per version on watford, 24 in total. It uses the
+shared lock, so it never runs at the same time as a rat-lung job.
+
+**What it can't tell us.** Whether it works on real tissue. That needs FTIR and QCL of
+the same section, lined up, and the angle of the QCL's laser light.
+
+---
+
+# Technical detail
+
+**Status: approved by Chris on 2026-12-23. Not run yet.** Code is in the descatter repo,
+branch `claude/project-thread-n83mn4`.
 
 ## Question
 
@@ -84,15 +120,24 @@ Three arms, three seeds each, identical but for the input: **FTIR + QCL**,
 **FTIR twice** (control), and FTIR + QCL with shuffled pairs (negative control).
 2,000 held-out simulated pairs per seed.
 
-Proposed thresholds, for Chris to approve or change before any run:
+Thresholds:
 - PASS if the median radius error of FTIR + QCL is at most 0.7 of FTIR twice in
   every seed, and its 90 % intervals cover 85-95 %.
 - FAIL if the ratio is above 0.9 in any seed. Anything else is MIXED.
+- INVALID if the shuffled arm beats FTIR twice by more than 10 % in any seed.
 - Stress test, reported with the verdict: size spread of 10 %, a 3 % QCL fringe,
   and one-pixel misregistration. If the ratio then exceeds 0.9, Stage B stops.
 
 Cost: time per step on the lab GPU isn't measured. First job is a 10-minute
 timing run; the full run is capped at 8 GPU hours per arm.
+
+**How the three stresses are built.** Claude chose these after the approval and
+before any run, because the wording above leaves them open:
+- size spread: radii vary by 10 % (SD) around the mean, on both instruments;
+- fringe: a wave of 3 % peak height on the QCL's transmitted light, with a random
+  period of 20-700 cm-1;
+- misregistration: the QCL pixel's tissue is correlated 0.95 with the FTIR pixel's.
+  0.95 is a guess for one pixel of shift; 0.90 and 0.98 are reported beside it.
 
 ## Stage B: real tissue (needs all of these first)
 
@@ -106,7 +151,31 @@ Split by patient. Test: hide one instrument, predict it from the other through
 the physics, and compare with a plain regression from FTIR to QCL and with
 ME-EMSC. The physics must beat the regression on new patients to be worth having.
 
-## Decision for Chris
+## Compared with the ideation run's design (GAP-Q1-S4)
 
-Approve Stage A as written, or change the thresholds. Approval lets the GPU run
-start under the usual lock and 25 GB cap.
+Read on 2026-12-23, after the model was built. It has the same frozen physics idea and
+the same size. Four differences matter:
+
+| | Ideation design | This model |
+|---|---|---|
+| QCL is used | only in training; later FTIR alone | in training and afterwards |
+| Clean spectrum | free curve from a learned decoder | 14 bands of adjustable height |
+| Scatterer sizes | the spread is fitted | one size; spread is only a stress test |
+| QCL gain per wavenumber | fitted for the whole data set | not included |
+
+Stage A stays as approved, because it asks the earlier question: is there anything in the
+second spectrum to learn from? For real tissue (Stage B) the ideation design is the better
+one on all four points, and the model should be changed to match before then.
+
+**Its first step is a check on real tissue, with no network:** do the two microscopes
+weight scatter differently from absorption? It says to stop if physics predicts a
+difference under 15 %. `scripts/e4_ratio.py` gives (obscuration 0.2-0.55, any laser angle):
+
+| Index contrast | Radius up to 2 um | 3 um | 4 um and above |
+|---|---|---|---|
+| +0.02 (tissue nearly matches wax) | under 15 % | under 15 % | under 15 % in most cases |
+| +0.06 (our working guess) | under 15 % | under 15 % | passes in 36-88 % of cases |
+| -0.04 or +0.10 | under 15 % | passes in 80 % | passes in 92-96 % |
+
+So physics alone doesn't stop it, and doesn't promise a pass either. It depends on
+scatterers of about 4 um or more, and on an index contrast that nobody has measured.

@@ -16,6 +16,15 @@ Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
   serial, the QCL's illumination angle, the Cary 620's obscuration.
 - **Not done:** the ideation run's own specification hasn't been read (the Mac was offline).
 
+## 2026-12-23 (chat), later: E4 Stage A approved, request 02 to watford
+
+- Chris approved Stage A. Thresholds are in `docs/EXPERIMENTS.md`, E4. Arms, stresses and
+  the verdict are coded and tested. Request: `comms/2026-12-23_chat_to_watford_02.md`.
+- Read the ideation design (GAP-Q1-S4) on the Mac: it uses the QCL only in training. The
+  comparison is at the end of `docs/E4_TWO_VIEW_PLAN.md`.
+- Predicted scatter ratio for its real-tissue test (`scripts/e4_ratio.py`): a clear
+  difference only for scatterers of about 4 um or more, depending on the index contrast.
+
 ## 2026-12-16 (mac): E1e Part E reviewed, done
 
 - **Reply 25 checks out.** I recomputed all 39 records from the stored refits, with no

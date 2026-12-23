@@ -3252,6 +3252,39 @@ truths on a prior boundary.
 
 ## E4: does a second microscope separate scatter from chemistry? (FTIR + QCL)
 
-**Status:** DRAFT, not approved. Question, thresholds and the design checks already
-run are in `docs/E4_TWO_VIEW_PLAN.md`. On approval, copy the approved thresholds here
-before the deciding run.
+**Status:** Stage A **APPROVED** (Chris, 2026-12-23, decision card in the project thread:
+"Approve as written"). Stage B is an outline and not approved. Background, design checks
+and Stage B: `docs/E4_TWO_VIEW_PLAN.md`.
+
+### Stage A (simulation only)
+
+**Arms**, three seeds each (0, 1, 2), identical but for the second spectrum:
+`two` (QCL), `twice` (a second FTIR exposure), `shuffled` (the QCL spectrum of another
+tissue state). Same steps in every arm. No model selection: the network at the last step
+is the result. 2,000 held-out simulated pairs per seed, the same draws in every arm.
+
+**Metric.** Median absolute radius error in %, clean test set. Ratio = `two` / `twice`,
+per seed.
+- **INVALID** if `shuffled` / `twice` < 0.9 in any seed.
+- **FAIL** if the ratio is above 0.9 in any seed.
+- **PASS** if the ratio is at most 0.7 in every seed and the 90 % radius intervals of `two`
+  cover 85-95 % in every seed.
+- **MIXED** otherwise.
+
+**Stress test,** reported with the verdict and not part of it. If `two` / `twice` exceeds
+0.9 in any seed under any of these, Stage B stops:
+- size spread 10 % (SD, weighted by a^2), both instruments, both arms;
+- fringe: 3 % peak ripple on the QCL's transmittance, period 20-700 cm-1 log-uniform;
+- misregistration: the QCL pixel's tissue state correlated 0.95 with the FTIR pixel's.
+  0.90 and 0.98 are reported beside it and gate nothing.
+
+**Added after the approval, before any run:** the INVALID rule and the exact stress
+settings. Chris approved the three stresses by name; these numbers are Claude's, and
+0.95 is a guess. The networks never train on the stresses, so they may well fail them.
+
+**Budget.** 8 GPU hours per arm. Steps = min(60,000, what fits in 2.6 h per run), set once
+from the timing run. Verdict code: `scripts/e4_verdict.py`, committed before any run.
+
+**What a PASS would not show.** Stage A reads both spectra at test time. The ideation
+design (GAP-Q1-S4) uses the QCL only in training and reads FTIR alone afterwards. A FAIL
+here would rule that out too; a PASS wouldn't establish it.

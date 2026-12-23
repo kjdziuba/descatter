@@ -59,6 +59,28 @@ def test_gradients_reach_network_and_optics():
 
 
 def test_same_optics_control_really_is_one_instrument():
-    b = _batch(8, same_optics=True)
+    b = _batch(8, arm="twice")
     d = (b["y"][:, 0] - b["y"][:, 1]) / b["sigma"][:, :1]
     assert abs(d.std() - 2**0.5) < 0.05
+
+
+def test_arms_share_their_draws_and_differ_only_in_the_second_spectrum():
+    two, twice, shuf = (_batch(12, arm=a) for a in tv.ARMS)
+    for other in (twice, shuf):
+        assert torch.equal(two["state"], other["state"])
+        assert torch.allclose(two["y"][:, 0], other["y"][:, 0])
+    assert torch.equal(shuf["optics"][:, 1], two["optics"][:, 1].roll(1, 0))
+    assert ((shuf["y"][:, 1] - two["y"][:, 1]).abs().amax(-1) > 10 * two["sigma"][:, 1]).all()
+
+
+def test_stresses_touch_what_they_should():
+    clean = _batch(12)
+    # vanishing stress is no stress
+    s, o = clean["state"], clean["optics"]
+    assert torch.allclose(PHYS(s, o, 1e-6), PHYS(s, o), atol=1e-9)
+    assert (PHYS(s, o, 0.1) - PHYS(s, o)).abs().max() > clean["sigma"].min()
+    for st in (tv.Stress(fringe=0.03), tv.Stress(neighbour=0.95)):
+        b = _batch(12, stress=st)
+        pred = PHYS(b["state"], b["optics"])
+        off = ((b["y"] - pred) / b["sigma"][..., None]).pow(2).mean(-1)
+        assert (off[:, 0] < 1.5).all() and off[:, 1].median() > 5

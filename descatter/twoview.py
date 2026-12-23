@@ -85,52 +85,105 @@ class TwoViewPhysics(nn.Module):
         g = flat[:, :-1].reshape(-1, 2, N_MAX, N_MAX)
         return g[:, 0], g[:, 1], flat[:, -1]
 
-    def forward(self, state: torch.Tensor, optics: torch.Tensor) -> torch.Tensor:
+    def _lost(self, ln_a, n, k, optics):
+        """Light lost per unit cross-section, for each instrument."""
+        m, x = mt.sphere_mx(self.nu, ln_a[:, None].exp(), n, k, WAX_N)
+        a, b = mt.mie_ab(m, x, N_MAX)
+        q_ext, _ = mt.q_ext_sca(a, b, x)
+        geo = [self._geometry(name, optics[:, v]) for v, name in enumerate(("ftir", "qcl"))]
+        return (torch.stack([q_ext - mt.q_collected(a, b, x, gp, gm) for gp, gm, _ in geo], 1),
+                torch.stack([cos for *_, cos in geo], 1))
+
+    def forward(self, state: torch.Tensor, optics: torch.Tensor,
+                spread: float = 0.0) -> torch.Tensor:
         """``state`` (B, N_STATE), ``optics`` (B, 2) -> absorbance (B, 2, W).
 
-        Unphysical states (more light removed than arrives) come back as nan.
+        ``spread`` gives the spheres a Gaussian size distribution of that
+        relative SD around the state's radius (stress test only). Unphysical
+        states (more light removed than arrives) come back as nan.
         """
         state, optics = state.to(ph.DTYPE), optics.to(ph.DTYPE)
         h = state[:, I_BANDS].exp()
         k, n = h @ self.k_basis, WAX_N + state[:, 1:2] + h @ self.dn_basis
-        m, x = mt.sphere_mx(self.nu, state[:, :1].exp(), n, k, WAX_N)
-        a, b = mt.mie_ab(m, x, N_MAX)
-        q_ext, _ = mt.q_ext_sca(a, b, x)
+        if spread:
+            t, w = np.polynomial.hermite_e.hermegauss(9)
+            r = 1.0 + spread * t
+            w = w * r**2 / (w * r**2).sum()          # spheres block light as a^2
+            parts = [self._lost(state[:, 0] + math.log(ri), n, k, optics) for ri in r]
+            q, cos = sum(wi * q for wi, (q, _) in zip(w, parts)), parts[0][1]
+        else:
+            q, cos = self._lost(state[:, 0], n, k, optics)
         out = []
-        for v, (name, inst) in enumerate((("ftir", op.FTIR), ("qcl", op.QCL))):
-            gp, gm, cos = self._geometry(name, optics[:, v])
+        for v, inst in enumerate((op.FTIR, op.QCL)):
             phi = (state[:, 2] + v * state[:, 3]).exp()
-            y = op.to_absorbance(q_ext - mt.q_collected(a, b, x, gp, gm), phi / cos,
-                                 self.step, inst.fwhm_cm1)
+            y = op.to_absorbance(q[:, v], phi / cos[:, v], self.step, inst.fwhm_cm1)
             base = state[:, 4 + N_BANDS + 2 * v:][:, :2]
             out.append(y + base[:, :1] + base[:, 1:] * self.lin)
         return torch.stack(out, 1)
 
 
+#: what the second spectrum is, in each arm of Stage A
+ARMS = ("two", "twice", "shuffled")
+
+
+@dataclass(frozen=True)
+class Stress:
+    """Things the training simulations leave out. Test data only."""
+
+    spread: float = 0.0        # relative SD of the sphere radius, both instruments
+    fringe: float = 0.0        # peak fractional ripple on the QCL's transmitted light
+    neighbour: float = 1.0     # correlation of the QCL pixel's tissue with the FTIR pixel's
+
+
 @torch.no_grad()
-def simulate(phys: TwoViewPhysics, n: int, gen: torch.Generator, same_optics: bool = False):
+def simulate(phys: TwoViewPhysics, n: int, gen: torch.Generator, arm: str = "two",
+             stress: Stress = Stress()):
     """Draw tissue states and optics from the prior and add noise.
 
-    ``same_optics`` replaces the QCL view by a second FTIR exposure: the
-    control for "is it the second instrument, or just more light?"
+    ``arm`` sets the second spectrum: "two" is the QCL, "twice" a second FTIR
+    exposure (same light, no new optics), "shuffled" the QCL spectrum of
+    another tissue state (must not help). The random draws are the same in
+    every arm, so arms can be compared spectrum by spectrum.
     """
+    if arm not in ARMS:
+        raise ValueError(arm)
     dev = phys.nu.device
+    mean, sd, r = PRIOR_MEAN.to(dev), PRIOR_SD.to(dev), OPTICS_RANGE.to(dev)
+    amide = (phys.nu > 1600) & (phys.nu < 1700)
+
+    def normal(*shape):
+        return torch.randn(*shape, dtype=ph.DTYPE, generator=gen, device=dev)
+
+    def uniform(*shape):
+        return torch.rand(*shape, dtype=ph.DTYPE, generator=gen, device=dev)
+
     keep = {k: [] for k in ("y", "sigma", "state", "optics")}
     have = 0
-    amide = (phys.nu > 1600) & (phys.nu < 1700)
     while have < n:
-        z = torch.randn(n, N_STATE, dtype=ph.DTYPE, generator=gen, device=dev).clamp(-2.5, 2.5)
-        s = PRIOR_MEAN.to(dev) + PRIOR_SD.to(dev) * z
-        r = OPTICS_RANGE.to(dev)
-        o = r[:, 0] + (r[:, 1] - r[:, 0]) * torch.rand(n, 2, dtype=ph.DTYPE, generator=gen, device=dev)
-        y = phys(s, o)
-        if same_optics:
-            y = y[:, :1].expand(-1, 2, -1)
+        z = normal(n, N_STATE).clamp(-2.5, 2.5)
+        s = mean + sd * z
+        o = r[:, 0] + (r[:, 1] - r[:, 0]) * uniform(n, 2)
+        y = phys(s, o, stress.spread)
+        if stress.neighbour < 1.0:
+            c = stress.neighbour
+            z2 = c * z + math.sqrt(1 - c**2) * normal(n, N_STATE).clamp(-2.5, 2.5)
+            z2[:, 3], z2[:, -4:] = z[:, 3], z[:, -4:]     # the instrument, not the tissue
+            y = torch.stack([y[:, 0], phys(mean + sd * z2, o, stress.spread)[:, 1]], 1)
+        if stress.fringe:
+            u = uniform(n, 2, 1)
+            period = 20.0 * 35.0 ** u[:, 0]               # 20 to 700 cm-1, log-uniform
+            wave = torch.cos(2 * math.pi * (phys.nu / period + u[:, 1]))
+            y = torch.stack([y[:, 0], y[:, 1] - torch.log10(1 + stress.fringe * wave)], 1)
         ok = y.isfinite().all(-1).all(-1)
         s, o, y = s[ok], o[ok], y[ok]
+        if arm == "twice":
+            y = y[:, :1].expand(-1, 2, -1)
+        elif arm == "shuffled":                           # neighbours in a random order
+            y = torch.stack([y[:, 0], y[:, 1].roll(1, 0)], 1)
+            o = torch.stack([o[:, 0], o[:, 1].roll(1, 0)], 1)
         flat = y - y.min(-1, keepdim=True).values
         sigma = flat[..., amide].max(-1).values / SNR
-        y = y + sigma[..., None] * torch.randn(y.shape, dtype=ph.DTYPE, generator=gen, device=dev)
+        y = y + sigma[..., None] * normal(*y.shape)
         for k, v in zip(keep, (y, sigma, s, o)):
             keep[k].append(v)
         have += len(y)
@@ -233,11 +286,17 @@ def state_loss(mean, log_sd, state):
     return (0.5 * ((z - mean) / log_sd.exp()) ** 2 + log_sd).mean()
 
 
-def rebuild_loss(phys, mean, optics, y, sigma, wax, views=(0, 1), scale: float = 10.0):
-    """Do both spectra come back out of the physics? Needs no truth, so it is
+def rebuild_loss(phys, mean, optics, y, sigma, wax, arm: str = "two", scale: float = 10.0):
+    """Do the spectra come back out of the physics? Needs no truth, so it is
     the only loss available on real tissue. log(1 + r^2) keeps early, far-off
-    guesses from dominating; ``scale`` sets how many noise SDs count as far."""
+    guesses from dominating; ``scale`` sets how many noise SDs count as far.
+    "twice" compares both exposures with the FTIR optics; "shuffled" can only
+    ask for the FTIR spectrum, since the other one is of different tissue."""
     pred = phys(to_state(mean), optics)
     good = pred.isfinite().all(-1).all(-1)
-    r = ((pred - y) / sigma[..., None] / scale)[good][:, list(views)][..., ~wax]
+    if arm == "twice":
+        pred = pred[:, :1].expand(-1, 2, -1)
+    r = ((pred - y) / sigma[..., None] / scale)[good][..., ~wax]
+    if arm == "shuffled":
+        r = r[:, :1]
     return torch.log1p(r**2).mean().float(), good.float().mean()
