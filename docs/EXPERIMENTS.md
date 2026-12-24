@@ -3420,7 +3420,9 @@ of bar that failed here.
 
 ## P3b: does the 1800–2700 cm⁻¹ window expose a wrong aperture? (simulation only)
 
-**Status:** **APPROVED** (Chris, 2026-12-23, decision card: "Approve and run it"). Written 2026-12-23 by the same project thread, after
+**Status:** **APPROVED** (Chris, 2026-12-23, decision card: "Approve and run it"). **DONE 2026-12-24. P1, P3 and P4 fail, P2
+passes: stop**, see "P3b result".
+Written 2026-12-23 by the same project thread, after
 the ideation spec became readable. The question, arms and thresholds P1–P4 are the spec's
 (ideation run, GAP-Q1-S1, "First experiment"). Nothing here has been run on a wrong
 aperture beyond the four fingerprint-only checks listed below.
@@ -3469,3 +3471,52 @@ may too; this test assumes none. That has to be checked on the public sample cor
 any use on tissue.
 
 **Budget.** CPU, in the cloud container, well under an hour.
+
+### P3b result (DONE, 2026-12-24)
+
+`results/p3b/main/report.json`. 36 cases of 200 draws, 3 of arm H, 3 null cases of 1,000.
+
+| | required | got | |
+|---|---|---|---|
+| P1 | second window fires in ≥ 80 % of draws at ≥ 2 of 3 radii, in every SILENT arm | 4 of 6 arms. **Fails for ε +0.10 and ε +0.15** | **fail** |
+| P2 | ≤ 7 % false alarms, correct model | 3.0 / 3.5 / 4.5 % | pass |
+| P3 | median shift ÷ bias ≥ 0.5 over SILENT cases | **0.32** | **fail** |
+| P4 | ≤ 20 % false alarms with bands above 2800 cm⁻¹ | **100 %** at every radius | **fail** |
+
+| fit aperture | radius bias, first window (3 / 3.5 / 4 µm) | second window fires |
+|---|---|---|
+| cone | −28 / −39 / −46 % | 100 / 100 / 100 % |
+| G0 (Cary 620) | −26 / −12 (true best fit −37) / −23 % | 100 / 100 / 100 % |
+| none | −15 / −28 / −38 % (already FLAGGED) | 100 / 100 / 100 % |
+| ε −0.15 | −2 / −9 / −17 % | 100 / 100 / 99 % |
+| ε −0.10 | −1 / −7 / −13 % | 98 / 98 / 70 % |
+| **ε +0.10** | −1 / +14 / +24 % | 81 / **36 / 31 %** |
+| **ε +0.15** | −3 / +18 / +45 % | 99 / **49 / 32 %** |
+
+**Reading.** By the spec's rule, P1 failing ends the infrared case for its error meter.
+1. The second window helps a lot when the assumed optics are badly wrong, and when the
+   central hole is assumed too small. It mostly misses a hole assumed too **large**, which
+   gives the largest hidden errors (+45 % at 4 µm).
+2. For the ε errors it fires hardest where the radius is nearly right (3 µm) and least where
+   it is most wrong (4 µm). So its strength is no guide to the size of the error, which is
+   what the meter needed.
+3. Adding the window to the fit moves the radius by only about a third of its error (P3),
+   so the shift between windows is a weak floor.
+4. **It is fragile.** Bands above 2800 cm⁻¹ that the simulator lacks set it off every time,
+   through their dispersion tails. Their strengths here are my rough guess at C–H and N–H
+   bands. Real tissue in wax has such bands, so they would have to be in the simulator.
+   They also bias the ordinary fit: −12 % at 4 µm on the first window, even with the
+   correct aperture.
+5. Predicting the second window catches far more than the joint fit's misfit does for ε
+   errors (for example 98 % against 19 % at ε −0.10, 3 µm). The spec expected them to tie.
+
+**Checks.** The first-window biases and misfits match Part E's committed table in every shared
+case but one: G0 at 3.5 µm, where my 10 starts stopped in Part E's known second basin (−12 %,
+δ 64.5; the true best fit is −37 %, δ 53.8). I then refitted every case from 30 starts
+(`scripts/p3b_recheck_minima.py`). Only two G0 fits improved: that one, and G0 at 3 µm with
+both windows (−3 % → −54 %). The registered run is left as it was. No verdict depends on
+them: that 3.5 µm case isn't SILENT in either basin, P1 fails on the ε arms, and without G0
+the P3 median is 0.29.
+
+**Deviations.** The first launch ran out of memory before writing any result. The model was
+then split into chunks (same numbers to 1e-16) and rerun with the same seeds.

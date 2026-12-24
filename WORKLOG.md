@@ -2,6 +2,15 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-24 (chat): P3b done, Path 3 stops
+
+- P3b (approved by Chris) asked whether 1800–2700 cm⁻¹ exposes a wrong aperture. P2 passes;
+  P1, P3 and P4 fail. It misses an obscuration assumed too large, the case with the largest
+  hidden radius error. The spec's rule is to stop.
+- Worth keeping: `descatter/fastmie.py` and P3b's fit, which reproduce Part E's cases in
+  seconds. Bands above 2800 cm⁻¹, absent from the simulator, bias the fingerprint radius by
+  up to 12 % in this test (band strengths are a guess).
+
 ## 2026-12-23 (chat): P3 drafted, a label-free simulator-error meter
 
 - Path 3 of Chris's ideation run, from a claude.ai project thread, on branch
