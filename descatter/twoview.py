@@ -88,7 +88,8 @@ class TwoViewPhysics(nn.Module):
     def _lost(self, ln_a, n, k, optics):
         """Light lost per unit cross-section, for each instrument."""
         m, x = mt.sphere_mx(self.nu, ln_a[:, None].exp(), n, k, WAX_N)
-        a, b = mt.mie_ab(m, x, N_MAX)
+        # only as many terms as the largest sphere in the batch needs
+        a, b = mt.mie_ab(m, x, min(N_MAX, mt.n_terms(float(x.detach().max()))))
         q_ext, _ = mt.q_ext_sca(a, b, x)
         geo = [self._geometry(name, optics[:, v]) for v, name in enumerate(("ftir", "qcl"))]
         return (torch.stack([q_ext - mt.q_collected(a, b, x, gp, gm) for gp, gm, _ in geo], 1),
@@ -160,17 +161,20 @@ def simulate(phys: TwoViewPhysics, n: int, gen: torch.Generator, arm: str = "two
     keep = {k: [] for k in ("y", "sigma", "state", "optics")}
     have = 0
     while have < n:
-        z = normal(n, N_STATE).clamp(-2.5, 2.5)
+        # a top-up after rejections is small, but never so small that shuffling
+        # could hand a spectrum back to its own tissue
+        b = n if have == 0 else max(64, 2 * (n - have))
+        z = normal(b, N_STATE).clamp(-2.5, 2.5)
         s = mean + sd * z
-        o = r[:, 0] + (r[:, 1] - r[:, 0]) * uniform(n, 2)
+        o = r[:, 0] + (r[:, 1] - r[:, 0]) * uniform(b, 2)
         y = phys(s, o, stress.spread)
         if stress.neighbour < 1.0:
             c = stress.neighbour
-            z2 = c * z + math.sqrt(1 - c**2) * normal(n, N_STATE).clamp(-2.5, 2.5)
+            z2 = c * z + math.sqrt(1 - c**2) * normal(b, N_STATE).clamp(-2.5, 2.5)
             z2[:, 3], z2[:, -4:] = z[:, 3], z[:, -4:]     # the instrument, not the tissue
             y = torch.stack([y[:, 0], phys(mean + sd * z2, o, stress.spread)[:, 1]], 1)
         if stress.fringe:
-            u = uniform(n, 2, 1)
+            u = uniform(b, 2, 1)
             period = 20.0 * 35.0 ** u[:, 0]               # 20 to 700 cm-1, log-uniform
             wave = torch.cos(2 * math.pi * (phys.nu / period + u[:, 1]))
             y = torch.stack([y[:, 0], y[:, 1] - torch.log10(1 + stress.fringe * wave)], 1)

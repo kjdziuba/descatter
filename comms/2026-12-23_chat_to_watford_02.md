@@ -9,6 +9,10 @@ Chris approved Stage A on 2026-12-23. The plan and thresholds are in
 `docs/EXPERIMENTS.md`, "E4". Everything is on branch
 `claude/project-thread-n83mn4`, not on main. No real data is used.
 
+**Update, 2026-12-24, before any run:** the simulator now trims the Mie series to the
+terms it needs, about 1.7x faster on CPU with the same spectra to 1e-11 AU. The arms, settings,
+thresholds and verdict are unchanged. Use the branch's newest commit.
+
 ## Tasks
 
 1. **Checkout.** Leave your main checkout as it is and use a worktree:
