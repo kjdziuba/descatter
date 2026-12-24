@@ -15,6 +15,7 @@ import argparse
 import json
 import time
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -66,6 +67,8 @@ def kernel(geom):
 
 def model(p: torch.Tensor, nu: torch.Tensor, geom, high: bool = False) -> torch.Tensor:
     """(n, channels) apparent absorbance for (n, 7) parameters, exact Mie in wax."""
+    if len(p) > 400:                     # memory: 1,000 draws x 7 derivatives at once
+        return torch.cat([model(q, nu, geom, high) for q in p.split(400)])
     bands = [(b[0], b[1], b[2]) for b in ph.FIXED_BANDS] + (list(HIGH_BANDS) if high else [])
     s = ph.AMIDE_I_PEAK_K * ph.BETA_SCALE
     c = torch.tensor([b[0] for b in bands] + [ph.ALPHA_BAND[0], ph.BETA_MAJOR[0],
@@ -169,6 +172,16 @@ def case(job):
             "z_B": z.tolist(), "seconds": time.time() - t0}
 
 
+def saved_case(args):
+    """`case`, kept on disk so an interrupted run resumes without redoing it."""
+    i, job, folder = args
+    f = folder / f"{i:02d}.json"
+    if not f.exists():
+        f.with_suffix(".tmp").write_text(json.dumps(case(job)))
+        f.with_suffix(".tmp").rename(f)
+    return json.loads(f.read_text())
+
+
 def summarise(rows, null):
     """``null``: independent correct-model draws, which set each 5 % critical value."""
     # A's fit predicts B only as well as noise allows, so B's residual is whitened with
@@ -211,6 +224,7 @@ def main():
     p.add_argument("--run-id", default="check")
     p.add_argument("--draws", type=int, default=200)
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--scratch", type=Path, required=True, help="per-case records")
     a = p.parse_args()
     if a.cmd == "run":
         text = (REPO_ROOT / "docs" / "EXPERIMENTS.md").read_text()
@@ -223,9 +237,11 @@ def main():
     else:
         jobs = [("correct", r, a.draws, 30000 + j, False, r) for j, r in enumerate(RADII)]
         jobs += [("correct", r, 4, 30100 + j, False, 1.07 * r) for j, r in enumerate(RADII)]
-    with Run("p3b", a.run_id, config=vars(a), seeds={"first": jobs[0][3]}) as run:
+    with Run("p3b", a.run_id, config={k: str(v) for k, v in vars(a).items()}, seeds={"first": jobs[0][3]}) as run:
         with mp.get_context("spawn").Pool(a.workers) as pool:
-            rows = pool.map(case, jobs, chunksize=1)
+            a.scratch.mkdir(parents=True, exist_ok=True)
+            rows = pool.map(saved_case, [(i, j, a.scratch) for i, j in enumerate(jobs)],
+                            chunksize=1)
         if a.cmd == "run":
             rep = summarise(rows[:-3], rows[-3:])
         else:
