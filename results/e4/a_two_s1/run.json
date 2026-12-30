@@ -1,0 +1,76 @@
+{
+  "exp": "e4",
+  "run_id": "a_two_s1",
+  "git": {
+    "commit": "542ff4a3efacb188da7998c6fe1f1391a70f1c81",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": true,
+    "dirty_files": [
+      "?? results/e4/a_two_s1/"
+    ]
+  },
+  "git_at_start": {
+    "commit": "542ff4a3efacb188da7998c6fe1f1391a70f1c81",
+    "branch": "claude/project-thread-n83mn4",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "git_moved_during_run": true,
+  "commit_changed_during_run": false,
+  "config": {
+    "cfg": {},
+    "batch": 512,
+    "steps": 43000,
+    "pool": 200000,
+    "refresh": 5000,
+    "lr": 0.0003,
+    "rebuild": 0.1,
+    "run_id": "a_two_s1",
+    "device": "cuda",
+    "smoke": false,
+    "arm": "two",
+    "timing": false,
+    "seed": 1
+  },
+  "data_files": [],
+  "seeds": {
+    "train": 1
+  },
+  "host": "Watford",
+  "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+  "libraries": {
+    "python": "3.12.13",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.14.1+cu130",
+    "miepython": "3.3.1",
+    "dynesty": "3.1.0",
+    "emcee": "3.1.6"
+  },
+  "env": {
+    "OMP_NUM_THREADS": "16",
+    "OPENBLAS_NUM_THREADS": "16",
+    "MKL_NUM_THREADS": "16"
+  },
+  "wall_time_s": 9745.38,
+  "peak_vram_mib": 7579.85,
+  "status": "ok",
+  "notes": {
+    "parameters": 4182316
+  },
+  "argv": [
+    "/home/u37314kd/Projects/descatter-e4/scripts/e4_train.py",
+    "--run-id",
+    "a_two_s1",
+    "--device",
+    "cuda",
+    "--arm",
+    "two",
+    "--seed",
+    "1",
+    "--steps",
+    "43000"
+  ]
+}
