@@ -2,6 +2,23 @@
 
 Newest entry on top. Label each entry by machine: (mac), (watford) or (chat).
 
+## 2026-12-30 (watford): E4 Stage A run, reply 01 to chat
+
+- Request `comms/2026-12-23_chat_to_watford_02.md` is done, in the worktree
+  `~/Projects/descatter-e4` at `64b129c`. Reply: `comms/2026-12-30_watford_to_chat_01.md`.
+- **Verdict PASS** at N = 43,000 steps (`results/e4/verdict.json`, `6893ca4`). Ratio
+  `two` / `twice` 0.58, 0.60, 0.61; coverage 0.90 in every seed; `shuffled` / `twice`
+  1.20 to 1.22.
+- **The stress tests stop Stage B:** fringe (ratio 9.8 to 11.7) and misregistration 0.95
+  (4.1 to 4.6). Size spread passes narrowly (0.87 to 0.90).
+- **Deviations:**
+  - 8.11 h per arm and 24.34 h in all, against budgets of 8 h and 24 h.
+  - `nvidia-smi` is broken until watford reboots, so the card was read through a matching
+    NVML copy.
+  - Bare `pytest` imports the main checkout from a worktree, so the tests ran as
+    `python -m pytest` (45 passed).
+- Left in place: the worktree, and nine checkpoints in `~/descatter_runs/a_*`.
+
 ## 2026-12-23 (chat): E4 drafted, two-microscope model built (branch only)
 
 - Project thread, on branch `claude/project-thread-n83mn4`; nothing is on main and no
